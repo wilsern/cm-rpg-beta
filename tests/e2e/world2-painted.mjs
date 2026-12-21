@@ -68,6 +68,22 @@ try{
  await A.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='mimi',null,{timeout:15000});
  await B.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='luna',null,{timeout:15000});
  console.log('PASS World 2 host/guest see each other');
+ // Both tablets may enter an indoor mission at once without consuming each
+ // other's story progress, disconnecting, or sharing the local puzzle state.
+ for (const {page} of [A,B]){
+  await page.evaluate(()=>Object.assign(window.__cmrpg.G.hero,{x:760,y:1330,tx:null,ty:null}));
+  await page.waitForSelector('#modal.world2-room:not([hidden]) [data-act="w2Continue"]');
+  await page.click('[data-act="w2Continue"]');
+ }
+ await A.page.click('[data-act="w2Pick"][data-arg="1"]');
+ assert.match(await A.page.locator('.w2-room-prompt').innerText(),/2\/3/);
+ assert.match(await B.page.locator('.w2-room-prompt').innerText(),/1\/3/);
+ for(const {page} of [A,B]){
+  assert.equal(await page.evaluate(()=>window.__cmrpg.session.net.pm.status),'connected');
+  await page.click('[data-act="w2Run"]');
+ }
+ console.log('PASS simultaneous indoor rooms keep both tablet sessions connected and independent');
+
  await A.page.screenshot({path:'test-artifacts/world2-forest.png'});
  // Both existing PeerJS sessions may open the pet race without an extra player slot.
  for (const {page} of [A,B]) {

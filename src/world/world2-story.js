@@ -36,10 +36,10 @@ export const WORLD2_STORY = {
     {id:'village-hall',place:'village',name:{en:'Village Hall',ms:'Dewan Kampung',zh:'村庄大厅'},feature:{en:'Moon Bell quiz',ms:'Kuiz Loceng Bulan',zh:'月亮钟问答'}},
     {id:'item-shop',place:'village',name:{en:'Forest Market',ms:'Pasar Hutan',zh:'森林市集'},feature:{en:'Potion and equipment shop',ms:'Kedai ubat dan peralatan',zh:'药水与装备商店'}},
     {id:'heal-house',place:'village',name:{en:'Willow Rest House',ms:'Rumah Rehat Willow',zh:'柳树休息屋'},feature:{en:'Healing and save point',ms:'Tempat pulih dan simpan',zh:'治疗与存档点'}},
-    {id:'mushroom-lab',place:'mushroom',name:{en:'Spore Laboratory',ms:'Makmal Spora',zh:'孢子实验室'},feature:{en:'Three-part spore puzzle',ms:'Teka-teki spora tiga bahagian',zh:'三阶段孢子谜题'}},
+    {id:'mushroom-lab',place:'mushroom',name:{en:'Spore Laboratory',ms:'Makmal Spora',zh:'孢子实验室'},feature:{en:'Three rounds of thorn-vine puzzles',ms:'Teka-teki spora tiga bahagian',zh:'三阶段孢子谜题'}},
     {id:'spore-cave',place:'mushroom',name:{en:'Spore Cave',ms:'Gua Spora',zh:'孢子洞穴'},feature:{en:'Mushroom Sprite battle',ms:'Pertempuran Semangat Cendawan',zh:'蘑菇精灵战斗'}},
     {id:'hidden-grotto',place:'mushroom',name:{en:'Hidden Grotto',ms:'Gua Tersembunyi',zh:'隐藏洞窟'},feature:{en:'First Spirit Leaf shrine',ms:'Kuil Daun Roh pertama',zh:'第一片灵叶神龛'}},
-    {id:'lakeside-pavilion',place:'lake',name:{en:'Lakeside Pavilion',ms:'Astaka Tasik',zh:'湖畔亭'},feature:{en:'Water-rune memory puzzle',ms:'Teka-teki ingatan rune air',zh:'水之符文记忆谜题'}},
+    {id:'lakeside-pavilion',place:'lake',name:{en:'Lakeside Pavilion',ms:'Astaka Tasik',zh:'湖畔亭'},feature:{en:'Water-rune memory puzzle (three and four runes)',ms:'Teka-teki ingatan rune air',zh:'水之符文记忆谜题'}},
     {id:'waterfall-cave',place:'lake',name:{en:'Whisper Cave',ms:'Gua Bisikan',zh:'低语洞穴'},feature:{en:'Optional treasure chest',ms:'Peti harta pilihan',zh:'可选宝箱'}},
     {id:'spirit-spring',place:'lake',name:{en:'Spirit Spring',ms:'Mata Air Roh',zh:'灵泉'},feature:{en:'Healing spring and second leaf',ms:'Mata air pemulihan dan daun kedua',zh:'治疗灵泉与第二片灵叶'}},
     {id:'crystal-chamber',place:'crystal',name:{en:'Crystal Chamber',ms:'Bilik Kristal',zh:'水晶密室'},feature:{en:'Third leaf guardian battle',ms:'Pertempuran penjaga daun ketiga',zh:'第三片灵叶守卫战'}},
@@ -49,7 +49,7 @@ export const WORLD2_STORY = {
     {id:'mechanism-room',place:'ruins',name:{en:'Mechanism Room',ms:'Bilik Mekanisme',zh:'机关房'},feature:{en:'Three-switch sequence puzzle',ms:'Teka-teki urutan tiga suis',zh:'三开关顺序谜题'}},
     {id:'ancient-library',place:'ruins',name:{en:'Ancient Library',ms:'Perpustakaan Purba',zh:'古代图书馆'},feature:{en:'Lore and optional knowledge quest',ms:'Kisah dan misi ilmu pilihan',zh:'背景故事与知识支线'}},
     {id:'canopy-dock',place:'canopy',name:{en:'Canopy Dock',ms:'Jeti Kanopi',zh:'树冠码头'},feature:{en:'Start of the canopy crossing',ms:'Permulaan lintasan kanopi',zh:'树冠穿越起点'}},
-    {id:'sky-walk',place:'canopy',name:{en:'Sky Walk',ms:'Laluan Langit',zh:'天空步道'},feature:{en:'Jumping and balance challenge',ms:'Cabaran lompatan dan imbangan',zh:'跳跃与平衡挑战'}},
+    {id:'sky-walk',place:'canopy',name:{en:'Sky Walk',ms:'Laluan Langit',zh:'天空步道'},feature:{en:'Five glowing firefly jumps',ms:'Cabaran lompatan dan imbangan',zh:'跳跃与平衡挑战'}},
     {id:'wind-shrine',place:'canopy',name:{en:'Wind Shrine',ms:'Kuil Angin',zh:'风之神龛'},feature:{en:'Fourth Spirit Leaf shrine',ms:'Kuil Daun Roh keempat',zh:'第四片灵叶神龛'}},
     {id:'heart-chamber',place:'heart',name:{en:'Heart Chamber',ms:'Ruang Hati',zh:'心之密室'},feature:{en:'Final boss arena',ms:'Arena bos terakhir',zh:'最终首领竞技场'}},
     {id:'shadow-nest',place:'heart',name:{en:'Shadow Nest',ms:'Sarang Bayang',zh:'暗影巢穴'},feature:{en:'Final enemy waves',ms:'Gelombang musuh terakhir',zh:'最终敌人波次'}},
@@ -67,3 +67,11 @@ export const WORLD2_STORY = {
 export const world2Text = (entry, lang='en') => entry?.[lang] ?? entry?.en ?? '';
 export const world2Room = id => WORLD2_STORY.rooms.find(r=>r.id===id) || null;
 export const world2Chapter = id => WORLD2_STORY.chapters.find(c=>c.id===id) || null;
+
+// The eight story milestones have one primary playable room each. Side-room
+// missions retain their original IDs, entrances and reward rules.
+export const W2_MISSION_ROOMS = Object.freeze({
+ entrance:'ranger-hut', fairy:'village-hall', leaf1:'mushroom-lab', leaf2:'lakeside-pavilion',
+ leaf3:'crystal-chamber', ruins:'rune-hall', leaf4:'sky-walk', 'shadow-king':'heart-chamber'
+});
+export const world2MissionRoom = id => world2Room(W2_MISSION_ROOMS[id]);
