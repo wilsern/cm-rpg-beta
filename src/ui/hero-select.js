@@ -1,5 +1,6 @@
 // Hero select: two hero slots per tablet. Each slot picks Luna (fighter), Mimi (archer) or Coco (magician)
 // and a name. (The 3D hero select with 360° rotation replaces this in M3.)
+import { BUILD } from '../app/build.js';
 import { G, P } from '../app/game-state.js';
 import { esc, ri } from '../app/util.js';
 import { t } from '../i18n/index.js';
@@ -30,7 +31,7 @@ const charLabel = id => `${t('char.' + id)} · ${t('cls.' + CHARACTERS[id].cls)}
 
 export function openMenu() {
   G.playing = false; questHud();
-  const cards = G.store.players.map((p, i) => `<div class="pc"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><button type="button" class="btn" data-act="play" data-arg="${i}">${esc(t('menu.start'))}</button></div>`).join('');
+  const cards = G.store.players.map((p, i) => `<div class="pc"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><button type="button" class="btn" data-act="play" data-arg="${i}">${esc(t('menu.start'))}</button>${BUILD.betaDirectWorld2 === true ? `<button type="button" class="btn2 small" data-act="play-world2" data-arg="${i}">${esc(t('menu.world2Beta'))}</button>` : ''}</div>`).join('');
   openModal(`<h2 class="big">${esc(t('app.title'))}</h2><p class="lead">${esc(t('menu.lead'))}</p><div class="pick">${cards}</div>${netRow()}<p class="tip">${esc(t('menu.tip'))}</p>`);
   drawPreviews(); wireTurning();
 }
@@ -67,12 +68,12 @@ function wireTurning() {
 }
 export const previewYaw = yaw;
 
-export function play(i) {
+export function play(i, targetArea = null) {
   if (isSleeping()) return;   // bedtime: the sleep screen stays
   G.store.cur = i === 1 ? 1 : 0; const p = P(); if (p.hp <= 0) p.hp = maxHp(p);
   G.imons = []; G.wave = { n: 0 }; G.lagoonUp = false;   // Paradise Island's enemies belong to the hero in play
-  const savedArea = p.area === 'world2' ? 'world2' : p.area === 'island' && boatOpen(p) ? 'island' : 'forest';
-  const area = setArea(savedArea); p.area = area;   // resume where this hero was
+  const savedArea = (targetArea === 'world2' && BUILD.betaDirectWorld2 === true) || p.area === 'world2' ? 'world2' : p.area === 'island' && boatOpen(p) ? 'island' : 'forest';
+  const area = setArea(savedArea); p.area = area;   // explicit beta entry or normal resume
   const start = area === 'island' || area === 'world2' ? arrival(area) : { x: TOWN.x + 40 + ri(-20, 20), y: TOWN.y + 120 };
   Object.assign(G.hero, { x: start.x, y: start.y, tx: null, ty: null, face: 1, dir: 'front', walk: 0, inv: 1, atShop: false, atObel: false, atDock: area === 'world2', place: null, tk: null, ignore: null });
   G.drops = []; G.playing = true;
@@ -82,6 +83,7 @@ export function play(i) {
 }
 
 onAct('play', i => play(+i));
+onAct('play-world2', i => { if (BUILD.betaDirectWorld2 === true) play(+i, 'world2'); });
 onAct('net', role => { startNet(role); openMenu(); });
 onAct('char', arg => {
   const [i, id] = String(arg).split(',');

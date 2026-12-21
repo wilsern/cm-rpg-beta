@@ -6,6 +6,7 @@ This branch is a testing-only distribution of the World 2 feature branch. Do not
 - Beta offline caches start with `cm-beta-rpg-`, deliberately outside the stable service worker's `cm-rpg-` cleanup prefix.
 - Beta multiplayer uses `cmrpg-beta` room IDs and metadata; a family code reused in production cannot collide with a beta room.
 - The title and home-screen name contain Beta. Open the beta URL in Safari on iPhone, verify the version in the Parent Panel, then Share → Add to Home Screen. Leave the installed stable app untouched.
+- Beta.2 adds an **Enter World 2 (Beta)** button to each hero card. It starts in the Enchanted Forest without completing Paradise Island, preserves genuine progress, and keeps all World 2 quest and parent settings intact. The entry bypass is controlled by the beta build flag only.
 - Test normal play, World 2 access, Run Away OFF and ON, save persistence, reload/offline, and two devices using matching beta build versions before accepting a production release.
 
 ## Release checks

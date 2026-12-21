@@ -2,7 +2,8 @@
    Loaded as a classic script by index.html (before the modules) and by sw.js (importScripts).
    Bump BUILD.version for every published build; the service-worker cache is named after it. */
 self.CM_BUILD = {
-  version: '2.3.0-world2-beta.1',
+  version: '2.3.0-world2-beta.2',
   date: '2026-12-21',
-  milestone: 'World 2 Enchanted Forest — isolated beta release'
+  milestone: 'World 2 Enchanted Forest — direct beta entry',
+  betaDirectWorld2: true
 };

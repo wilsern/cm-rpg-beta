@@ -85,6 +85,7 @@ export default {
   'menu.tip': 'Touch a monster to get a question (maths, Chinese, Malay or English) and answer it right to attack. Wins drop gold and chests; wear the treasure or sell it at the camp shop. Each stage: beat monsters, pass the stone trial, then beat the boss.',
   'char.luna': 'Luna', 'char.mimi': 'Mimi', 'char.coco': 'Coco',
   'cls.fighter': 'Fighter', 'cls.archer': 'Archer', 'cls.magician': 'Magician', 'menu.pickHero': 'Choose a hero',
+  'menu.world2Beta': 'Enter World 2 (Beta)',
   'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',
   'menu.defaultName': 'Hero {n}', 'menu.preview': 'Hero picture',
 

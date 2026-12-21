@@ -1,4 +1,5 @@
 // World 2 mission progression. State is stored per player, never shared between tablet profiles.
+import { BUILD } from '../app/build.js';
 import { complete as paradiseComplete } from './mission.js';
 import { W2_SPIRIT_LEAVES } from './world2-map.js';
 import { WORLD2_STORY } from './world2-story.js';
@@ -22,7 +23,9 @@ export function cleanWorld2(raw) {
   s.bossDefeated=stage===W2_STAGES.length;
   return s;
 }
-export const world2Unlocked = p => !!p && paradiseComplete(p);
+// The preview flag is set only in the isolated beta build; the normal unlock remains strict.
+export const world2Access = (p, preview = false) => !!p && (preview === true || paradiseComplete(p));
+export const world2Unlocked = p => world2Access(p, BUILD.betaDirectWorld2);
 export const world2State = p => (p.w2 && typeof p.w2==='object' ? p.w2 : (p.w2=newWorld2()));
 export const world2Objective = p => W2_STAGES[world2State(p).stage] || null;
 export const world2Complete = p => world2State(p).bossDefeated;

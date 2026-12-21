@@ -85,6 +85,7 @@ export default {
   'menu.tip': 'Sentuh raksasa untuk dapat soalan (Matematik, Bahasa Cina, Bahasa Melayu atau Bahasa Inggeris) dan jawab betul untuk menyerang. Kemenangan memberi emas dan peti harta; pakai harta itu atau jual di kedai kem. Setiap peringkat: kalahkan raksasa, lulus ujian batu, kemudian kalahkan bos.',
   'char.luna': 'Luna', 'char.mimi': 'Mimi', 'char.coco': 'Coco',
   'cls.fighter': 'Pahlawan', 'cls.archer': 'Pemanah', 'cls.magician': 'Ahli Sihir', 'menu.pickHero': 'Pilih wira',
+  'menu.world2Beta': 'Masuk Dunia 2 (Beta)',
   'menu.stats': 'Tahap {lvl} · {gold} emas', 'menu.start': 'Mula', 'menu.name': 'Nama wira', 'menu.color': 'Tukar warna',
   'menu.defaultName': 'Wira {n}', 'menu.preview': 'Gambar wira',
 

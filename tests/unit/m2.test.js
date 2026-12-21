@@ -10,7 +10,9 @@ import { Retry } from '../../src/net/reconnect.js';
 import { host, hostBegin } from '../../src/net/host-authority.js';
 import { fix } from '../../src/systems/migrate-v1.js';
 import { V1_SAMPLE } from './migrate.test.js';
-import { world2Unlocked, world2State, world2Objective, claimSpiritLeaf, advanceWorld2, cleanWorld2, world2RoomOpen, visitWorld2Room, world2SideQuestAvailable, claimWorld2SideQuest } from '../../src/world/world2-mission.js';
+import { BUILD } from '../../src/app/build.js';
+import { complete as paradiseComplete } from '../../src/world/mission.js';
+import { world2Access, world2Unlocked, world2State, world2Objective, claimSpiritLeaf, advanceWorld2, cleanWorld2, world2RoomOpen, visitWorld2Room, world2SideQuestAvailable, claimWorld2SideQuest } from '../../src/world/world2-mission.js';
 import { newPlayer } from '../../src/characters/character-data.js';
 import { G } from '../../src/app/game-state.js';
 import { setArea, arrival } from '../../src/world/areas.js';
@@ -54,25 +56,43 @@ test('protocol: island rock-clear request is accepted, unknown island actions ar
 });
 import { WORLD2_STORY, world2Room, world2Chapter, world2Text } from '../../src/world/world2-story.js';
 
-test('World 2: Paradise Island completion is required and unlock is per player', () => {
+test('World 2: normal unlock remains per player, beta can enter directly', () => {
   const a = newPlayer('A', '#e0453a', 'luna'), b = newPlayer('B', '#4388d8', 'mimi');
   a.isl.claimed = ['arrive','elder','frag1','frag2','frag3','cave','guardian'];
-  eq(world2Unlocked(a), false, 'must return to the Elder and complete home objective');
+  eq(world2Access(a), false, 'normal release requires the Elder and home objective');
+  eq(world2Unlocked(a), BUILD.betaDirectWorld2 === true);
   a.isl.claimed.push('home');
-  eq(world2Unlocked(a), true); eq(world2Unlocked(b), false, 'second player stays locked');
+  eq(world2Unlocked(a), true); eq(world2Access(b), false, 'second player stays locked in normal release');
+  eq(world2Unlocked(b), BUILD.betaDirectWorld2 === true);
   eq(world2Objective(a), 'entrance'); eq(world2Objective(b), 'entrance');
-  ok(claimSpiritLeaf(a, 'leaf1')); ok(!claimSpiritLeaf(b, 'leaf1'));
+  ok(claimSpiritLeaf(a, 'leaf1')); eq(claimSpiritLeaf(b, 'leaf1'), BUILD.betaDirectWorld2 === true);
   eq(advanceWorld2(a, 'entrance'), [10,10]);
   eq(advanceWorld2(a, 'fairy'), [20,15]);
   eq(advanceWorld2(a, 'leaf1'), [30,20]);
   eq(world2State(a).leaves, ['leaf1']);
+});
+test('World 2 beta: direct access preserves actual progress and saved area', () => {
+  const p = newPlayer('A', '#e0453a', 'luna'), b = newPlayer('B', '#4388d8', 'mimi');
+  ok(!paradiseComplete(p)); eq(world2Access(p, true), true); eq(world2Access(null, true), false);
+  eq(world2Objective(p), 'entrance');
+  eq(advanceWorld2(p, 'fairy'), null, 'must start at the entrance');
+  if (BUILD.betaDirectWorld2 === true) {
+    ok(world2RoomOpen(p, 'ranger-hut')); ok(!world2RoomOpen(p, 'spore-cave'));
+    eq(advanceWorld2(p, 'entrance'), [10,10]); eq(advanceWorld2(p, 'entrance'), null);
+    p.area = 'world2';
+    const restored = fix({ver:2, players:[p,b], settings:{}});
+    eq(restored.players[0].area, 'world2'); eq(world2Objective(restored.players[0]), 'fairy');
+    eq(world2Objective(restored.players[1]), 'entrance');
+    ok(!paradiseComplete(restored.players[0]), 'no fake Island progress');
+    eq(restored.settings.world2RunAway, false, 'Run Away stays disabled by default');
+  } else eq(advanceWorld2(p, 'entrance'), null);
 });
 test('World 2 area: gated area selection changes world bounds and arrival safely', () => {
   const oldStore = G.store, oldArea = G.area;
   const p = newPlayer('A', '#e0453a', 'luna');
   G.store = { players:[p], cur:0 };
   try {
-    eq(setArea('world2'), 'forest', 'locked player cannot enter World 2');
+    eq(setArea('world2'), BUILD.betaDirectWorld2 === true ? 'world2' : 'forest', 'fresh player can enter only in beta');
     p.isl.claimed = ['arrive','elder','frag1','frag2','frag3','cave','guardian','home'];
     eq(setArea('world2'), 'world2');
     eq([W,H], [W2W,W2H]);
