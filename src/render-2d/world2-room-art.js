@@ -15,7 +15,7 @@ function grad(c,x,y,x2,y2,colors){const g=c.createLinearGradient(x,y,x2,y2);colo
 function glow(c,x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
 function star(c,x,y,r,fill){path(c,Array.from({length:10},(_,i)=>{const a=i*pi/5-pi/2,v=i%2?r*.37:r;return[x+Math.cos(a)*v,y+Math.sin(a)*v]}),fill);}
 function leaf(c,x,y,r,color='#9bda81'){c.save();c.translate(x,y);c.rotate(.4);c.beginPath();c.moveTo(0,r);c.quadraticCurveTo(-r,-r*.2,0,-r);c.quadraticCurveTo(r,-r*.2,0,r);c.fillStyle=color;c.fill();line(c,[[0,r],[0,-r*.7]],'#edf3b2',2);c.restore();}
-function symbol(c,x,y,r,i,color){c.save();if(i===0){oval(c,x,y,r*.48,r*.48,color);for(let j=0;j<8;j++){const a=j*pi/4;line(c,[[x+Math.cos(a)*r*.63,y+Math.sin(a)*r*.63],[x+Math.cos(a)*r,y+Math.sin(a)*r]],color,3);}}else if(i===1){c.beginPath();c.arc(x,y,r*.8,-pi*.4,pi*1.45);c.quadraticCurveTo(x-r*.45,y-r*.05,x+r*.25,y-r*.75);c.fillStyle=color;c.fill();}else star(c,x,y,r,color);c.restore();}
+function symbol(c,x,y,r,i,color){c.save();if(i===0){oval(c,x,y,r*.48,r*.48,color);for(let j=0;j<8;j++){const a=j*pi/4;line(c,[[x+Math.cos(a)*r*.63,y+Math.sin(a)*r*.63],[x+Math.cos(a)*r,y+Math.sin(a)*r]],color,3);}}else if(i===1){c.beginPath();c.arc(x,y,r*.82,-1.1,1.1,true);c.quadraticCurveTo(x-r*.68,y,x+r*.82*Math.cos(-1.1),y+r*.82*Math.sin(-1.1));c.closePath();c.fillStyle=color;c.fill();}else star(c,x,y,r,color);c.restore();}
 function season(c,x,y,r,i){if(i===0){leaf(c,x-9,y,r*.72,'#76bc58');leaf(c,x+10,y+5,r*.6,'#b1df75');}
  else if(i===1)symbol(c,x,y,r,0,'#ffdc72');
  else if(i===2)leaf(c,x,y,r,'#ed9a54');
@@ -53,7 +53,7 @@ function stone(c,kind){const boss=kind==='heart',ruin=kind==='ruins';c.fillStyle
  for(let row=0;row<4;row++)for(let x=-60+(row%2)*44;x<W;x+=93)rect(c,x+2,row*45+2,87,41,6, boss?'#b39bbe0f':'#b8e0cf14','#111f2c29');
  arch(c,380,8,224,185,boss?'#5b4066':'#60746b',boss?'#2b3141':'#334d50');
  if(boss){sprite(c,'scenery','heart',380,192,197);glow(c,380,105,116,'#e9bb8166');}
- else if(ruin){for(let i=0;i<3;i++)symbol(c,320+60*i,95,17,i,'#c8d2aa');}
+ else if(ruin){rect(c,326,47,108,88,13,'#3e5757','#8caa92');}
  else{sprite(c,'scenery','crystals',380,184,137);glow(c,380,120,125,'#94ccff55');}
  for(const x of [40,720])pillar(c,x,3,55,203,boss?'#8d6e8d':'#859b9f','#4a4e5d');
  for(const x of [117,643])sprite(c,'scenery',ruin?'ruin':'crystals',x,225,ruin?110:123);
@@ -98,10 +98,15 @@ function drawScene(c,q,t){
  const baseX=q.enemy?202:id==='entrance'?380:100;
  const target=q.roomX??baseX,from=q.roomFrom??baseX,x=from+(target-from)*(1-Math.pow(1-moving,2));
  const jump=id==='leaf4'?Math.sin(moving*pi)*40:0,attack=q.enemy&&q.roomHitAt!=null?Math.max(0,1-(performance.now()-q.roomHitAt)/700):0;
- const hx=x+(attack?Math.sin(attack*pi)*110:0),hy=293-jump;
+ const hx=x+(attack&&q.player?.char==='luna'?Math.sin(attack*pi)*110:0),hy=(id==='leaf4'?254-Math.sin(x/W*pi)*27:293)-jump;
  if(q.player){drawHero(c,hx,hy,q.player,moving<1?t:0,1,1.05,moving<1||attack?'front45':'front');
  const a=activePet(q.player);if(a){oval(c,hx-49,hy+2,18,5,'#203d3055');sprite(c,'pets',a.species.id,hx-49,hy-Math.sin(t*4)*2,46);}}
- if(q.completed){glow(c,380,62,85,'#e7ff9aaa');leaf(c,380,62,24,'#d5ff9a');}
+ if(attack&&q.player?.char!=='luna'){
+ const f=1-attack,px=202+343*Math.min(1,f*1.7),py=224-Math.sin(f*pi)*55,coco=q.player?.char==='coco';
+ glow(c,px,py,coco?36:20,coco?'#d8b0ffb0':'#b6ff9eb0');
+ if(coco){oval(c,px,py,9,9,'#f1caff');star(c,px,py,17,'#f2dcff');}else line(c,[[px-22,py+1],[px+6,py]],'#e8ffc1',4);
+ }
+ if(q.completed){glow(c,380,62,85,'#e7ff9aaa');if(!q.side&&q.id.startsWith('leaf'))leaf(c,380,62,24,'#d5ff9a');else star(c,380,62,24,'#f8e0a1');}
  // Subtle motes add movement without changing the gameplay.
  for(let i=0;i<12;i++){const x=(i*103+43)%W,y=25+(i*23)%135+Math.sin(t*1.7+i)*5;oval(c,x,y,1.6,1.6,'#fbf3c390');}
 }
