@@ -46,6 +46,8 @@ try{
  await A.page.click('[data-act="play-world2"][data-arg="0"]');
  await A.page.waitForFunction(()=>window.__cmrpg.G.area==='world2',null,{timeout:10000});
  await verifyArt(A.page);
+ await A.page.locator('[data-act="w2Continue"]').click({timeout:10000});
+ await A.page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  await A.page.screenshot({path:'test-artifacts/world2-initial.png'});
  // Reopen hero menu before starting the two-session fixture.
  await A.page.evaluate(()=>window.__cmrpg.menu.openMenu());
@@ -60,7 +62,7 @@ try{
    await verifyArt(page);
    // The story starts at the entrance; open the original ranger chapter.
    const continueBtn=page.locator('[data-act="w2Continue"]');
-   await continueBtn.waitFor({state:'visible',timeout:10000});await continueBtn.click();
+   if(await page.evaluate(()=>window.__cmrpg.G.store.players[0].w2.stage===0)){await continueBtn.waitFor({state:'visible',timeout:10000});await continueBtn.click();}
    await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  }
  await A.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='mimi',null,{timeout:15000});
