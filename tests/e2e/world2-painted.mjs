@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core';
 import { PeerServer } from 'peer';
 import { startServer } from '../../tools/serve.mjs';
 import { mkdirSync } from 'node:fs';
+const watchdog=setTimeout(()=>{console.error('Browser check exceeded 120 seconds');process.exit(1)},120000);
 const server=await startServer(8790);
 const peer=await new Promise(r=>PeerServer({port:9107,host:'127.0.0.1',path:'/'},r));
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage','--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns']});
@@ -41,13 +42,21 @@ const verifyArt=async page=>{
 };
 try{
  const A=await open('Luna','luna'),B=await open('Mimi','mimi');
+ console.log('Opened both game sessions');
+ await A.page.click('[data-act="play-world2"][data-arg="0"]');
+ await A.page.waitForFunction(()=>window.__cmrpg.G.area==='world2',null,{timeout:10000});
+ await verifyArt(A.page);
+ await A.page.screenshot({path:'test-artifacts/world2-initial.png'});
+ // Reopen hero menu before starting the two-session fixture.
+ await A.page.evaluate(()=>window.__cmrpg.menu.openMenu());
+ console.log('Starting host and guest sessions');
  await A.page.click('[data-act="net"][data-arg="host"]');
  await A.page.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting',null,{timeout:20000});
  await B.page.click('[data-act="net"][data-arg="guest"]');
  await B.page.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});
  for(const {page} of [A,B]){
    await page.click('[data-act="play-world2"][data-arg="0"]');
-   await page.waitForFunction(()=>window.__cmrpg.G.area==='world2');
+   await page.waitForFunction(()=>window.__cmrpg.G.area==='world2',null,{timeout:10000});
    await verifyArt(page);
    // The story starts at the entrance; open the original ranger chapter.
    const continueBtn=page.locator('[data-act="w2Continue"]');
@@ -93,4 +102,4 @@ try{
  await B.page.waitForTimeout(200);await B.page.screenshot({path:'test-artifacts/world2-bridge.png'});
  assert.deepEqual(assetFailures,[]);assert.deepEqual(errors,[]);
  console.log('PASS no JavaScript runtime or artwork request errors');
-}finally{await browser.close();server.close();peer.close?.();}
+}catch(error){console.error(error);process.exitCode=1;}finally{await browser.close();server.close();peer.close?.();clearTimeout(watchdog);process.exit(process.exitCode||0);}
