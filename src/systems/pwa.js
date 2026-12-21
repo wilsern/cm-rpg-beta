@@ -7,7 +7,7 @@ export const pwa = { reg: null, waiting: null, installPrompt: null, installed: f
 export async function registerSW() {
   if (!('serviceWorker' in navigator)) return;
   try {
-    const reg = await navigator.serviceWorker.register('sw.js');
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     pwa.reg = reg;
     const check = () => { if (reg.waiting && navigator.serviceWorker.controller) { pwa.waiting = reg.waiting; pwa.onChange('update'); } };
     check();

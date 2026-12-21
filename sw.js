@@ -1,7 +1,9 @@
 /* Service worker: caches every file of the game so single-player works offline.
    The cache is named after BUILD.version (build-info.js). A new version waits until the next launch,
    or until the Parent Panel sends SKIP_WAITING. Multiplayer (M2) still needs the network. */
-importScripts('build-info.js', 'precache-list.js');
+// Change this import revision for a published beta to force a fresh metadata fetch
+// even for previously installed browsers that cache imported worker scripts.
+importScripts('build-info.js?release=world2-beta.3', 'precache-list.js');
 // Keep this prefix outside the live worker’s cm-rpg-* deletion filter.
 const CACHE = 'cm-beta-rpg-' + self.CM_BUILD.version;
 
