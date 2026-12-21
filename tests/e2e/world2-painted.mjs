@@ -18,10 +18,10 @@ const open=async(name,hero)=>{
  await page.goto('http://localhost:8790/?test=1');
  await page.waitForFunction(()=>!!window.__cmrpg);
  await page.evaluate(([n,h])=>{
-  const {G,saveMgr,menu}=window.__cmrpg;
+  const {G,saveMgr,menu,i18n}=window.__cmrpg;
   G.store.players[0].name=n;G.store.players[0].char=h;
-  Object.assign(G.store.settings,{family:'CMW2ART1',peer:'localhost:9107/',lang:'en',read:false,time:60,world2RunAway:true,renderer:'canvas'});
-  saveMgr.save();menu.openMenu();
+  Object.assign(G.store.settings,{family:'CMW2ART7',peer:'localhost:9107/',lang:'en',read:false,time:60,world2RunAway:true,renderer:'canvas'});
+  i18n.setLang('en');saveMgr.save();menu.openMenu();
  },[name,hero]);
  return {ctx,page};
 };
@@ -57,6 +57,7 @@ try{
  await A.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='mimi',null,{timeout:15000});
  await B.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='luna',null,{timeout:15000});
  console.log('PASS World 2 host/guest see each other');
+ await A.page.screenshot({path:'test-artifacts/world2-forest.png'});
  // Place both test heroes at a representative clearing; then tap an actual rendered roaming monster.
  const spot=await A.page.evaluate(async()=>{
    const {G}=window.__cmrpg;const {wildMobs}=await import('/src/world/world2-wildlife.js');
@@ -82,7 +83,7 @@ try{
  console.log('PASS touch encounter, learning question, damage animation; guest remains connected',before,after);
  // Check offline cache on B while it has no active battle.
  await B.page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:15000});
- await B.ctx.setOffline(true);await B.page.reload();
+ await B.page.evaluate(()=>window.__cmrpg.session.startNet('solo'));await B.ctx.setOffline(true);await B.page.reload();
  await B.page.waitForFunction(()=>!!window.__cmrpg);
  await B.page.evaluate(()=>{const {G,menu}=window.__cmrpg;G.store.settings.read=false;menu.play(0,'world2');});
  await verifyArt(B.page);
