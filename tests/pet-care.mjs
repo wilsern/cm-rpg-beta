@@ -13,7 +13,7 @@ const modal={hidden:false,classList:{remove(){}}};
 const card={scrollTop:0,set innerHTML(html){
  for(const el of elements.values())el.isConnected=false;
  elements.clear();
- for(const m of html.matchAll(/id="([^"]+)"/g))elements.set(m[1],m[1]==='petActivityCanvas'?canvas():{dataset:{},hidden:false,disabled:false,textContent:'',isConnected:true});
+ for(const m of html.matchAll(/id="([^"]+)"/g))elements.set(m[1],['petActivityCanvas','petHomeCanvas'].includes(m[1])?canvas():{dataset:{},hidden:false,disabled:false,textContent:'',isConnected:true});
 }};
 globalThis.document={documentElement:{},querySelectorAll:()=>[],addEventListener(){},hidden:false,getElementById:id=>id==='modal'?modal:id==='card'?card:elements.get(id)||null,createElement:()=>canvas()};
 const {G}=await import('../src/app/game-state.js');
@@ -42,3 +42,21 @@ card.innerHTML='<h2 id="sleepCard">Bedtime</h2>';advance(4000);assert.equal(pet.
 act('pet-feed','leaf');act('pet-activity-step');document.hidden=true;advance(4000);assert.equal(pet.fed,1);document.hidden=false;advance(1800);assert.equal(pet.fed,2);
 act('pet-feed','leaf');act('pet-activity-step');G.store.cur=1;advance(3000);assert.equal(pet.fed,2);
 console.log('PASS animated-session controller: one reward, cancel/bedtime/hero switch, background pause, five fetches and race checkpoints');
+
+G.store.cur=0;act('pet-home');
+const home=()=>p.sanctuary.home;
+for(const key of ['bed','rug','toy']){
+ const old=home()[key];act('pet-decor',key);assert.equal(home()[key],(old+1)%3);
+}
+assert.deepEqual(home(),{bed:1,rug:1,toy:1});act('pet-decor','invalid');assert.deepEqual(home(),{bed:1,rug:1,toy:1});
+act('pet-home-rest');advance(1900);assert.equal(elements.get('petRest').textContent,'Wake up');
+act('pet-home-play');assert(elements.get('petToyPlay').disabled);act('pet-home-rest');act('pet-home-play');advance(2600);
+assert.equal(pet.plays,1); // Room play is cosmetic, does not farm training rewards.
+act('pet-bath');act('pet-bath-step');act('pet-bath-step');advance(1800);assert.equal(pet.baths||0,0);
+act('pet-bath-step');advance(1800);act('pet-bath-step');advance(1800);assert.equal(pet.baths,1);
+act('pet-bath-step');advance(2000);assert.equal(pet.baths,1);
+act('pet-home');act('pet-bath');act('pet-bath-step');advance(200);act('pet-home');advance(2000);assert.equal(pet.baths,1);
+act('pet-bath');act('pet-bath-step');card.innerHTML='<h2 id="sleepCard">Bedtime</h2>';advance(2000);assert.equal(pet.baths,1);assert(elements.has('sleepCard'));
+act('pet-home');act('pet-bath');act('pet-bath-step');document.hidden=true;advance(2000);assert.equal(pet.baths,1);document.hidden=false;advance(1800);
+act('pet-bath-step');advance(1800);act('pet-bath-step');advance(1800);assert.equal(pet.baths,2);
+console.log('PASS illustrated cottage decor, rest and play, bath completion once, cancellation, bedtime and background pause');

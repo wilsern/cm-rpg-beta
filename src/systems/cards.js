@@ -70,7 +70,8 @@ export function renamePet(p,id,value){const pet=PET_SPECIES.some(s=>s.id===id)?p
 export function activePet(p){const id=p.sanctuary?.active,species=PET_SPECIES.find(s=>s.id===id),pet=p.sanctuary?.pets?.[id];return species&&pet?{species,pet}:null;}
 export function petAssist(p){const a=activePet(p);if(!a)return 0;return petEvolution(a.pet);}
 
-export const HOME_OPTIONS={bed:['🛏️','🧺','☁️'],rug:['🌿','🌸','🌈'],toy:['🎾','🧸','⭐']};
+// Stable legacy choice indices: artwork lives in the pet house renderer.
+export const HOME_OPTIONS={bed:['wood','basket','cloud'],rug:['leaf','flower','rainbow'],toy:['ball','bear','star']};
 export function cleanPetHome(raw){return Object.fromEntries(Object.keys(HOME_OPTIONS).map(k=>[k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<3?raw[k]:0]));}
 export function decoratePetHome(p,key){if(!Object.hasOwn(HOME_OPTIONS,key)||!p.sanctuary||!Object.keys(p.sanctuary.pets||{}).length)return false;p.sanctuary.home=cleanPetHome(p.sanctuary.home);p.sanctuary.home[key]=(p.sanctuary.home[key]+1)%3;return true;}
 export function bathePet(p,id){const pet=PET_SPECIES.some(s=>s.id===id)?p.sanctuary?.pets?.[id]:null;if(!pet)return false;pet.baths=Math.min(999,(pet.baths||0)+1);return true;}

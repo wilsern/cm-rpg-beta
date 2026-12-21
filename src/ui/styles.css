@@ -261,3 +261,20 @@ canvas.pv{touch-action:none;cursor:grab}
 .pet-activity .pet-primary{background:linear-gradient(#517d38,#284c27);border-color:#9acb73;min-width:156px;min-height:54px}
 .pet-activity button[hidden]{display:none}
 .pet-activity .row{margin-top:8px}
+
+/* Pet cottage — picture-first, touch-friendly and responsive in portrait or landscape. */
+.pet-house{color:#f1ebdc;max-width:800px;margin:0 auto}
+.pet-house-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.pet-house-heading h2{margin:0}
+.pet-house-heading .pet-name{margin:3px 0;color:#c8d9b4;font-weight:700;font-size:18px}
+.pet-house-count{flex-shrink:0;background:#3e5743;border:1px solid #95a979;color:#f6e7b7;padding:7px 12px;border-radius:99px;font-weight:700;font-size:14px}
+#petHomeCanvas{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;border:2px solid #caad77;border-radius:14px;background:#a7bda3}
+.pet-house-decor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.pet-house-decor button{min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:7px 5px;line-height:1.15;background:linear-gradient(#425743,#2c3c30);border-color:#819276;gap:3px;overflow-wrap:anywhere}
+.pet-house-decor small{font-size:12px;color:#d9e1ba;font-weight:600}.pet-house-decor b{font-size:15px;color:#fff2d1}
+.pet-house-message{text-align:center;color:#f3e4c0;min-height:1.4em;margin:10px 0 8px;font-weight:600}
+.pet-house-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pet-house-actions button{min-height:46px;min-width:106px;font-size:15px;flex:1 1 auto}
+.pet-house button[hidden]{display:none}
+.pet-house .pet-primary{background:linear-gradient(#658647,#315333);border-color:#a2bf81;color:#fff8df}
+@media(max-width:480px){.pet-house-heading h2{font-size:21px}.pet-house-heading .pet-name{font-size:15px}.pet-house-count{font-size:12px;padding:6px 9px}.pet-house-decor b{font-size:12px}.pet-house-decor{gap:5px}.pet-house-actions button{min-width:120px}}

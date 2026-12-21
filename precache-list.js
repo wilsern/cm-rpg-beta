@@ -59,6 +59,7 @@ self.CM_PRECACHE = [
   "src/render-2d/canvas-renderer.js",
   "src/render-2d/island-2d.js",
   "src/render-2d/pet-activity.js",
+  "src/render-2d/pet-home-art.js",
   "src/render-2d/sprites.js",
   "src/render-2d/world2-2d.js",
   "src/render-2d/world2-art.js",
