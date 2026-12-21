@@ -278,3 +278,27 @@ canvas.pv{touch-action:none;cursor:grab}
 .pet-house button[hidden]{display:none}
 .pet-house .pet-primary{background:linear-gradient(#658647,#315333);border-color:#a2bf81;color:#fff8df}
 @media(max-width:480px){.pet-house-heading h2{font-size:21px}.pet-house-heading .pet-name{font-size:15px}.pet-house-count{font-size:12px;padding:6px 9px}.pet-house-decor b{font-size:12px}.pet-house-decor{gap:5px}.pet-house-actions button{min-width:120px}}
+
+/* World 2 indoor missions — real touch targets are anchored to the objects. */
+.world2-room .card{width:min(820px,100%);background:linear-gradient(155deg,#263a32,#1b2523 58%,#202521);border-color:#b7aa7a;outline:1px solid #2c4d42;box-shadow:0 15px 55px #081d19b0}
+.world2-room .card h2{font-size:clamp(24px,4.2vw,36px);margin-bottom:2px;color:#f6e6ad}
+.w2-room-kicker{font-weight:800;font-size:13px;color:#b9d7b2;margin:0 0 8px}
+.w2-room-prompt{font-weight:800;font-size:clamp(16px,2.8vw,21px);color:#fff3cf;margin:5px 0 9px;line-height:1.3}
+.w2-room-scene{position:relative;aspect-ratio:760/340;width:100%;overflow:hidden;background:#385951;border:2px solid #b3bc91;border-radius:12px;isolation:isolate}
+#w2RoomCanvas{display:block;width:100%;height:100%}
+.w2-object{position:absolute;left:var(--obj-x);top:var(--obj-y);width:var(--obj-w);height:34%;min-height:44px;transform:translateX(-50%);border:2px solid transparent;border-radius:14px;background:transparent;color:#fff6dc;display:flex;justify-content:center;align-items:flex-end;padding:0 2px 4px;touch-action:manipulation;font-weight:900;font-size:clamp(12px,2.6vw,18px);line-height:1.15}
+.w2-object span{background:#23362eee;border:1px solid #c1c6a0;border-radius:6px;padding:4px 8px;box-shadow:0 2px 4px #19282288;max-width:100%;overflow-wrap:anywhere}
+.w2-object:active,.w2-object:focus-visible{border-color:#fff3bd;background:#ffdf8a16}
+.w2-room-feedback{margin:7px 0 0;min-height:1.3em;color:#d5e7bb;font-size:14px;text-align:center}
+.world2-room .row{margin-top:8px;gap:8px}
+.world2-room .btn{background:linear-gradient(#547653,#345238);border-color:#b4c48c}
+.world2-room #qbox .qt{font-size:clamp(28px,5vw,42px)}
+.world2-room #qbox .a{min-height:48px;font-size:clamp(20px,4vw,32px)}
+.world2-room #qbox .q{margin:5px 0}
+@media(max-width:480px){.world2-room .card{padding:10px 9px}.w2-object{font-size:12px;height:40%;top:calc(var(--obj-y) - 2%)}.w2-object span{padding:3px 4px}.world2-room .row .btn,.world2-room .row .btn2{font-size:15px;flex:1;min-height:44px;padding:5px 8px}}
+#w2Journal{display:grid;gap:5px;margin:8px 0}
+.w2-journal-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;background:#ffffff08;border:1px solid #87947a55;border-radius:8px;padding:7px 10px}
+.w2-journal-row small{display:block;color:#c8d4be;line-height:1.2;margin-top:3px}
+.w2-journal-num{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;border:1px solid #b8c7a2;color:#f2e3b7;font-weight:800}
+.w2-journal-row .small{min-height:44px;font-size:15px;padding:4px 9px}
+#brooms{background:linear-gradient(#3d5742,#253d2d);border-color:#779a73}

@@ -3,7 +3,7 @@ import { G, P } from '../app/game-state.js';
 import { $, esc, shade } from '../app/util.js';
 import { t, getLang } from '../i18n/index.js';
 import { world2Objective, world2Complete } from '../world/world2-mission.js';
-import { world2Chapter, world2Text, WORLD2_STORY } from '../world/world2-story.js';
+import { world2Chapter, world2Text, WORLD2_STORY, world2MissionRoom } from '../world/world2-story.js';
 import { maxHp, need, stageNeed } from '../combat/combat-rules.js';
 import { STAGE_COUNT, isFinalStage } from '../world/stages.js';
 
@@ -24,10 +24,11 @@ export function hud() {
 
 export function questHud() {
   const p = P(), el = $('quest');
+  const rooms=$('brooms');if(rooms)rooms.hidden=!G.playing||G.area!=='world2';
   if (!G.playing) { el.textContent = ''; el.hidden = true; return; }
   el.hidden = false;
   if (G.area === 'island') { const o = objective(p); el.innerHTML = `<b>${esc(t('place.island'))}</b> · ${esc(t('obj.' + (o || 'done')))} · 💎 ${esc(t('isl.crystals', { n: fragCount(p) }))}`; return; }
-  if (G.area === 'world2') { const chapter = world2Chapter(world2Objective(p)); const lang = getLang(); const title = chapter ? world2Text(chapter.title, lang) : world2Text(WORLD2_STORY.title, lang); const goal = chapter ? world2Text(chapter.goal, lang) : world2Text(WORLD2_STORY.guide.complete, lang); el.innerHTML = `<b>${esc(title)}</b> · ${esc(goal)}${world2Complete(p) ? ' · ✔' : ''}`; return; }
+  if (G.area === 'world2') { const chapter = world2Chapter(world2Objective(p)); const lang = getLang(); const title = chapter ? world2Text(chapter.title, lang) : world2Text(WORLD2_STORY.title, lang); const goal = chapter ? world2Text(chapter.goal, lang) : world2Text(WORLD2_STORY.guide.complete, lang); const room=world2MissionRoom(world2Objective(p)); const progress=lang==='zh'?'任务':lang==='ms'?'Misi':'Mission'; el.innerHTML = `<b>${esc(progress)} ${Math.min(8,(p.w2?.stage||0)+1)}/8 · ${esc(title)}</b> · ${room?esc(world2Text(room.name,lang))+' — ':''}${esc(goal)}${world2Complete(p) ? ' · ✔' : ''}`; return; }
   const n = stageNeed(p);
   const line = p.seal ? t(isFinalStage(p.stage) ? 'quest.sealedFinal' : 'quest.sealed') : p.skills < n ? t('quest.kill', { a: p.skills, b: n }) : t('quest.trial');
   const stage = t('quest.stage', { n: p.stage, m: STAGE_COUNT }), round = (p.round || 1) > 1 ? t('quest.round', { r: p.round }) + ' · ' : '';

@@ -1,0 +1,30 @@
+name: World 2 mission room checks
+on:
+  push:
+    branches: [world2-rooms-beta]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/world/world2-play.js'
+      - 'src/render-2d/world2-room-art.js'
+      - 'tests/e2e/world2-rooms.mjs'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/check-precache.mjs && node tests/pet-care.mjs && node tests/world2-painted.mjs
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/e2e/world2-rooms.mjs && node tests/e2e/world2-painted.mjs && node tests/e2e/pet-care.mjs && node tests/e2e/pet-house.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world2-room-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore

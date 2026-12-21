@@ -255,6 +255,7 @@ export default {
   "done.go": "Hore!",
   "talk.next": "Seterusnya",
   "talk.ok": "Baik!",
+  "btn.rooms": "Bilik",
   "btn.map": "Peta",
   "map.title": "Peta Pulau Syurga",
   "map.back": "Kembali ke permainan",
