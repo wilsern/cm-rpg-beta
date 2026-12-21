@@ -30,13 +30,19 @@ const id = v => (typeof v === 'string' && /^[A-Za-z0-9:_-]{1,40}$/.test(v) ? v :
 const num = (v, lo, hi) => clamp(Number.isFinite(+v) ? +v : 0, lo, hi);
 const int = (v, lo, hi) => clamp(Math.round(num(v, lo, hi)), lo, hi);
 
+// The shared room only accepts a bounded session token, turn and pick.
+// No rewards, player data or executable content are carried over this channel.
+export function cleanRoomTrial(a){
+ if(!a||typeof a!=='object'||!id(a.id)||!Number.isInteger(a.step)||a.step<0||a.step>10)return null;
+ return {id:a.id,step:a.step,pick:Number.isInteger(a.pick)&&a.pick>=0&&a.pick<=2?a.pick:null,claimed:a.claimed===true};
+}
 export function cleanPose(h) {
   if (!h || typeof h !== 'object' || !Number.isFinite(+h.x) || !Number.isFinite(+h.y)) return null;
   return {
     x: num(h.x, 0, h.a==='world2'?2600:W), y: num(h.y, 0, h.a==='world2'?1800:H), f: h.f < 0 ? -1 : 1, d: DIRS.includes(h.d) ? h.d : 'front', w: !!h.w,
     b: id(h.b), n: str(h.n, 12) || '?', c: /^#[0-9a-f]{6}$/i.test(h.c) ? h.c : '#888888',
     ch: CHARS.includes(h.ch) ? h.ch : 'luna', l: int(h.l, 1, 99), s: int(h.s, 1, 99), p: !!h.p, pt: !!h.pt, r: int(h.r, 1, 99),
-    a: ['island','world2'].includes(h.a) ? h.a : 'forest', guardianLife: Number.isInteger(h.guardianLife)&&h.guardianLife>=1&&h.guardianLife<=5?h.guardianLife:null, guardianShield: Number.isInteger(h.guardianShield)&&h.guardianShield>=0&&h.guardianShield<=2?h.guardianShield:null, guardianId: id(h.guardianId), guardianHP: Number.isInteger(h.guardianHP)&&h.guardianHP>=0&&h.guardianHP<=100?h.guardianHP:null, guardianPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.guardianPet)?h.guardianPet:null, guardian: Number.isInteger(h.guardian)&&h.guardian>=0&&h.guardian<=5?h.guardian:null, comboPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.comboPet)?h.comboPet:null, rescue: h.rescue===true, gate: h.gate===true, race: Number.isInteger(h.race)&&h.race>=0&&h.race<=5?h.race:null   // island step I1: which area the hero is in
+    a: ['island','world2'].includes(h.a) ? h.a : 'forest', roomTrial: h.a==='world2'&&h.p===true?cleanRoomTrial(h.roomTrial):null, guardianLife: Number.isInteger(h.guardianLife)&&h.guardianLife>=1&&h.guardianLife<=5?h.guardianLife:null, guardianShield: Number.isInteger(h.guardianShield)&&h.guardianShield>=0&&h.guardianShield<=2?h.guardianShield:null, guardianId: id(h.guardianId), guardianHP: Number.isInteger(h.guardianHP)&&h.guardianHP>=0&&h.guardianHP<=100?h.guardianHP:null, guardianPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.guardianPet)?h.guardianPet:null, guardian: Number.isInteger(h.guardian)&&h.guardian>=0&&h.guardian<=5?h.guardian:null, comboPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.comboPet)?h.comboPet:null, rescue: h.rescue===true, gate: h.gate===true, race: Number.isInteger(h.race)&&h.race>=0&&h.race<=5?h.race:null   // island step I1: which area the hero is in
   };
 }
 function cleanMon(a) {

@@ -4,7 +4,7 @@ import { activePet, petEvolution } from '../systems/cards.js';
 import { G, P } from '../app/game-state.js';
 import { W2W,W2H,W2_PLACES,W2_PATHS,W2_SPIRIT_LEAVES,PET_VILLAGE,PET_STATIONS } from '../world/world2-map.js';
 import { drawHero,label,ell } from './canvas-renderer.js';
-import { world2Doors } from '../world/world2-mission.js';
+import { world2Doors,world2ExtraDoors } from '../world/world2-mission.js';
 import { getLang } from '../i18n/index.js';
 import { wildMobs } from '../world/world2-wildlife.js';
 import { world2Encounter } from '../world/world2-play.js';
@@ -99,6 +99,7 @@ export function drawWorld2(ctx,cw,ch,dpr,scale){
   add(st.y-14,()=>sprite(ctx,'scenery',id,st.x,st.y-14,72));labels.push(()=>label(ctx,st.name[lang]||st.name.en,st.x,st.y+20,'#fff4d5',14));
  }
  for(const d of world2Doors(p,W2_PLACES))if(visible(d.x,d.y)){add(d.y-14,()=>sprite(ctx,'scenery','ruin',d.x,d.y-14,73));labels.push(()=>label(ctx,d.room.name[lang]||d.room.name.en,d.x,d.y+16,'#ffe8b0',14));}
+ for(const d of world2ExtraDoors(p))if(visible(d.x,d.y)){add(d.y-14,()=>sprite(ctx,'scenery',d.room.id==='item-shop'||d.room.id==='heal-house'?'cottage':'ruin',d.x,d.y-14,69));labels.push(()=>label(ctx,d.room.name[lang]||d.room.name.en,d.x,d.y+16,d.done?'#bce8b3':'#ffe3a1',14));}
  for(const leaf of W2_SPIRIT_LEAVES)if(visible(leaf.x,leaf.y)&&!p.w2?.leaves?.includes(leaf.id)){
   const y=leaf.y+Math.sin(G.T*3)*5;add(leaf.y,()=>{ctx.save();ctx.shadowColor='#edff95';ctx.shadowBlur=14;ctx.fillStyle='#b4f37a';ctx.beginPath();ctx.moveTo(leaf.x-12,y+8);ctx.quadraticCurveTo(leaf.x-20,y-20,leaf.x+14,y-28);ctx.quadraticCurveTo(leaf.x+23,y+4,leaf.x-12,y+8);ctx.fill();ctx.restore();});
  }

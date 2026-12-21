@@ -3,7 +3,7 @@ import { petBattleEffect, activePet, PET_POWERS } from '../systems/cards.js';
 import { G, P, float, burst } from '../app/game-state.js';
 import { W2_PLACES, W2_SPIRIT_LEAVES, W2_ENEMIES, W2_BOSS, PET_VILLAGE, PET_STATIONS } from './world2-map.js';
 import { WORLD2_STORY, world2Text, world2Chapter, W2_MISSION_ROOMS } from './world2-story.js';
-import { world2Doors, world2SideQuestAvailable, claimWorld2SideQuest, world2Objective, world2RoomOpen, visitWorld2Room, claimSpiritLeaf, advanceWorld2 } from './world2-mission.js';
+import { world2Doors, world2SideQuestAvailable, claimWorld2SideQuest, world2Objective, world2RoomOpen, visitWorld2Room, claimSpiritLeaf, advanceWorld2, world2ExtraDoors, extraRoomOpen, world2State, twinRoomOpen } from './world2-mission.js';
 import { getLang, t } from '../i18n/index.js';
 import { clsOf, legendarySpecialDamage, legendaryEquipped, POWER_MAX } from '../characters/classes.js';
 import { makeItem, itemName } from '../combat/loot.js';
@@ -19,6 +19,9 @@ import { esc } from '../app/util.js';
 import { beep, fanfare } from '../systems/audio.js';
 import { mountWorld2Room, roomSlots, ROOM_W, ROOM_H } from '../render-2d/world2-room-art.js';
 import { isSleeping, bedNow } from '../systems/bedtime.js';
+import { EXTRA_ROOMS } from './world2-expedition-data.js';
+import { openExtraRoom, payExtraRoom } from './world2-expedition.js';
+import { openTwinRoom } from './world2-twin-room.js';
 
 const ROOM_BY_STAGE = W2_MISSION_ROOMS;
 const STORY_ROOM_ORDER = ['entrance','fairy','leaf1','leaf2','leaf3','ruins','leaf4','shadow-king'];
@@ -79,10 +82,11 @@ const runes = [
 ];
 const runeSequence=n=>Array.from({length:n},()=>Math.floor(Math.random()*3));
 const nestRounds=[[true,false,true],[true,true,false],[true,true,true]];
-const roomTitle=q=>q.side?WORLD2_STORY.rooms.find(r=>r.id===q.side.room)?.name:WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[q.id])?.name;
+const roomTitle=q=>q.extraBattle?WORLD2_STORY.rooms.find(r=>r.id===q.extraBattle.room)?.name:q.side?WORLD2_STORY.rooms.find(r=>r.id===q.side.room)?.name:WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[q.id])?.name;
 const roomValid=q=>G.area==='world2'&&G.mode==='modal'&&G.playing&&!isSleeping()&&q.player===P()&&!document.getElementById('modal')?.hidden;
 function missionLine(q){
   const i=STORY_ROOM_ORDER.indexOf(q.id);
+  if(q.extraBattle)return `<p class="w2-room-kicker">${esc(local('Shadow wave','Gelombang bayang','暗影波次'))} ${q.extraBattle.wave+1}/${EXTRA_ROOMS[q.extraBattle.room].waves.length}</p>`;
   return q.side?`<p class="w2-room-kicker">${esc(local('Side mission','Misi sampingan','支线任务'))}</p>`:`<p class="w2-room-kicker">${q.replay?esc(local('Replay · ','Ulang · ','重玩 · ')):''}${esc(local('Mission','Misi','任务'))} ${i+1}/8 · ${esc(txt(world2Chapter(q.id)?.title))}</p>`;
 }
 function roomScene(q,labels=null){
@@ -126,14 +130,14 @@ onAct('w2Enter',id=>{
   save();
   startPuzzle(sideChallenge[id],door.quest);
 });
-function startPuzzle(id,side=null,roam=null,replay=false) {
-  const sequence = runeSequence(id==='leaf4'&&!side?5:3);
+function startPuzzle(id,side=null,roam=null,replay=false,extraBattle=null) {
+  const sequence = runeSequence(id==='leaf4'?5:3);
   const enemy = id==='leaf3' ? W2_ENEMIES.find(e=>e.id==='thorn-beetle')
     : id==='shadow-king' ? W2_BOSS : W2_ENEMIES.find(e=>e.id===id);
   const target=enemy ? (roam||{x:Math.min(2510,G.hero.x+105),y:Math.max(90,G.hero.y-28)}) : null;
-  const roomId=side?.room||ROOM_BY_STAGE[id];
+  const roomId=extraBattle?.room||side?.room||ROOM_BY_STAGE[id];
   if(!roam&&roomId&&!replay){visitWorld2Room(P(),roomId);save();}
-  puzzle = { roam, target, side, replay, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, round:0, nests:[...nestRounds[0]], sequence, preview:true };
+  puzzle = { roam, target, side, replay, extraBattle, theme:extraBattle?'shadow':undefined, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, round:0, nests:[...nestRounds[0]], sequence, preview:true };
 
   showPuzzle();
 }
@@ -189,7 +193,7 @@ function showPuzzle(feedback='') {
   } else if (id==='leaf1') {
     prompt = local('Clear the thorn vines. Tapping a mushroom changes it and its neighbours.',
       'Bersihkan sulur duri. Ketik cendawan untuk mengubahnya dan cendawan bersebelahan.',
-      '清除荆棘藤。点击蘑菇会改变它和相邻蘑菇的状态。')+' · '+(puzzle.round+1)+'/'+(puzzle.side?1:3);
+      '清除荆棘藤。点击蘑菇会改变它和相邻蘑菇的状态。')+' · '+(puzzle.round+1)+'/'+(puzzle.side?2:3);
     labels = nests.map((thorn,i) => (i+1)+' · '+(thorn?local('Thorn','Duri','荆棘'):local('Clear','Bersih','已清除')));
   } else if (preview) {
     prompt = local('Remember the carved runes','Ingat rune yang diukir','记住石刻符文')+': '+sequence.map(i=>txt(runes[i])).join(' → ');
@@ -212,11 +216,11 @@ function showPuzzle(feedback='') {
 onAct('w2Pick', arg => {
   const q = puzzle, i = Number(arg);
   if (!q || q.completed || G.area!=='world2' || G.mode!=='modal' || !G.playing || isSleeping() || bedNow().active || q.player!==P() ||
-      (!q.roam && (q.side ? !world2SideQuestAvailable(P(),q.side.id) : q.replay ? !canReplay(q.id) : world2Objective(P())!==q.id)) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
+      (!q.roam && (q.extraBattle ? !extraRoomOpen(P(),q.extraBattle.room) : q.side ? (q.replay?!world2State(P()).sideQuests.includes(q.side.id):!world2SideQuestAvailable(P(),q.side.id)) : q.replay ? !canReplay(q.id) : world2Objective(P())!==q.id)) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
   const retry = local('Try again','Cuba lagi','再试一次');
   if (q.enemy) {
     if (q.answering) return;
-    if (!q.hearts) return startPuzzle(q.id,q.side,q.roam,q.replay);
+    if (!q.hearts) return startPuzzle(q.id,q.side,q.roam,q.replay,q.extraBattle);
     if (i>2 || (i===2 && q.power<POWER_MAX)) return;
     const danger = q.step%2===1;
     if (i===0 || i===2) {
@@ -268,7 +272,7 @@ onAct('w2Pick', arg => {
   } else if (q.id==='leaf1') {
     moveInRoom(q,i,3);q.nests = q.nests.map((v,j)=>Math.abs(i-j)<=1 ? !v : v);
     if (q.nests.some(Boolean)) return showPuzzle();
-    if(!q.side&&++q.round<nestRounds.length){q.nests=[...nestRounds[q.round]];return showPuzzle(local('Nest cleared! Next nest.','Sarang dibersihkan! Sarang seterusnya.','巢穴已清理！下一个。'));}
+    if(++q.round<(q.side?2:nestRounds.length)){q.nests=[...nestRounds[q.round]];return showPuzzle(local('Nest cleared! Next nest.','Sarang dibersihkan! Sarang seterusnya.','巢穴已清理！下一个。'));}
   } else {
     if (q.id==='leaf2' && q.preview) {
       if(i!==0)return;
@@ -286,7 +290,7 @@ onAct('w2Pick', arg => {
     moveInRoom(q,i,3);beep([523,659,784][q.step%3],.14);
     const length=q.id==='fairy'?notes.length:q.sequence.length;
     if (++q.step<length) return showPuzzle();
-    if(q.id==='leaf2'&&!q.side&&q.round===0){q.round=1;q.step=0;q.sequence=runeSequence(4);q.preview=true;return showPuzzle(local('Well done! Try four runes.','Bagus! Cuba empat rune.','做得好！试试四个符文。'));}
+    if(q.id==='leaf2'&&q.round===0){q.round=1;q.step=0;q.sequence=runeSequence(4);q.preview=true;return showPuzzle(local('Well done! Try four runes.','Bagus! Cuba empat rune.','做得好！试试四个符文。'));}
   }
   if(!q.roam&&!q.enemy){
     q.completed=true;
@@ -300,6 +304,11 @@ function finishPuzzle(q) {
   if(puzzle!==q || q.player!==P()||G.area!=='world2'||G.mode!=='modal'||!G.playing||isSleeping()||bedNow().active) return;
   puzzle=null;
   closeModal();
+  if(q.extraBattle){
+    const {room,wave}=q.extraBattle,cfg=EXTRA_ROOMS[room];
+    if(wave+1<cfg.waves.length){toast(local('Wave cleared!','Gelombang selesai!','波次已清除！'));return startPuzzle(cfg.waves[wave+1],null,null,false,{room,wave:wave+1});}
+    return payExtraRoom(room);
+  }
   if(q.replay){toast(local('Practice complete — rewards already collected.','Latihan selesai — ganjaran sudah dikutip.','练习完成，奖励已经领取。'));return openRoomJournal();}
   if(q.roam){defeatWildMob(q.roam.id);P().gold+=2;gainXp(3);save();hud();float(G.hero.x,G.hero.y-90,'+3 XP  +2 gold','#ffe27a');return;}
   if(q.side) return reward(q.id,q.side);
@@ -316,16 +325,26 @@ function finishPuzzle(q) {
 // Completed rooms can be revisited for practice; the real mission can only be
 // started at its original landmark. No reward calls are made during replay.
 const canReplay=id=>STORY_ROOM_ORDER.includes(id)&&P().w2?.claimed?.includes(id)&&(P().w2?.stage||0)>STORY_ROOM_ORDER.indexOf(id);
-function openRoomJournal(){
+function openRoomJournal(tab='story'){
   if(G.area!=='world2'||!G.playing||isSleeping()||bedNow().active)return;
   active=null;puzzle=null;
   const n=P().w2?.stage||0;
-  const rows=STORY_ROOM_ORDER.map((id,i)=>{
+  const storyRows=STORY_ROOM_ORDER.map((id,i)=>{
     const room=WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[id]),done=canReplay(id);
     const status=done?local('Completed','Selesai','已完成'):i===n?local('Current mission — find the room on the forest map','Misi semasa — cari bilik di peta hutan','当前任务 — 在森林地图上寻找房间'):local('Locked','Terkunci','未解锁');
     return `<div class="w2-journal-row"><span class="w2-journal-num">${i+1}</span><div><b>${esc(txt(room.name))}</b><small>${esc(status)}</small></div>${done?`<button type="button" class="btn2 small" data-act="w2Replay" data-arg="${id}">${esc(local('Replay','Ulang','重玩'))}</button>`:''}</div>`;
   }).join('');
-  openModal(`<h2>${esc(local('Mission Rooms','Bilik Misi','任务房间'))}</h2><p class="lead">${n}/8 ${esc(local('completed','selesai','已完成'))}</p><div id="w2Journal">${rows}</div><p class="tip">${esc(local('Replay a completed room for fun. Rewards and Spirit Leaves are collected only once.','Ulang bilik yang selesai untuk berseronok. Ganjaran dan Daun Roh hanya dikutip sekali.','可以重玩已完成的房间。奖励和灵叶只能领取一次。'))}</p><div class="row"><button type="button" class="btn" data-act="close">${esc(local('Back to forest','Kembali ke hutan','返回森林'))}</button></div>`);
+  const extras=WORLD2_STORY.rooms.filter(r=>!Object.values(ROOM_BY_STAGE).includes(r.id));
+  const doneCount=extras.filter(r=>world2State(P()).extraRooms.includes(r.id)||WORLD2_STORY.sideQuests.some(q=>q.room===r.id&&world2State(P()).sideQuests.includes(q.id))).length;
+  const extraRows=extras.map((r,i)=>{
+    const side=WORLD2_STORY.sideQuests.find(s=>s.room===r.id),done=side?world2State(P()).sideQuests.includes(side.id):world2State(P()).extraRooms.includes(r.id);
+    const unlocked=side?world2RoomOpen(P(),r.id):extraRoomOpen(P(),r.id);
+    const status=done?local('Completed — replay available','Selesai — boleh diulang','已完成，可以重玩'):unlocked?txt(r.feature):local('Locked','Terkunci','未解锁');
+    return `<div class="w2-journal-row"><span class="w2-journal-num">${i+1}</span><div><b>${esc(txt(r.name))}</b><small>${esc(status)}</small></div>${unlocked?`<button type="button" class="btn2 small" data-act="w2Optional" data-arg="${r.id}">${esc(done?local('Replay','Ulang','重玩'):local('Visit','Lawat','参观'))}</button>`:''}</div>`;
+  }).join('');
+  const twinUnlocked=twinRoomOpen(P());
+  const tabs=`<div class="w2-journal-tabs" role="group"><button class="btn2 ${tab==='story'?'selected':''}" data-act="w2JournalTab" data-arg="story">${local('Story','Cerita','主线')} · ${n}/8</button><button class="btn2 ${tab==='extra'?'selected':''}" data-act="w2JournalTab" data-arg="extra">${local('Explore','Teroka','探索')} · ${doneCount}/16</button><button class="btn2" data-act="w2TwinLaunch" ${twinUnlocked?'':'disabled'}>${local('Twin Trial','Ujian Kembar','姐妹挑战')}</button></div>`;
+  openModal(`<h2>${esc(local('Mission Rooms','Bilik Misi','任务房间'))}</h2>${tabs}<p class="lead">${tab==='story'?n+'/8':doneCount+'/16'} ${esc(local('completed','selesai','已完成'))}</p><div id="w2Journal">${tab==='story'?storyRows:extraRows}</div><p class="tip">${esc(local('Completed rooms can be replayed. Rewards and Spirit Leaves are collected only once.','Bilik selesai boleh diulang. Ganjaran dan Daun Roh hanya dikutip sekali.','已完成房间可以重玩，奖励和灵叶只能领取一次。'))}</p><div class="row"><button type="button" class="btn" data-act="close">${esc(local('Back to forest','Kembali ke hutan','返回森林'))}</button></div>`);
   document.getElementById('modal')?.classList.add('world2-room');
 }
 if(typeof document!=='undefined')document.getElementById('brooms')?.addEventListener('click',()=>{if(G.mode==='play')openRoomJournal();});
@@ -334,6 +353,23 @@ onAct('w2Replay',id=>{
   if(id==='entrance'||id==='fairy'||id==='ruins')openChapter(id,true);else startPuzzle(id,null,null,true);
 });
 
+function fromJournal(){return G.area==='world2'&&G.mode==='modal'&&G.playing&&!isSleeping()&&!bedNow().active&&!!document.getElementById('w2Journal');}
+function enterOptionalRoom(id){
+ const side=WORLD2_STORY.sideQuests.find(s=>s.room===id);
+ if(side&&world2RoomOpen(P(),id)){
+  const replay=world2State(P()).sideQuests.includes(side.id);
+  if(replay||world2SideQuestAvailable(P(),side.id))startPuzzle(sideChallenge[side.id],side,null,replay);
+  return;
+ }
+ if(!extraRoomOpen(P(),id))return;
+ const cfg=EXTRA_ROOMS[id];
+ if(cfg.kind==='battle')startPuzzle(cfg.waves[0],null,null,false,{room:id,wave:0});else openExtraRoom(id);
+}
+onAct('w2JournalTab',tab=>{if(fromJournal()&&['story','extra'].includes(tab))openRoomJournal(tab);});
+onAct('w2Optional',id=>{if(fromJournal())enterOptionalRoom(id);});
+onAct('w2TwinLaunch',()=>{if(fromJournal()&&twinRoomOpen(P()))openTwinRoom();});
+let lastExtraDoor=null;
+onAct('w2ExtraDoor',id=>{if(G.area==='world2'&&G.mode==='modal'&&G.playing&&!isSleeping()&&!bedNow().active&&id===lastExtraDoor&&extraRoomOpen(P(),id))enterOptionalRoom(id);});
 let lastPlace=null, lastLeaf=null, lastPetStation=null, lastPlayer=null;
 onAct('w2PetStation',id=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation&&(P().w2?.stage||0)>=PET_VILLAGE.stage)import('../ui/cards.js').then(m=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation)m.openPetStation(id);});});
 function collectLeaf(leaf) {
@@ -345,7 +381,7 @@ function collectLeaf(leaf) {
 export function world2Tick() {
   if(G.area!=='world2'||G.mode!=='play'||!G.playing)return false;
   const p=P(), hero=G.hero, objective=world2Objective(p);
-  if(lastPlayer!==p){lastPlayer=p;lastPlace=lastLeaf=lastDoor=lastPetStation=null;}
+  if(lastPlayer!==p){lastPlayer=p;lastPlace=lastLeaf=lastDoor=lastPetStation=lastExtraDoor=null;}
   // Collect the Spirit Leaves by walking close to their glowing markers, in story order.
   puzzle=null;
   active=null;
@@ -354,6 +390,13 @@ export function world2Tick() {
   else if(lastPetStation!==station.id){
     lastPetStation=station.id;
     openModal(`<h2>${station.emoji} ${esc(txt(station.name))}</h2><div class="row"><button class="btn" data-act="w2PetStation" data-arg="${station.id}">${local('Visit','Lawat','参观')}</button><button class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button></div>`);
+    return true;
+  }
+  const extraDoor=world2ExtraDoors(p).find(d=>Math.hypot(hero.x-d.x,hero.y-d.y)<36);
+  if(!extraDoor)lastExtraDoor=null;
+  else if(lastExtraDoor!==extraDoor.room.id){
+    const {room}=extraDoor;lastExtraDoor=room.id;
+    openModal(`<h2>${esc(txt(room.name))}</h2><p>${esc(txt(room.feature))}</p><div class="row"><button class="btn" data-act="w2ExtraDoor" data-arg="${room.id}">${local('Enter','Masuk','进入')}</button><button class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button></div>`);
     return true;
   }
   const door=world2Doors(p,W2_PLACES).find(d=>Math.hypot(hero.x-d.x,hero.y-d.y)<38);
