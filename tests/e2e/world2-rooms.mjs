@@ -96,6 +96,14 @@ try{
  await page.screenshot({path:'test-artifacts/room-world-complete.png'});
  const completed=await snapshot();assert.equal(completed.w2.claimed.length,8);assert.equal(completed.w2.leaves.length,4);assert.equal(completed.w2.rooms.length,8);assert(completed.w2.bossDefeated);
  console.log('PASS mission 8 final boss, all 8 rewards, all 4 leaves');
+ await click('close');await page.click('#brooms');await page.waitForSelector('#w2Journal');
+ assert.equal(await page.locator('[data-act="w2Replay"]').count(),8);
+ await page.screenshot({path:'test-artifacts/room-journal.png'});
+ await click('w2Replay','leaf1');await scene('Spore Laboratory',false);
+ for(const x of [0,2,0,1])await click('w2Pick',x);await click('w2Claim');await page.waitForSelector('#w2Journal');
+ const replayed=await snapshot();assert.deepEqual(replayed.w2,completed.w2);assert.equal(replayed.gold,completed.gold);assert.equal(replayed.xp,completed.xp);
+ await click('close');console.log('PASS completed room replay does not pay a second reward');
+
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:12000});
  await ctx.setOffline(true);await page.reload();await page.waitForFunction(()=>!!window.__cmrpg);const restored=await snapshot();
  assert.deepEqual(restored.w2,completed.w2);assert.equal(restored.gold,completed.gold);

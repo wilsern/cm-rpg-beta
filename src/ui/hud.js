@@ -24,6 +24,7 @@ export function hud() {
 
 export function questHud() {
   const p = P(), el = $('quest');
+  const rooms=$('brooms');if(rooms)rooms.hidden=!G.playing||G.area!=='world2';
   if (!G.playing) { el.textContent = ''; el.hidden = true; return; }
   el.hidden = false;
   if (G.area === 'island') { const o = objective(p); el.innerHTML = `<b>${esc(t('place.island'))}</b> · ${esc(t('obj.' + (o || 'done')))} · 💎 ${esc(t('isl.crystals', { n: fragCount(p) }))}`; return; }

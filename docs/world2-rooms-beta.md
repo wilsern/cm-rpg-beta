@@ -1,5 +1,5 @@
 # World 2 – eight playable story rooms (Beta)
-Version `2.4.0-world2-rooms.1`. The same map progression, profiles, rewards, leaf IDs, story and local saves are used; the current objective determines the room. Existing completed chapters are not reset.
+Version `2.4.0-world2-rooms.1`. The same map progression, profiles, rewards, leaf IDs, story and local saves are used; the current objective determines the room. Existing completed chapters are not reset. Open Rooms in the World 2 toolbar to replay any already-completed main room, with no additional gold, XP, leaves or loot. Unfinished missions are still reached at their main map locations.
 
 | Chapter | Room | Interaction |
 |---|---|---|

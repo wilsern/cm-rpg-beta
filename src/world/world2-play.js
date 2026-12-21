@@ -48,21 +48,22 @@ function reward(id,side) {
   toast(saved ? (treasure||local('World 2 progress saved','Kemajuan Dunia 2 disimpan','世界二进度已保存')) : local('Save failed — progress is not stored. Tell a parent.','Gagal menyimpan — beritahu ibu bapa.','保存失败，请告诉家长。'));
   return true;
 }
-function openChapter(id) {
+function openChapter(id,replay=false) {
   const chapter = world2Chapter(id), roomId = ROOM_BY_STAGE[id];
   if (!chapter || !roomId || !world2RoomOpen(P(),roomId)) return;
-  visitWorld2Room(P(),roomId); save();
-  active={id,player:P()};
+  if(!replay){visitWorld2Room(P(),roomId); save();}
+  active={id,player:P(),replay};
   const room = WORLD2_STORY.rooms.find(r=>r.id===roomId);
   const intro = id==='entrance' ? txt(WORLD2_STORY.guide.intro) : txt(chapter.dialogue);
   const action=({entrance:{en:'Begin journey',ms:'Mulakan perjalanan',zh:'开始旅程'},fairy:{en:'Tune the Moon Bell',ms:'Laraskan Loceng Bulan',zh:'调校月亮钟'},ruins:{en:'Restore the runes',ms:'Pulihkan rune',zh:'修复符文'}}[id]||{});
-  const q={id,player:P(),intro:true};
+  const q={id,player:P(),intro:true,replay};
   roomModal(q,`<h2>${esc(txt(room.name))}</h2>${missionLine(q)}<p class="lead">${esc(intro)}</p>${roomScene(q)}<p>${esc(txt(chapter.goal))}</p><div class="row"><button type="button" class="btn" data-act="w2Continue">${esc(action[lang()]||action.en)}</button>${id==='entrance' ? `<button type="button" class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button>` : exitButton()}</div>`);
 }
 onAct('w2Continue',()=>{
-  if(!active||active.player!==P()||G.area!=='world2'||G.mode!=='modal'||!G.playing||isSleeping()||bedNow().active||world2Objective(P())!==active.id)return;
-  const id=active.id; active=null;
-  if(id==='fairy' || id==='ruins') return startPuzzle(id);
+  if(!active||active.player!==P()||G.area!=='world2'||G.mode!=='modal'||!G.playing||isSleeping()||bedNow().active||(active.replay?!canReplay(active.id):world2Objective(P())!==active.id))return;
+  const {id,replay}=active; active=null;
+  if(id==='fairy' || id==='ruins') return startPuzzle(id,null,null,replay);
+  if(replay)return openRoomJournal();
   if(reward(id)){burst(G.hero.x,G.hero.y-35,35,'#c9f4a0',120,.9,3);beep(880,.12);closeModal();}
 });
 // Only completed challenges persist, through the normal stage reward.
@@ -82,7 +83,7 @@ const roomTitle=q=>q.side?WORLD2_STORY.rooms.find(r=>r.id===q.side.room)?.name:W
 const roomValid=q=>G.area==='world2'&&G.mode==='modal'&&G.playing&&!isSleeping()&&q.player===P()&&!document.getElementById('modal')?.hidden;
 function missionLine(q){
   const i=STORY_ROOM_ORDER.indexOf(q.id);
-  return q.side?`<p class="w2-room-kicker">${esc(local('Side mission','Misi sampingan','支线任务'))}</p>`:`<p class="w2-room-kicker">${esc(local('Mission','Misi','任务'))} ${i+1}/8 · ${esc(txt(world2Chapter(q.id)?.title))}</p>`;
+  return q.side?`<p class="w2-room-kicker">${esc(local('Side mission','Misi sampingan','支线任务'))}</p>`:`<p class="w2-room-kicker">${q.replay?esc(local('Replay · ','Ulang · ','重玩 · ')):''}${esc(local('Mission','Misi','任务'))} ${i+1}/8 · ${esc(txt(world2Chapter(q.id)?.title))}</p>`;
 }
 function roomScene(q,labels=null){
   const spots=labels?roomSlots(labels.length):[];
@@ -102,14 +103,14 @@ function moveInRoom(q,i,n){
 const local = (en,ms,zh) => txt({en,ms,zh});
 let puzzle = null;
 function exitButton() {
-  return G.store.settings.world2RunAway === true
+  return (G.store.settings.world2RunAway === true || active?.replay || puzzle?.replay)
     ? `<button type="button" class="btn2" data-act="w2Run">${esc(t('battle.run'))}</button>` : '';
 }
 onAct('w2Run', () => {
-  if (G.area!=='world2' || G.mode!=='modal' || G.store.settings.world2RunAway!==true || (!active && !puzzle)) return;
-  active=null;
-  puzzle=null;
-  closeModal();
+  if (G.area!=='world2' || G.mode!=='modal' || (G.store.settings.world2RunAway!==true && !active?.replay && !puzzle?.replay) || (!active && !puzzle)) return;
+  const replay=active?.replay||puzzle?.replay;
+  active=null;puzzle=null;
+  if(replay)openRoomJournal();else closeModal();
 });
 const sideChallenge = {
   'side-mushroom':'mushroom-sprite', 'side-wolf':'forest-wolf',
@@ -125,14 +126,14 @@ onAct('w2Enter',id=>{
   save();
   startPuzzle(sideChallenge[id],door.quest);
 });
-function startPuzzle(id,side=null,roam=null) {
+function startPuzzle(id,side=null,roam=null,replay=false) {
   const sequence = runeSequence(id==='leaf4'&&!side?5:3);
   const enemy = id==='leaf3' ? W2_ENEMIES.find(e=>e.id==='thorn-beetle')
     : id==='shadow-king' ? W2_BOSS : W2_ENEMIES.find(e=>e.id===id);
   const target=enemy ? (roam||{x:Math.min(2510,G.hero.x+105),y:Math.max(90,G.hero.y-28)}) : null;
   const roomId=side?.room||ROOM_BY_STAGE[id];
-  if(!roam&&roomId){visitWorld2Room(P(),roomId);save();}
-  puzzle = { roam, target, side, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, round:0, nests:[...nestRounds[0]], sequence, preview:true };
+  if(!roam&&roomId&&!replay){visitWorld2Room(P(),roomId);save();}
+  puzzle = { roam, target, side, replay, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, round:0, nests:[...nestRounds[0]], sequence, preview:true };
 
   showPuzzle();
 }
@@ -211,11 +212,11 @@ function showPuzzle(feedback='') {
 onAct('w2Pick', arg => {
   const q = puzzle, i = Number(arg);
   if (!q || q.completed || G.area!=='world2' || G.mode!=='modal' || !G.playing || isSleeping() || bedNow().active || q.player!==P() ||
-      (!q.roam && (q.side ? !world2SideQuestAvailable(P(),q.side.id) : world2Objective(P())!==q.id)) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
+      (!q.roam && (q.side ? !world2SideQuestAvailable(P(),q.side.id) : q.replay ? !canReplay(q.id) : world2Objective(P())!==q.id)) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
   const retry = local('Try again','Cuba lagi','再试一次');
   if (q.enemy) {
     if (q.answering) return;
-    if (!q.hearts) return startPuzzle(q.id,q.side,q.roam);
+    if (!q.hearts) return startPuzzle(q.id,q.side,q.roam,q.replay);
     if (i>2 || (i===2 && q.power<POWER_MAX)) return;
     const danger = q.step%2===1;
     if (i===0 || i===2) {
@@ -289,7 +290,7 @@ onAct('w2Pick', arg => {
   }
   if(!q.roam&&!q.enemy){
     q.completed=true;
-    roomModal(q,`<h2>${esc(txt(roomTitle(q)))}</h2>${missionLine(q)}${roomScene(q)}<p class="w2-room-prompt" role="status">${esc(local('Challenge complete!','Cabaran selesai!','挑战完成！'))}</p><div class="row"><button type="button" class="btn" data-act="w2Claim">${esc(local('Collect reward','Kutip ganjaran','领取奖励'))}</button>${exitButton()}</div>`);
+    roomModal(q,`<h2>${esc(txt(roomTitle(q)))}</h2>${missionLine(q)}${roomScene(q)}<p class="w2-room-prompt" role="status">${esc(local('Challenge complete!','Cabaran selesai!','挑战完成！'))}</p><div class="row"><button type="button" class="btn" data-act="w2Claim">${esc(q.replay?local('Finish replay','Selesai ulang','完成重玩'):local('Collect reward','Kutip ganjaran','领取奖励'))}</button>${exitButton()}</div>`);
     return;
   }
   finishPuzzle(q);
@@ -299,6 +300,7 @@ function finishPuzzle(q) {
   if(puzzle!==q || q.player!==P()||G.area!=='world2'||G.mode!=='modal'||!G.playing||isSleeping()||bedNow().active) return;
   puzzle=null;
   closeModal();
+  if(q.replay){toast(local('Practice complete — rewards already collected.','Latihan selesai — ganjaran sudah dikutip.','练习完成，奖励已经领取。'));return openRoomJournal();}
   if(q.roam){defeatWildMob(q.roam.id);P().gold+=2;gainXp(3);save();hud();float(G.hero.x,G.hero.y-90,'+3 XP  +2 gold','#ffe27a');return;}
   if(q.side) return reward(q.id,q.side);
   const leaf = W2_SPIRIT_LEAVES.find(l=>l.id===q.id);
@@ -310,6 +312,27 @@ function finishPuzzle(q) {
       <button class="btn" data-act="close">${local('Continue','Teruskan','继续')}</button>`);
   }
 }
+
+// Completed rooms can be revisited for practice; the real mission can only be
+// started at its original landmark. No reward calls are made during replay.
+const canReplay=id=>STORY_ROOM_ORDER.includes(id)&&P().w2?.claimed?.includes(id)&&(P().w2?.stage||0)>STORY_ROOM_ORDER.indexOf(id);
+function openRoomJournal(){
+  if(G.area!=='world2'||!G.playing||isSleeping()||bedNow().active)return;
+  active=null;puzzle=null;
+  const n=P().w2?.stage||0;
+  const rows=STORY_ROOM_ORDER.map((id,i)=>{
+    const room=WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[id]),done=canReplay(id);
+    const status=done?local('Completed','Selesai','已完成'):i===n?local('Current mission — find the room on the forest map','Misi semasa — cari bilik di peta hutan','当前任务 — 在森林地图上寻找房间'):local('Locked','Terkunci','未解锁');
+    return `<div class="w2-journal-row"><span class="w2-journal-num">${i+1}</span><div><b>${esc(txt(room.name))}</b><small>${esc(status)}</small></div>${done?`<button type="button" class="btn2 small" data-act="w2Replay" data-arg="${id}">${esc(local('Replay','Ulang','重玩'))}</button>`:''}</div>`;
+  }).join('');
+  openModal(`<h2>${esc(local('Mission Rooms','Bilik Misi','任务房间'))}</h2><p class="lead">${n}/8 ${esc(local('completed','selesai','已完成'))}</p><div id="w2Journal">${rows}</div><p class="tip">${esc(local('Replay a completed room for fun. Rewards and Spirit Leaves are collected only once.','Ulang bilik yang selesai untuk berseronok. Ganjaran dan Daun Roh hanya dikutip sekali.','可以重玩已完成的房间。奖励和灵叶只能领取一次。'))}</p><div class="row"><button type="button" class="btn" data-act="close">${esc(local('Back to forest','Kembali ke hutan','返回森林'))}</button></div>`);
+  document.getElementById('modal')?.classList.add('world2-room');
+}
+if(typeof document!=='undefined')document.getElementById('brooms')?.addEventListener('click',()=>{if(G.mode==='play')openRoomJournal();});
+onAct('w2Replay',id=>{
+  if(G.area!=='world2'||G.mode!=='modal'||!G.playing||isSleeping()||bedNow().active||!document.getElementById('w2Journal')||!canReplay(id))return;
+  if(id==='entrance'||id==='fairy'||id==='ruins')openChapter(id,true);else startPuzzle(id,null,null,true);
+});
 
 let lastPlace=null, lastLeaf=null, lastPetStation=null, lastPlayer=null;
 onAct('w2PetStation',id=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation&&(P().w2?.stage||0)>=PET_VILLAGE.stage)import('../ui/cards.js').then(m=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation)m.openPetStation(id);});});

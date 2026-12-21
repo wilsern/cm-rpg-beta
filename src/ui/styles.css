@@ -296,3 +296,9 @@ canvas.pv{touch-action:none;cursor:grab}
 .world2-room #qbox .a{min-height:48px;font-size:clamp(20px,4vw,32px)}
 .world2-room #qbox .q{margin:5px 0}
 @media(max-width:480px){.world2-room .card{padding:10px 9px}.w2-object{font-size:12px;height:40%;top:calc(var(--obj-y) - 2%)}.w2-object span{padding:3px 4px}.world2-room .row .btn,.world2-room .row .btn2{font-size:15px;flex:1;min-height:44px;padding:5px 8px}}
+#w2Journal{display:grid;gap:5px;margin:8px 0}
+.w2-journal-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;background:#ffffff08;border:1px solid #87947a55;border-radius:8px;padding:7px 10px}
+.w2-journal-row small{display:block;color:#c8d4be;line-height:1.2;margin-top:3px}
+.w2-journal-num{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;border:1px solid #b8c7a2;color:#f2e3b7;font-weight:800}
+.w2-journal-row .small{min-height:44px;font-size:15px;padding:4px 9px}
+#brooms{background:linear-gradient(#3d5742,#253d2d);border-color:#779a73}
