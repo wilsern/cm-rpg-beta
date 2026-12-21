@@ -302,3 +302,7 @@ canvas.pv{touch-action:none;cursor:grab}
 .w2-journal-num{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;border:1px solid #b8c7a2;color:#f2e3b7;font-weight:800}
 .w2-journal-row .small{min-height:44px;font-size:15px;padding:4px 9px}
 #brooms{background:linear-gradient(#3d5742,#253d2d);border-color:#779a73}
+.w2-journal-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.w2-journal-tabs .btn2{flex:1;min-height:44px;font-size:clamp(13px,2.6vw,17px);padding:5px 9px}
+.w2-journal-tabs .selected{background:linear-gradient(#557b54,#344f36);border-color:#bacba1}
+.w2-object:disabled{opacity:.8;cursor:default}

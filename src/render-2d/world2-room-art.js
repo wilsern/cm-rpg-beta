@@ -66,7 +66,26 @@ function canopy(c){c.fillStyle=grad(c,0,0,0,H,['#202b52','#4e6683','#a4b7a1']);c
  line(c,[[10,180],[190,156],[380,147],[570,156],[750,180]],'#a98f64',6);line(c,[[10,288],[190,270],[380,260],[570,270],[750,288]],'#8b7253',5);
  for(const x of [10,190,380,570,750])line(c,[[x,166],[x,278]],'#796043',6);
 }
-function background(c,kind){if(kind==='entrance'||kind==='fairy')cottage(c,kind);else if(kind==='leaf1')laboratory(c);else if(kind==='leaf2')lake(c);else if(kind==='leaf4')canopy(c);else stone(c,kind==='shadow-king'?'heart':kind==='ruins'?'ruins':'crystal');
+function clearing(c,theme){
+ c.fillStyle=grad(c,0,0,0,H,['#aacdb1','#d9d6a1','#628c54']);c.fillRect(0,0,W,H);
+ for(const [x,y,h] of [[40,190,186],[142,171,150],[258,145,126],[510,155,120],[625,176,150],[732,205,192]])sprite(c,'scenery',x%2?'oak':'pines',x,y,h);
+ c.fillStyle=tile(c,'grass')||'#759f5c';c.fillRect(0,183,W,157);oval(c,380,268,315,71,'#b9b581');oval(c,380,268,294,62,'#c6bf8b');
+ for(const x of [48,712]){sprite(c,'scenery','flowers',x,288,55);sprite(c,'scenery','rocks',x+20,243,43);}
+ if(theme==='sanctuary'){sprite(c,'scenery','heart',380,188,188);glow(c,380,105,100,'#ecf3b166');}
+ else if(theme==='wind'){sprite(c,'scenery','ruin',380,180,139);glow(c,380,95,85,'#f6edb955');}
+ else{rect(c,306,91,148,82,8,'#805b3d','#b79c66');for(let i=0;i<3;i++)symbol(c,340+i*40,128,12,i,'#f5e09e');}
+}
+function cave(c,theme){
+ c.fillStyle=grad(c,0,0,0,H,theme==='shadow'?['#241c38','#4b3a59','#735c76']:['#35454c','#647b7b','#a0aa8f']);c.fillRect(0,0,W,H);
+ for(let i=0;i<11;i++){const x=i*78-20,y=20+(i*47)%60;path(c,[[x,0],[x+94,0],[x+48,y+40],[x+25,y+18]],'#243b425e','#394953',2);}
+ floor(c,['#565e65','#7c8583']);for(const x of [80,680]){sprite(c,'scenery','rocks',x,246,100);sprite(c,'scenery','crystals',x+38,206,82);lantern(c,x,135);}
+ arch(c,380,27,166,150,'#58666a','#34454f');glow(c,380,105,70,theme==='shadow'?'#d9a0e655':'#9cefc866');
+}
+function background(c,kind){if(kind==='clearing'||kind==='sanctuary'||kind==='wind')clearing(c,kind);else if(kind==='cave'||kind==='shadow')cave(c,kind);else if(kind==='market'||kind==='rest'){cottage(c,'entrance');
+  // Real counter and shelves, or a cozy recovery bed.
+  if(kind==='market'){rect(c,110,133,540,49,7,'#97693f','#bfa773');for(let x=145;x<650;x+=94){rect(c,x-31,111,63,23,4,'#b48149','#765039');}}
+  else{rect(c,270,123,220,53,10,'#c3c1a4','#755a45');rect(c,278,125,70,30,9,'#f4edcf');rect(c,352,127,129,43,9,'#92b7a2','#748d73');}
+ }else if(kind==='spring')lake(c);else if(kind==='core')stone(c,'crystal');else if(kind==='canopy')canopy(c);else if(kind==='entrance'||kind==='fairy')cottage(c,kind);else if(kind==='leaf1')laboratory(c);else if(kind==='leaf2')lake(c);else if(kind==='leaf4')canopy(c);else stone(c,kind==='shadow-king'?'heart':kind==='ruins'?'ruins':'crystal');
  const g=c.createRadialGradient(W/2,H*.48,W*.25,W/2,H*.48,W*.65);g.addColorStop(0,'#0000');g.addColorStop(1,'#10201f60');c.fillStyle=g;c.fillRect(0,0,W,H);}
 function base(c,x,y,lit=false){oval(c,x,y+10,56,10,'#23312750');rect(c,x-48,y-13,96,28,10,lit?'#cedb95':'#607d75','#d0bd8b');rect(c,x-41,y-19,82,12,6,lit?'#e5efb6':'#91aa90');}
 function bell(c,x,y,lit){base(c,x,y,lit);c.save();c.translate(x,y-24);c.fillStyle=grad(c,-34,-65,32,-3,['#98723a','#f5dc86','#805423']);c.beginPath();c.moveTo(-32,0);c.quadraticCurveTo(-21,-17,-21,-35);c.quadraticCurveTo(-19,-62,0,-62);c.quadraticCurveTo(19,-62,21,-35);c.quadraticCurveTo(21,-17,32,0);c.closePath();c.fill();oval(c,0,0,32,6,'#674f31');oval(c,0,3,7,7,'#e3bb69');if(lit)glow(c,0,-26,45,'#fff3aa75');c.restore();}
@@ -78,7 +97,44 @@ function showEnemy(c,q,t){const x=545,y=268,boss=q.id==='shadow-king',h=boss?190
  sprite(c,'monsters',q.enemy.id,x+dx,y-Math.abs(Math.sin(t*3))*4,h,false,1+Math.sin(t*4)*.02);c.restore();
  rect(c,x-78,28,156,14,6,'#232636','#b9b9ab');rect(c,x-76,30,152*Math.max(0,q.hp/q.enemy.hp),10,4,'#e59a63');if(attack){c.save();c.globalAlpha=attack;c.strokeStyle='#ffedac';c.lineWidth=7;c.shadowColor='#fff0a4';c.shadowBlur=14;c.beginPath();c.arc(x,y-h*.55,42+35*(1-attack),-.9,2.4);c.stroke();c.restore();}
 }
+// The extra rooms reuse the painted forest but have purpose-built props.
+const jewels=['#edc270','#8fdfdc','#b9a1f5','#a8e496'];
+function crystal(c,x,y,i,lit=true){
+ base(c,x,y,lit);path(c,[[x-26,y-36],[x-17,y-76],[x+5,y-94],[x+28,y-60],[x+22,y-18],[x-9,y-21]],jewels[i%4],'#cbe0cf',2);
+ path(c,[[x-17,y-76],[x+5,y-94],[x+7,y-32],[x-9,y-21]],'#ffffff58');if(lit)glow(c,x,y-55,49,jewels[i%4]+'66');
+}
+function chest(c,x,y,i,lit=false){base(c,x,y,lit);rect(c,x-37,y-63,74,47,6,'#754a2c','#d7ad6e');rect(c,x-37,y-78,74,25,9,jewels[i],'#a58149');rect(c,x-7,y-56,14,17,3,'#e2b86b','#815a36');if(lit)glow(c,x,y-51,45,'#ffdf9e88');}
+function target(c,x,y,i,lit){base(c,x,y,lit);rect(c,x-5,y-55,10,35,3,'#865f3b');oval(c,x,y-64,34,34,lit?'#f6d48d':'#b99a6d');oval(c,x,y-64,26,26,'#e6dac1');oval(c,x,y-64,18,18,'#a9674b');oval(c,x,y-64,9,9,lit?'#ffe28b':'#f2daac');if(lit)glow(c,x,y-64,58,'#ffe69488');}
+function herb(c,x,y,i){base(c,x,y,false);rect(c,x-23,y-44,46,29,6,'#aa7852','#d2ab75');for(let j=0;j<3;j++)leaf(c,x+(j-1)*14,y-58-j*4,18,j===1?jewels[i]:'#97c77b');}
+function crate(c,x,y,i){base(c,x,y,false);rect(c,x-35,y-61,70,43,4,'#b78252','#765036');line(c,[[x-33,y-59],[x+34,y-20]],'#89603b',4);for(let j=0;j<3;j++)oval(c,x-21+j*21,y-66,11,13,jewels[(i+j)%4]);}
+function extraActor(c,q,t){
+ const moving=q.roomMoveAt!=null?Math.min(1,Math.max(0,(performance.now()-q.roomMoveAt)/400)):1;
+ const from=q.roomFrom??100,to=q.roomX??100,x=from+(to-from)*(1-(1-moving)**2);
+ const y=(q.theme==='canopy'?254-Math.sin(x/W*pi)*27:293)-(q.theme==='canopy'?Math.sin(moving*pi)*39:0);
+ if(q.player)drawHero(c,x,y,q.player,moving<1?t:0,1,1.03,moving<1?'front45':'front');
+ if(q.player){const a=activePet(q.player);if(a){oval(c,x-49,y+2,16,5,'#243c3155');sprite(c,'pets',a.species.id,x-49,y-Math.sin(t*4)*2,43);}}
+ if(q.peerPlayer)drawHero(c,660,293,q.peerPlayer,0,-1,1.03,'front');
+}
+function drawExtraScene(c,q,t){
+ const v=q.view||{},slots=roomSlots(q.kind==='restore'?4:3),seq=v.sequence||[];
+ if(q.kind==='memory'){
+  slots.forEach(({x,y},i)=>q.theme==='cave'?chest(c,x,y,i,false):runeStone(c,x,y,i,false));
+  for(let i=0;i<seq.length;i++){const x=380+(i-(seq.length-1)/2)*48;rect(c,x-20,42,40,36,8,'#294640','#d2d5ae');if(v.preview||i<q.step){if(q.theme==='cave')rect(c,x-11,51,22,17,4,jewels[seq[i]],'#eedfb0');else symbol(c,x,60,13,seq[i],'#eaf5d2');}else oval(c,x,60,3,3,'#d7e5db');}
+ }else if(q.kind==='rotate'){
+  slots.forEach(({x,y},i)=>{crystal(c,x,y,v.values[i],v.values[i]===v.target[i]);symbol(c,x,y-54,16,v.values[i],'#fff9dd');});
+  v.target.forEach((v,i)=>{const x=380+(i-1)*50;rect(c,x-21,37,42,41,7,jewels[v],'#d5e3b9');symbol(c,x,58,13,v,'#fff9dd');});
+ }else if(q.kind==='switch')slots.forEach(({x,y},i)=>{runeStone(c,x,y,i,!v.values[i]);if(v.values[i]){line(c,[[x-26,y-30],[x+22,y-69],[x-10,y-83]],'#44534d',6);}});
+ else if(q.kind==='market')slots.forEach(({x,y},i)=>crate(c,x,y,i));
+ else if(q.kind==='herbs'){herb(c,380,106,v.target);slots.forEach(({x,y},i)=>herb(c,x,y,i));}
+ else if(q.kind==='restore'){slots.forEach(({x,y},i)=>{base(c,x,y,i<q.step);leaf(c,x,y-51,30,jewels[i]);if(i<q.step)glow(c,x,y-50,58,jewels[i]+'88');});leaf(c,380,65,24,jewels[v.target]);}
+ else if(q.kind==='twin'){slots.forEach(({x,y},i)=>{runeStone(c,x,y,i,i===v.target&&q.step<10);});}
+ else slots.forEach(({x,y},i)=>q.theme==='canopy'?firefly(c,x,y,i===v.target,t):target(c,x,y,i,i===v.target));
+ extraActor(c,q,t);
+ if(q.done){glow(c,380,82,75,'#e4faae88');star(c,380,82,24,'#fff0b6');}
+ for(let i=0;i<10;i++){const x=(i*133+29)%W,y=28+(i*27)%130+Math.sin(t*2+i)*4;oval(c,x,y,1.6,1.6,'#faeab0aa');}
+}
 function drawScene(c,q,t){
+ if(q.extraVisual){drawExtraScene(c,q,t);return;}
  const {id,step=0}=q,slots=roomSlots(id==='ruins'?4:3);
  if(id==='entrance'){lantern(c,180,206);lantern(c,580,206);}
  else if(q.enemy)showEnemy(c,q,t);
@@ -116,7 +172,7 @@ export function mountWorld2Room(canvas,getState,valid){
  const frame=now=>{
   if(!canvas.isConnected||!valid())return;
   if(!document.hidden&&(last<0||now-last>=33)){
-   last=now;const q=getState(),revision=artRevision();if(revision!==rev){background(back.getContext('2d'),q.id);rev=revision;}
+   last=now;const q=getState(),revision=artRevision();if(revision!==rev){background(back.getContext('2d'),q.theme||q.id);rev=revision;}
    c.drawImage(back,0,0);drawScene(c,q,now/1000);
   }
   requestAnimationFrame(frame);
