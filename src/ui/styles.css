@@ -242,3 +242,11 @@ canvas.pv{touch-action:none;cursor:grab}
 .abil .ab.on{border-color:#ffe066;background:linear-gradient(#6a5020,#3a2a10);box-shadow:0 0 0 2px rgba(255,224,102,.35)}
 .abil .ab:disabled{opacity:.45}
 .islrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:4px 0;color:#e8dcc0}
+
+/* World 2 retains the learning gates, but the forest is the battle stage. */
+.modal.world2-combat {background:transparent;place-items:end center;padding:8px;pointer-events:none}
+.world2-combat .card{pointer-events:auto;width:min(660px,100%);max-height:43vh;padding:10px 16px;background:linear-gradient(160deg,#1c382bf5,#132b25f5);border-color:#a9cb82;box-shadow:0 5px 25px #092218b5;outline:1px solid #3c6048}
+.world2-combat .card h2{font-size:clamp(17px,3vw,24px)}
+.world2-combat .card p{margin:3px 0;font-size:14px}
+.world2-combat .row{gap:6px;margin-top:6px}
+.world2-combat .btn,.world2-combat .btn2{min-height:44px;font-size:16px}

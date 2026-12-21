@@ -4,6 +4,7 @@ import { $ } from '../app/util.js';
 import { t } from '../i18n/index.js';
 import { TOWN } from '../world/map.js';
 import { VILLAGE } from '../world/island.js';
+import { selectWildMob } from '../world/world2-wildlife.js';
 import { maxHp } from '../combat/combat-rules.js';
 import { save } from '../systems/save-manager.js';
 import { audio, beep } from '../systems/audio.js';
@@ -17,7 +18,7 @@ let wired = false, down = false;
 export function wireControls() {
   if (wired) return; wired = true;
   const cv = $('cv');
-  const setTarget = e => { const w = screenToWorld(e.clientX, e.clientY); G.hero.tx = w.x; G.hero.ty = w.y; };
+  const setTarget = e => { const w = screenToWorld(e.clientX, e.clientY); if(G.area==='world2')selectWildMob(w.x,w.y); G.hero.tx = w.x; G.hero.ty = w.y; };
   cv.addEventListener('pointerdown', e => { audio(); if (G.mode !== 'play') return; down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } setTarget(e); });
   cv.addEventListener('pointermove', e => { if (down && G.mode === 'play') setTarget(e); });
   addEventListener('pointerup', () => { down = false; }); addEventListener('pointercancel', () => { down = false; });

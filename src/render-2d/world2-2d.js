@@ -1,125 +1,126 @@
-// World 2's lightweight 2D map renderer. It deliberately uses a cached painted ground
-// and the existing hero sprites so tablet performance stays predictable.
+// World 2: a hand-painted, continuous forest. Ground is cached once and
+// scenery/actors are frustum-culled and sorted by their foot position.
 import { activePet, petEvolution } from '../systems/cards.js';
 import { G, P } from '../app/game-state.js';
-import { W2W, W2H, W2_PLACES, W2_PATHS, W2_SPIRIT_LEAVES, PET_VILLAGE, PET_STATIONS } from '../world/world2-map.js';
-import { drawHero, label, ell, circ } from './canvas-renderer.js';
+import { W2W,W2H,W2_PLACES,W2_PATHS,W2_SPIRIT_LEAVES,PET_VILLAGE,PET_STATIONS } from '../world/world2-map.js';
+import { drawHero,label,ell } from './canvas-renderer.js';
 import { world2Doors } from '../world/world2-mission.js';
 import { getLang } from '../i18n/index.js';
+import { wildMobs } from '../world/world2-wildlife.js';
+import { world2Encounter } from '../world/world2-play.js';
+import { RIVER_BANKS,BRIDGES,riverX } from '../world/world2-terrain.js';
+import { loadWorld2Art,artRevision,artReady,tile,sprite } from './world2-art.js';
 
-const PLACE_NAMES = {
-  entrance:{en:'Forest Entrance',ms:'Pintu Masuk Hutan',zh:'森林入口'},
-  village:{en:'Fairy Village',ms:'Kampung Pari-pari',zh:'精灵村'},
-  mushroom:{en:'Mushroom Grove',ms:'Rumpun Cendawan',zh:'蘑菇树林'},
-  lake:{en:'Whispering Lake',ms:'Tasik Berbisik',zh:'低语湖'},
-  crystal:{en:'Crystal Tree Hollow',ms:'Lurah Pokok Kristal',zh:'水晶树谷'},
-  ruins:{en:'Ancient Tree Ruins',ms:'Runtuhan Pokok Purba',zh:'古树遗迹'},
-  canopy:{en:'Moonlit Canopy',ms:'Kanopi Cahaya Bulan',zh:'月光树冠'},
-  heart:{en:'Heart Tree',ms:'Pokok Hati',zh:'心之古树'}
+const PLACE_NAMES={
+ entrance:{en:'Forest Entrance',ms:'Pintu Masuk Hutan',zh:'森林入口'},village:{en:'Fairy Village',ms:'Kampung Pari-pari',zh:'精灵村'},
+ mushroom:{en:'Mushroom Grove',ms:'Rumpun Cendawan',zh:'蘑菇树林'},lake:{en:'Whispering Lake',ms:'Tasik Berbisik',zh:'低语湖'},
+ crystal:{en:'Crystal Tree Hollow',ms:'Lurah Pokok Kristal',zh:'水晶树谷'},ruins:{en:'Ancient Tree Ruins',ms:'Runtuhan Pokok Purba',zh:'古树遗迹'},
+ canopy:{en:'Moonlit Canopy',ms:'Kanopi Cahaya Bulan',zh:'月光树冠'},heart:{en:'Heart Tree',ms:'Pokok Hati',zh:'心之古树'}
 };
-
-let ground = null;
-function makeGround() {
-  if (ground) return ground;
-  const cv = document.createElement('canvas'); cv.width = W2W; cv.height = W2H;
-  const c = cv.getContext('2d');
-  const g = c.createLinearGradient(0, 0, W2W, W2H);
-  g.addColorStop(0, '#183b2b'); g.addColorStop(.48, '#315c35'); g.addColorStop(1, '#142d25');
-  c.fillStyle = g; c.fillRect(0, 0, W2W, W2H);
-  // Fern clearings and mossy ground.
-  for (let i = 0; i < 1800; i++) {
-    const x = (i * 7919 % W2W), y = (i * 3571 % W2H), r = 18 + (i * 13 % 58);
-    c.globalAlpha = .12 + (i % 5) * .035;
-    c.fillStyle = ['#6f9b4d','#8ab85a','#244b35','#b1c978'][i % 4];
-    c.beginPath(); c.ellipse(x, y, r, r * .55, (i % 9) * .2, 0, Math.PI * 2); c.fill();
-  }
-  c.globalAlpha = 1; c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const [w, col] of [[82,'#594c35'],[62,'#8b7650'],[42,'#b39a65']]) {
-    c.strokeStyle = col; c.lineWidth = w;
-    for (const path of W2_PATHS) { c.beginPath(); path.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke(); }
-  }
-  // Soft luminous pools around the named clearings.
-  for (const [i,p] of W2_PLACES.entries()) {
-    const rg = c.createRadialGradient(p.x,p.y,10,p.x,p.y,p.r);
-    rg.addColorStop(0, i===7?'rgba(190,120,255,.25)':'rgba(180,230,145,.22)');
-    rg.addColorStop(1,'rgba(180,230,145,0)');
-    c.fillStyle=rg; c.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);
-  }
-  // Tree silhouettes around the outer edges, leaving the paths readable.
-  for (let i=0;i<360;i++) {
-    const x=(i*1543+97)%W2W, y=(i*2687+211)%W2H;
-    const nearPath=W2_PATHS.some(path=>path.some((p,j)=>j&&Math.hypot(x-p[0],y-p[1])<95));
-    if(nearPath) continue;
-    const r=18+(i*17%28);
-    c.fillStyle='rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x+7,y+8,r*1.1,r*.55,0,0,7); c.fill();
-    c.fillStyle=['#163c29','#205035','#2c653c','#3d7545'][i%4];
-    c.beginPath(); c.arc(x,y-r*.35,r,0,7); c.fill();
-    c.fillStyle='rgba(180,225,130,.16)'; c.beginPath(); c.arc(x-r*.25,y-r*.55,r*.45,0,7); c.fill();
-  }
-  ground=cv; return ground;
+const landmarks=[
+ ['cottage',230,1442,153],['oak',310,1455,165],['cottage',680,1270,140],['cottage',835,1285,139],['moon-tree',755,1210,195],
+ ['mushrooms',1130,1030,100],['mushrooms',1255,986,100],['mushrooms',1300,1150,110],
+ ['oak',1830,630,186],['rocks',1920,782,92],['flowers',1880,690,68],
+ ['crystals',2130,1100,128],['crystals',2320,1160,138],['moon-tree',2235,1080,215],
+ ['ruin',1630,300,162],['rocks',1520,310,87],['ruin',1730,365,141],
+ ['moon-tree',910,305,214],['pines',1050,340,150],['heart',420,270,250],['flowers',335,325,72]
+].map(([id,x,y,h])=>({id,x,y,h}));
+const random=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function segDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);}
+const paths=[...W2_PATHS,[[1450,350],[1450,400]],[[1130,1350],[1430,1340],[1740,1360],[2210,1180]]];
+const nearPath=(x,y,d)=>paths.some(path=>path.some((b,i)=>i>0&&segDist(x,y,path[i-1],b)<d));
+const scenery=[...landmarks];
+for(let j=0;j<13;j++)for(let i=0;i<20;i++){
+ const n=j*20+i,x=65+i*135+(random(n+8)-.5)*75,y=60+j*143+(random(n+200)-.5)*70;
+ if(x>W2W-20||y>W2H-20||Math.abs(x-riverX(y))<105||nearPath(x,y,93)||
+ W2_PLACES.some(p=>Math.hypot(x-p.x,y-p.y)<p.r*.63)||PET_STATIONS.some(p=>Math.hypot(x-p.x,y-p.y)<80)||
+ landmarks.some(p=>Math.hypot(x-p.x,y-p.y)<80))continue;
+ const id=['spruce','oak','pines'][n%3];scenery.push({id,x,y,h:125+random(n+500)*86});
 }
-
-export function drawWorld2(ctx,cw,ch,dpr,scale) {
-  const vw=cw/scale, vh=ch/scale, p=P();
-  G.camX=Math.max(0,Math.min(W2W-vw,G.hero.x-vw/2));
-  G.camY=Math.max(0,Math.min(W2H-vh,G.hero.y-vh/2));
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#07140f'; ctx.fillRect(0,0,cw,ch);
-  ctx.setTransform(dpr*scale,0,0,dpr*scale,-G.camX*dpr*scale,-G.camY*dpr*scale);
-  const groundImage=makeGround(),sx=G.camX,sy=G.camY,sw=Math.min(vw,W2W-sx),sh=Math.min(vh,W2H-sy);
-  if(sw>0&&sh>0)ctx.drawImage(groundImage,sx,sy,sw,sh,sx,sy,sw,sh);
-  const visible=(x,y,pad=150)=>x>=sx-pad&&x<=sx+vw+pad&&y>=sy-pad&&y<=sy+vh+pad;
-  const lang=getLang();
-  for(const place of W2_PLACES) {
-    if(!visible(place.x,place.y,place.r+100))continue;
-    const done=world2PlaceDone(p,place.stage);
-    const col=done?'#b9edaa':'#fff0b4';
-    ell(ctx,place.x,place.y+8,place.r*.22,place.r*.08,'rgba(0,0,0,.25)');
-    ctx.strokeStyle='rgba(215,255,190,.35)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(place.x,place.y,Math.min(52,place.r*.28),0,7);ctx.stroke();
-    label(ctx,PLACE_NAMES[place.id]?.[lang]||place.name,place.x,place.y-place.r*.25,col,20);
-  }
-  if((p.w2?.stage||0)>=PET_VILLAGE.stage){
-    label(ctx,PET_VILLAGE.name[lang]||PET_VILLAGE.name.en,PET_VILLAGE.x,PET_VILLAGE.y,'#fff0b4',24);
-    for(const st of PET_STATIONS){
-      if(!visible(st.x,st.y))continue;
-      ell(ctx,st.x,st.y+10,48,26,'#b7c78a');
-      ctx.fillStyle='#f2d9a2';ctx.fillRect(st.x-24,st.y-38,48,42);
-      ctx.fillStyle='#b87583';ctx.beginPath();ctx.moveTo(st.x-32,st.y-38);ctx.lineTo(st.x,st.y-66);ctx.lineTo(st.x+32,st.y-38);ctx.closePath();ctx.fill();
-      label(ctx,st.emoji,st.x,st.y-12,'#fff',24);
-      label(ctx,st.name[lang]||st.name.en,st.x,st.y+40,'#fff0b4',15);
-    }
-  }
-  for(const door of world2Doors(p,W2_PLACES)) {
-    const {x,y,room}=door;if(!visible(x,y))continue;
-    ctx.save();
-    ctx.fillStyle='#283b43'; ctx.strokeStyle='#ffdd87'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.arc(x,y,22,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    label(ctx,'★',x,y+6,'#ffdd87',21);
-    label(ctx,room.name[lang]||room.name.en,x,y+46,'#fff0b4',15);
-    ctx.restore();
-  }
-  for(const leaf of W2_SPIRIT_LEAVES) {
-    if(!visible(leaf.x,leaf.y))continue;
-    const claimed=p.w2?.leaves?.includes(leaf.id);
-    if(!claimed){ctx.save();ctx.translate(leaf.x,leaf.y-18+Math.sin(G.T*3)*5);ctx.rotate(Math.sin(G.T*2)*.25);ctx.fillStyle='#a8f27a';ctx.beginPath();ctx.ellipse(0,0,12,22,-.5,0,7);ctx.fill();ctx.strokeStyle='#e8ffc0';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
-  }
-  if(G.playing) {
-    const h=G.hero;
-    const companion=activePet(p);
-    if(companion){
-      const x=h.x-(h.face||1)*48,y=h.y+12;
-      ell(ctx,x,y+5,18,7,'rgba(0,0,0,.25)');
-      label(ctx,companion.species.emoji,x,y-15+Math.sin(G.T*4)*4,'#fff',24+petEvolution(companion.pet)*4);
-      label(ctx,companion.pet.name||companion.species.name[lang]||companion.species.name.en,x,y+23,'#e9ffcb',13);
-    }
-    drawHero(ctx,h.x,h.y-(h.jz||0),p,h.walk,h.face,1,h.dir||'front');
-    label(ctx,p.name,h.x,h.y-110,'#fff0c0',16);
-  }
-  const pt=G.partner&&G.partner.p&&G.partner.a==='world2'&&performance.now()-G.partner.at<3000?G.partner:null;
-  if(pt&&visible(pt.rx,pt.ry)){drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front');label(ctx,pt.n,pt.rx,pt.ry-110,'#c9e9ff',15);}
-  for(const f of G.fx){if(!visible(f.x,f.y))continue;ctx.globalAlpha=Math.max(0,1-f.t/1.4);label(ctx,f.txt,f.x,f.y-f.t*40,f.c,20);}
-  ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);
-  const vg=ctx.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.75);
-  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=vg;ctx.fillRect(0,0,cw,ch);
+for(let i=0;i<350;i++){
+ const x=25+random(i+1000)*(W2W-50),y=30+random(i+2000)*(W2H-60);
+ if(Math.abs(x-riverX(y))<75||nearPath(x,y,37)||W2_SPIRIT_LEAVES.some(p=>Math.hypot(x-p.x,y-p.y)<33))continue;
+ const id=['flowers','rocks','mushrooms','flowers'][i%4];scenery.push({id,x,y,h:24+random(i+4000)*45});
 }
-function world2PlaceDone(p,index){return (p.w2?.stage||0)>index;}
+let ground=null,groundRev=-1;
+function traceRiver(c){c.beginPath();RIVER_BANKS.forEach(([y,x],i)=>i?c.lineTo(x,y):c.moveTo(x,y));}
+function makeGround(){
+ const revision=artRevision();if(ground&&groundRev===revision)return ground;
+ const cv=ground||document.createElement('canvas');cv.width=W2W;cv.height=W2H;
+ const c=cv.getContext('2d');c.fillStyle=tile(c,'grass')||'#4b934c';c.fillRect(0,0,W2W,W2H);
+ // Soft lighting and clearings keep the painted texture cohesive.
+ for(const p of W2_PLACES){const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*1.3);g.addColorStop(0,'rgba(250,226,143,.25)');g.addColorStop(1,'rgba(250,226,143,0)');c.fillStyle=g;c.fillRect(p.x-p.r*1.3,p.y-p.r*1.3,p.r*2.6,p.r*2.6);}
+ c.lineCap='round';c.lineJoin='round';
+ for(const [w,col] of [[92,'#748b45'],[78,'#b3a55e'],[66,tile(c,'path')||'#bf985c']]){
+  c.strokeStyle=col;c.lineWidth=w;
+  for(const path of paths){c.beginPath();path.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();}
+ }
+ // Painterly banks, water texture and an illustrated bridge at each crossing.
+ for(const [w,col] of [[132,'#375e4e'],[118,'#728b63'],[105,'#2b817e'],[96,tile(c,'water')||'#52a9b2']]){
+  traceRiver(c);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+ }
+ for(let i=0;i<60;i++){const y=i*32+10,side=i%2?1:-1,x=riverX(y)+side*(58+random(i+432)*6);sprite(c,'scenery','rocks',x,y,20+random(i+84)*20,side<0);}
+ for(const y of BRIDGES){sprite(c,'scenery','bridge',riverX(y),y+31,77);}
+ // Off-trail lake nestles beside the named clearing (keeps progression markers accessible).
+ const lx=2055,ly=655;
+ for(const [rx,ry,fill] of [[125,91,'#637d59'],[116,82,'#2d8381'],[108,74,tile(c,'water')||'#64b7ba']]){
+  c.fillStyle=fill;c.beginPath();c.ellipse(lx,ly,rx,ry,-.2,0,Math.PI*2);c.fill();
+ }
+ ground=cv;groundRev=revision;return cv;
+}
+function drawCreature(ctx,m,hp=null,max=null){
+ const t=G.T,phase=m.phase||0,h=m.enemy.id==='shadow-thorn-king'?130:72;
+ const bounce=Math.abs(Math.sin(t*4+phase))*3;
+ ell(ctx,m.x,m.y+1,h*.29,h*.10,'rgba(14,49,36,.28)');
+ sprite(ctx,'monsters',m.enemy.id,m.x,m.y-bounce,h,m.face<0,1+Math.sin(t*5+phase)*.025);
+ if(hp!==null&&max){ctx.fillStyle='#193c32';ctx.fillRect(m.x-26,m.y-h-16,52,7);ctx.fillStyle='#8bea6d';ctx.fillRect(m.x-25,m.y-h-15,50*Math.max(0,hp/max),5);}
+}
+function strike(ctx,fx){const age=G.T-fx.start;if(age<0||age>.7)return;const alpha=1-age/.7;const x=fx.x,y=fx.y-35;
+ ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';
+ const hero=G.hero,dx=x-hero.x,dy=y-hero.y+35;
+ if(fx.char==='luna'){ctx.strokeStyle='#fff7ba';ctx.lineWidth=9*alpha+2;ctx.shadowColor='#ffee9a';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,39+age*44,-2.5+age*3,1.3+age*3);ctx.stroke();}
+ else {const a=Math.min(1,age*4),px=hero.x+dx*a,py=hero.y-35+dy*a;ctx.strokeStyle=fx.char==='mimi'?'#c4ff92':'#dfbaff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(hero.x,hero.y-35);ctx.lineTo(px,py);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(px,py,fx.char==='mimi'?5:11,0,7);ctx.fill();}
+ ctx.restore();
+}
+export function drawWorld2(ctx,cw,ch,dpr,scale){
+ loadWorld2Art();
+ const vw=cw/scale,vh=ch/scale,p=P();
+ G.camX=Math.max(0,Math.min(Math.max(0,W2W-vw),G.hero.x-vw/2));G.camY=Math.max(0,Math.min(Math.max(0,W2H-vh),G.hero.y-vh/2));
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#214936';ctx.fillRect(0,0,cw,ch);
+ ctx.setTransform(dpr*scale,0,0,dpr*scale,-G.camX*dpr*scale,-G.camY*dpr*scale);
+ const sx=G.camX,sy=G.camY,sw=Math.min(vw,W2W-sx),sh=Math.min(vh,W2H-sy);
+ if(sw>0&&sh>0)ctx.drawImage(makeGround(),sx,sy,sw,sh,sx,sy,sw,sh);
+ const visible=(x,y,pad=160)=>x>=sx-pad&&x<=sx+vw+pad&&y>=sy-pad&&y<=sy+vh+pad;
+ const lang=getLang(),ents=[],labels=[],add=(y,draw)=>ents.push({y,draw});
+ for(const a of scenery)if(visible(a.x,a.y,a.h+40))add(a.y,()=>sprite(ctx,'scenery',a.id,a.x,a.y,a.h));
+ for(const place of W2_PLACES)if(visible(place.x,place.y,200))labels.push(()=>label(ctx,PLACE_NAMES[place.id]?.[lang]||place.name,place.x,place.y+24,(p.w2?.stage||0)>place.stage?'#d9ffbf':'#fff4cf',19));
+ if((p.w2?.stage||0)>=PET_VILLAGE.stage)for(const st of PET_STATIONS){
+  if(!visible(st.x,st.y))continue;const id=st.id.startsWith('hunt')?'rocks':st.id.startsWith('twin')?'crystals':st.id==='garden'?'flowers':st.id==='training'?'ruin':'cottage';
+  add(st.y-14,()=>sprite(ctx,'scenery',id,st.x,st.y-14,72));labels.push(()=>label(ctx,st.name[lang]||st.name.en,st.x,st.y+20,'#fff4d5',14));
+ }
+ for(const d of world2Doors(p,W2_PLACES))if(visible(d.x,d.y)){add(d.y-14,()=>sprite(ctx,'scenery','ruin',d.x,d.y-14,73));labels.push(()=>label(ctx,d.room.name[lang]||d.room.name.en,d.x,d.y+16,'#ffe8b0',14));}
+ for(const leaf of W2_SPIRIT_LEAVES)if(visible(leaf.x,leaf.y)&&!p.w2?.leaves?.includes(leaf.id)){
+  const y=leaf.y+Math.sin(G.T*3)*5;add(leaf.y,()=>{ctx.save();ctx.shadowColor='#edff95';ctx.shadowBlur=14;ctx.fillStyle='#b4f37a';ctx.beginPath();ctx.moveTo(leaf.x-12,y+8);ctx.quadraticCurveTo(leaf.x-20,y-20,leaf.x+14,y-28);ctx.quadraticCurveTo(leaf.x+23,y+4,leaf.x-12,y+8);ctx.fill();ctx.restore();});
+ }
+ const encounter=world2Encounter();
+ if(G.playing&&artReady()){
+  for(const mob of wildMobs())if(visible(mob.x,mob.y)&&mob.id!==encounter?.roam?.id)add(mob.y,()=>drawCreature(ctx,mob));
+  if(encounter&&encounter.target){const m={enemy:encounter.enemy,...encounter.target};add(m.y,()=>drawCreature(ctx,m,encounter.hp,encounter.enemy.hp));}
+ }
+ if(G.playing){
+  const h=G.hero,comp=activePet(p);
+  if(comp){const x=h.x-(h.face||1)*48,y=h.y+12,hh=43+petEvolution(comp.pet)*8;add(y,()=>{ell(ctx,x,y,17,5,'rgba(20,40,25,.25)');sprite(ctx,'pets',comp.species.id,x,y-Math.abs(Math.sin(G.T*5))*4,hh,h.face<0,1+Math.sin(G.T*5)*.035);});labels.push(()=>label(ctx,comp.pet.name||comp.species.name[lang],x,y+17,'#eaffce',13));}
+  const fx=G.w2Strike,age=fx?G.T-fx.start:10,lunge=age>=0&&age<.4&&fx.char==='luna'?Math.sin(age/.4*Math.PI)*18:0;
+  add(h.y,()=>drawHero(ctx,h.x+lunge,h.y-(h.jz||0),p,h.walk,h.face,1,h.dir||'front'));
+  labels.push(()=>label(ctx,p.name,h.x,h.y-103,'#fff0c0',16));
+ }
+ const pt=G.partner&&G.partner.p&&G.partner.a==='world2'&&performance.now()-G.partner.at<3000?G.partner:null;
+ if(pt&&visible(pt.rx,pt.ry)){add(pt.ry,()=>drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front'));labels.push(()=>label(ctx,pt.n,pt.rx,pt.ry-103,'#c9e9ff',15));}
+ ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.draw();if(G.w2Strike)strike(ctx,G.w2Strike);
+ for(const q of G.parts){if(!visible(q.x,q.y))continue;ctx.globalAlpha=Math.max(0,1-q.t/q.l);ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,q.s,q.s);}
+ ctx.globalAlpha=1;for(const l of labels)l();
+ for(const f of G.fx){if(!visible(f.x,f.y))continue;ctx.globalAlpha=Math.max(0,1-f.t/1.4);label(ctx,f.txt,f.x,f.y-f.t*40,f.c,20);}
+ ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(!artReady()){ctx.fillStyle='#153d33db';ctx.fillRect(0,0,cw,37);label(ctx,lang==='zh'?'正在加载魔法森林…':lang==='ms'?'Memuatkan hutan ajaib…':'Loading painted forest…',cw/2,25,'#fff4cc',17);}
+}
 export const world2GroundCanvas=makeGround;

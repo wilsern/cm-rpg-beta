@@ -1,3 +1,4 @@
+import { nearbyWildMob, defeatWildMob } from './world2-wildlife.js';
 import { petBattleEffect, activePet, PET_POWERS } from '../systems/cards.js';
 import { G, P, float, burst } from '../app/game-state.js';
 import { W2_PLACES, W2_SPIRIT_LEAVES, W2_ENEMIES, W2_BOSS, PET_VILLAGE, PET_STATIONS } from './world2-map.js';
@@ -92,11 +93,12 @@ onAct('w2Enter',id=>{
   save();
   startPuzzle(sideChallenge[id],door.quest);
 });
-function startPuzzle(id,side=null) {
+function startPuzzle(id,side=null,roam=null) {
   const sequence = runes.map(() => Math.floor(Math.random()*runes.length));
   const enemy = id==='leaf3' ? W2_ENEMIES.find(e=>e.id==='thorn-beetle')
     : id==='shadow-king' ? W2_BOSS : W2_ENEMIES.find(e=>e.id===id);
-  puzzle = { side, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, nests:[true,false,true], sequence, preview:true };
+  const target=enemy ? (roam||{x:Math.min(2510,G.hero.x+105),y:Math.max(90,G.hero.y-28)}) : null;
+  puzzle = { roam, target, side, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, nests:[true,false,true], sequence, preview:true };
   showPuzzle();
 }
 function attackName(p, special=false) {
@@ -112,17 +114,25 @@ function attackName(p, special=false) {
   };
   return names[p.char]||names.luna;
 }
+const enemyNames={
+ 'forest-slime':{en:'Forest Slime',ms:'Slaim Hutan',zh:'森林史莱姆'},
+ 'mushroom-sprite':{en:'Mushroom Sprite',ms:'Semangat Cendawan',zh:'蘑菇精灵'},
+ 'thorn-beetle':{en:'Thorn Beetle',ms:'Kumbang Duri',zh:'荆棘甲虫'},
+ 'forest-wolf':{en:'Forest Wolf',ms:'Serigala Hutan',zh:'森林狼'},
+ 'shadow-sprout':{en:'Shadow Sprout',ms:'Pucuk Bayang',zh:'暗影嫩芽'},
+ 'shadow-thorn-king':{en:'Shadow Thorn King',ms:'Raja Duri Bayang',zh:'暗影荆棘王'}
+};
+export function world2Encounter(){
+ return G.area==='world2'&&G.mode==='modal'&&puzzle?.enemy&&puzzle.player===P()?puzzle:null;
+}
+function combatModal(html){openModal(html);document.getElementById('modal')?.classList.add('world2-combat');}
 function showPuzzle(feedback='') {
   const {id,step,nests,sequence,preview} = puzzle;
   let prompt, labels;
   if (puzzle.enemy) {
     const {hp,hearts,enemy,charged} = puzzle;
     const danger = step%2===1;
-    prompt = (id==='forest-wolf' ? local('Forest Wolf','Serigala Hutan','森林狼') :
-      id==='mushroom-sprite' ? local('Mushroom Sprite','Semangat Cendawan','蘑菇精灵') :
-      id==='leaf3' ? local('Thorn Beetle','Kumbang Duri','荆棘甲虫') :
-      local('Shadow Thorn King','Raja Duri Bayang','暗影荆棘王')) +
-      ' · HP ' + hp + '/' + enemy.hp + ' · ' + '♥'.repeat(hearts/enemy.attack);
+    prompt = txt(enemyNames[enemy.id])+' · HP '+hp+'/'+enemy.hp+' · '+'♥'.repeat(Math.floor(hearts/enemy.attack));
     feedback = !hearts ? local('Rest and try again!','Berehat dan cuba lagi!','休息一下，再试一次！')
       : danger ? local('Thorns incoming! Guard to power up.','Duri menyerang! Bertahan untuk menambah kuasa.','荆棘来袭！防御可蓄力。')
       : local('The roots are open. Strike!','Akar terdedah. Serang!','树根露出来了，快进攻！');
@@ -153,10 +163,10 @@ function showPuzzle(feedback='') {
     labels = runes;
   }
   const room = puzzle.side && WORLD2_STORY.rooms.find(r=>r.id===puzzle.side.room);
-  const chapter = room ? {title:room.name,dialogue:room.feature} : world2Chapter(id);
+  const chapter = puzzle.roam ? {title:enemyNames[puzzle.enemy.id],dialogue:{en:'Answer a learning question to attack!',ms:'Jawab soalan untuk menyerang!',zh:'答对问题即可攻击！'}} : room ? {title:room.name,dialogue:room.feature} : world2Chapter(id);
   const buttons = labels.map((label,i)=>
     `<button type="button" class="btn" data-act="w2Pick" data-arg="${i}">${esc(String(label))}</button>`).join('');
-  openModal(`<h2>${esc(txt(chapter.title))}</h2>
+  (puzzle.enemy?combatModal:openModal)(`<h2>${esc(txt(chapter.title))}</h2>
     <p>${esc(txt(chapter.dialogue))}</p>
     <h2>${esc(prompt)}</h2><p role="status">${esc(feedback)}</p>
     <div class="row">${buttons}</div>
@@ -165,17 +175,17 @@ function showPuzzle(feedback='') {
 onAct('w2Pick', arg => {
   const q = puzzle, i = Number(arg);
   if (!q || G.area!=='world2' || G.mode!=='modal' || q.player!==P() ||
-      (q.side ? !world2SideQuestAvailable(P(),q.side.id) : world2Objective(P())!==q.id) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
+      (!q.roam && (q.side ? !world2SideQuestAvailable(P(),q.side.id) : world2Objective(P())!==q.id)) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
   const retry = local('Try again','Cuba lagi','再试一次');
   if (q.enemy) {
     if (q.answering) return;
-    if (!q.hearts) return startPuzzle(q.id,q.side);
+    if (!q.hearts) return startPuzzle(q.id,q.side,q.roam);
     if (i>2 || (i===2 && q.power<POWER_MAX)) return;
     const danger = q.step%2===1;
     if (i===0 || i===2) {
       q.armed=i===2;
       q.answering=true;
-      openModal(`<h2>${esc(local('Answer to attack','Jawab untuk menyerang','答对才能攻击'))}</h2><p>HP ${q.hp}/${q.enemy.hp}</p><div id="qbox"></div><div class="row">${exitButton()}</div>`);
+      combatModal(`<h2>${esc(local('Answer to attack','Jawab untuk menyerang','答对才能攻击'))}</h2><p>HP ${q.hp}/${q.enemy.hp}</p><div id="qbox"></div><div class="row">${exitButton()}</div>`);
       showQ(makeQ(), ok => {
         if (puzzle!==q || q.player!==P() || G.area!=='world2') return;
         if (ok) {
@@ -185,14 +195,18 @@ onAct('w2Pick', arg => {
           q.power=q.armed?0:Math.min(POWER_MAX,q.power+1);
           q.petCorrect=(q.petCorrect||0)+1;
           const effect=petBattleEffect(q.player,q.petCorrect,danger);
-          q.hp=Math.max(0,q.hp-damage*(q.charged?2:1)-effect.damage);
+          const impact=damage*(q.charged?2:1)+effect.damage;
+          q.hp=Math.max(0,q.hp-impact);
+          G.w2Strike={x:q.target.x,y:q.target.y,char:q.player.char,start:G.T};
+          float(q.target.x,q.target.y-60,'−'+impact,'#ff6854');
+          burst(q.target.x,q.target.y-25,24,'#ffdb91',100,.65,3);
           if(effect.heal)q.hearts=Math.min(q.enemy.attack*(3+clsOf(q.player).hp),q.hearts+effect.heal);
           if(effect.trigger){const a=activePet(q.player);float(G.hero.x,G.hero.y-95,a.species.emoji+' '+txt(PET_POWERS[a.species.id]),'#c9f4a0');}
           q.armed=false;
           burst(G.hero.x,G.hero.y-45,28,q.player.char==='coco'?'#d8a0ff':q.player.char==='mimi'?'#9fe38a':'#ffd27a',140,.7,3);
           q.charged=false;
           if (danger && q.hp && !effect.freeze) q.hearts=Math.max(0,q.hearts-Math.max(0,q.enemy.attack-effect.shield));
-        } else q.hearts=Math.max(0,q.hearts-q.enemy.attack);
+        } else {q.hearts=Math.max(0,q.hearts-q.enemy.attack);float(G.hero.x,G.hero.y-75,'−'+q.enemy.attack,'#ff9b75');}
         q.step++;
         save();
         setMsg(ok?local('Attack successful!','Serangan berjaya!','攻击成功！'):local('Try again!','Cuba lagi!','再试一次！'),ok?'good':'bad');
@@ -238,6 +252,7 @@ function finishPuzzle(q) {
   if(puzzle!==q || q.player!==P()) return;
   puzzle=null;
   closeModal();
+  if(q.roam){defeatWildMob(q.roam.id);P().gold+=2;gainXp(3);save();hud();float(G.hero.x,G.hero.y-90,'+3 XP  +2 gold','#ffe27a');return;}
   if(q.side) return reward(q.id,q.side);
   const leaf = W2_SPIRIT_LEAVES.find(l=>l.id===q.id);
   if (leaf) collectLeaf(leaf);
@@ -300,6 +315,7 @@ export function world2Tick() {
       return true;
     }
   }
+  const mob=nearbyWildMob();if(mob){startPuzzle(mob.enemy.id,null,mob);return true;}
   if(!place)lastPlace=null;
   // Room/landmark hints when approaching the next objective.
   const target=place&&W2_PLACES.find(x=>x.id===place);
