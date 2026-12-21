@@ -14,6 +14,7 @@ import { fanfare } from '../systems/audio.js';
 import { openModal, closeModal } from './dialogs.js';
 import { onAct } from './actions.js';
 import { net, partnerHere } from '../net/session.js';
+import { mountPetScene } from '../render-2d/pet-activity.js';
 
 const VOICES = { zh: 'zh-CN', ms: 'ms-MY', en: 'en-US' };
 const key = id => (id.startsWith('boss-') ? 'boss.' + id.slice(5) : 'mon.' + id);
@@ -57,11 +58,11 @@ export { closeModal, G };
 
 const pl=(en,ms,zh)=>({en,ms,zh})[getLang()]||en;
 export function sanctuary(){
- playground=null;
+ activity=null;
  const p=P();
- openModal(`<h2>🐾 ${esc(pl('Pet Sanctuary','Santuari Haiwan','宠物乐园'))}</h2><p>${esc(pl('Complete forest missions to meet new pets. Answer questions to bond with them.','Selesaikan misi hutan dan jawab soalan untuk menjalin ikatan.','完成森林任务遇见宠物，答题培养亲密度。'))}</p>${PET_SPECIES.map(s=>{
+ openModal(`<h2>🐾 ${esc(pl('Pet Sanctuary','Santuari Haiwan','宠物乐园'))}</h2><p>${esc(pl('Complete forest missions to meet new pets. Feed and play with them to build your bond.','Selesaikan misi hutan untuk bertemu haiwan. Beri makan dan bermain bersama.','完成森林任务遇见宠物，喂食和玩耍培养亲密度。'))}</p>${PET_SPECIES.map(s=>{
  const pet=p.sanctuary?.pets?.[s.id], ready=(p.w2?.stage||0)>=s.stage;
- return `<div class="li"><b>${s.emoji} ${esc(pet?.name||s.name[getLang()]||s.name.en)}</b><small>${esc(PET_POWERS[s.id][getLang()]||PET_POWERS[s.id].en)}</small><span>${pet?'★ '+petEvolution(pet)+' · ♥ '+pet.bond+'/30':ready?esc(pl('Ready to adopt','Sedia diambil','可以领养')):'🔒 '+s.stage}</span></div><div class="row">${pet?`<button class="btn2" data-act="pet-rename" data-arg="${s.id}">${esc(pl('Name','Nama','取名'))}</button><button class="btn2" data-act="pet-select" data-arg="${s.id}">${p.sanctuary.active===s.id?'✓ ':''}${esc(pl('Choose','Pilih','选择'))}</button><button class="btn" data-act="pet-train" data-arg="${s.id}" >${esc(pl('Play & train','Main & latih','玩耍与训练'))}</button><button class="btn2" data-act="pet-feed" data-arg="${s.id}" ${!pet.treats?'disabled':''}>🍎 ${esc(pl('Feed','Beri makan','喂食'))} (${pet.treats||0})</button><button class="btn2" data-act="pet-play" data-arg="${s.id}">🎾 ${esc(pl('Playground','Taman permainan','游乐场'))}</button>`:ready?`<button class="btn" data-act="pet-rescue" data-arg="${s.id}">${esc(pl('Rescue & adopt','Selamatkan & ambil','救援并领养'))}</button>`:''}</div>`;
+ return `<div class="li"><b>${s.emoji} ${esc(pet?.name||s.name[getLang()]||s.name.en)}</b><small>${esc(PET_POWERS[s.id][getLang()]||PET_POWERS[s.id].en)}</small><span>${pet?'★ '+petEvolution(pet)+' · ♥ '+pet.bond+'/30 · 🍎 '+(pet.treats||0)+' · 🏁 '+(pet.races||0):ready?esc(pl('Ready to adopt','Sedia diambil','可以领养')):'🔒 '+s.stage}</span></div><div class="row">${pet?`<button class="btn2" data-act="pet-rename" data-arg="${s.id}">${esc(pl('Name','Nama','取名'))}</button><button class="btn2" data-act="pet-select" data-arg="${s.id}">${p.sanctuary.active===s.id?'✓ ':''}${esc(pl('Choose','Pilih','选择'))}</button><button class="btn" data-act="pet-train" data-arg="${s.id}" >${esc(pl('Play & train','Main & latih','玩耍与训练'))}</button><button class="btn2" data-act="pet-feed" data-arg="${s.id}" ${!pet.treats?'disabled':''}>🍎 ${esc(pl('Feed','Beri makan','喂食'))} (${pet.treats||0})</button><button class="btn2" data-act="pet-play" data-arg="${s.id}">🎾 ${esc(pl('Playground','Taman permainan','游乐场'))}</button>`:ready?`<button class="btn" data-act="pet-rescue" data-arg="${s.id}">${esc(pl('Rescue & adopt','Selamatkan & ambil','救援并领养'))}</button>`:''}</div>`;
  }).join('')}<button class="btn" data-act="pet-race">🏁 ${esc(pl('Pet Race','Lumba Haiwan','宠物赛跑'))}</button><button class="btn" data-act="pet-home">🏡 ${esc(pl('Pet Home','Rumah Haiwan','宠物之家'))}</button><button class="btn2" data-act="cards">${esc(t('cards.back'))}</button>`);
 }
 onAct('sanctuary',sanctuary);
@@ -80,28 +81,84 @@ onAct('pet-rescue',id=>{
  };next();
 });
 onAct('pet-select',id=>{if(P().sanctuary?.pets?.[id]){P().sanctuary.active=id;save();}sanctuary();});
-onAct('pet-train',id=>{
- const p=P();if(!p.sanctuary?.pets?.[id])return;
- openModal(`<h2>🐾 ${esc(pl('Play with your pet','Main bersama haiwan','陪宠物玩耍'))}</h2><div id="qbox"></div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
- showQ(makeQ(),ok=>{if(P()!==p)return;if(ok){trainPet(p,id);earnTreat(p,id);save();fanfare();}setMsg(ok?pl('Training complete! Treat +1','Latihan selesai! Snek +1','训练完成！零食 +1'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(sanctuary,1000);});
-});
-
-onAct('pet-feed',id=>{if(feedPet(P(),id)){save();fanfare();}sanctuary();});
-let playground=null;
-onAct('pet-play',id=>{
- if(!P().sanctuary?.pets?.[id])return;
- playground={p:P(),id,step:0,target:Math.floor(Math.random()*3)};
- showPlayground();
-});
-function showPlayground(){
- const q=playground;
- openModal(`<h2>🎾 ${esc(pl('Catch the ball','Tangkap bola','接球游戏'))} ${q.step+1}/5</h2><p>${esc(pl('Tap the ball to play with your pet!','Ketik bola untuk bermain!','点击球陪宠物玩！'))}</p><div class="row">${[0,1,2].map(i=>`<button class="btn" data-act="pet-catch" data-arg="${i}">${i===q.target?'🎾':'🌼'}</button>`).join('')}</div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+// One independent activity per open modal. No delayed callback can reward another hero,
+// reopen a closed modal or run through a bedtime screen.
+let activity=null;
+const petLabel=(p,id)=>p.sanctuary.pets[id].name||PET_SPECIES.find(s=>s.id===id).name[getLang()]||PET_SPECIES.find(s=>s.id===id).name.en;
+const current=q=>activity===q&&P()===q.p&&G.mode==='modal'&&!document.getElementById('modal').hidden&&q.canvas===document.getElementById('petActivityCanvas');
+const local=(en,ms,zh)=>esc(pl(en,ms,zh));
+function activityScreen(id,kind,training=false){
+ const p=P(),pet=p.sanctuary?.pets?.[id];if(!pet)return sanctuary();
+ const q=activity={p,id,kind,training,step:0,action:'idle',progress:0,remaining:0,busy:false,done:false,elapsed:0};
+ const title=kind==='feed'?pl('Snack time','Masa snek','宠物喂食'):kind==='fetch'?pl('Fetch & train','Ambil bola','接球训练'):pl('Forest pet race','Lumba haiwan hutan','森林宠物赛跑');
+ openModal(`<div class="pet-activity"><h2>${esc(title)}</h2><p class="pet-name">${esc(petLabel(p,id))}</p><canvas id="petActivityCanvas" width="640" height="264" aria-hidden="true"></canvas><div class="pet-activity-status" id="petActivityStats"></div><p class="pet-activity-message" id="petActivityMessage" role="status" aria-live="polite"></p>${kind==='race'?'<p id="petRaceProgress" data-step="0"></p>':''}<div class="row"><button class="btn pet-primary" data-act="pet-activity-step" id="petActivityButton"></button><button class="btn2 pet-repeat" data-act="pet-activity-again" id="petAgain" hidden>${local('Play again','Main lagi','再玩一次')}</button><button class="btn2" data-act="sanctuary">${local('Back to pets','Kembali','返回宠物乐园')}</button></div></div>`);
+ q.canvas=document.getElementById('petActivityCanvas');
+ updateActivity(q);
+ mountPetScene(q.canvas,()=>({id,kind,step:q.step,action:q.action,progress:q.progress,partner:kind==='race'&&partnerHere()?net.partner?.race:null}),()=>current(q),delta=>{
+  if(q.kind==='race'&&!q.done)q.elapsed+=delta;
+  if(q.kind==='race'){const node=document.getElementById('petRaceProgress');const status=twinRaceStatus();if(node.textContent!==status)node.textContent=status;}
+  if(!q.busy)return;
+  q.remaining=Math.max(0,q.remaining-delta);q.progress=1-q.remaining/q.duration;
+  if(q.remaining===0)completeActivityStep(q);
+ });
 }
-onAct('pet-catch',arg=>{
- const q=playground;if(!q||q.p!==P()||G.mode!=='modal'||Number(arg)!==q.target)return;
- if(++q.step===5){playground=null;playPet(q.p,q.id);save();fanfare();sanctuary();return;}
- q.target=Math.floor(Math.random()*3);showPlayground();
+function updateActivity(q){
+ if(!current(q))return;
+ const pet=q.p.sanctuary.pets[q.id],stats=document.getElementById('petActivityStats'),button=document.getElementById('petActivityButton'),msg=document.getElementById('petActivityMessage');
+ stats.textContent='🍎 '+(pet.treats||0)+'   ·   ♥ '+pet.bond+'/30'+(q.kind==='feed'?'   ·   '+pl('Fed','Diberi makan','喂食')+' '+(pet.fed||0):'   ·   '+q.step+'/5');
+ button.hidden=q.done;button.disabled=q.busy||(q.kind==='feed'&&!pet.treats);
+ document.getElementById('petAgain').hidden=!q.done;
+ if(q.kind==='race')document.getElementById('petRaceProgress').dataset.step=String(q.step);
+ if(q.done){msg.textContent=q.result;return;}
+ if(q.busy){
+  msg.textContent=q.action==='eat'?pl('Munch, munch!','Nyam, nyam!','吧唧吧唧！'):q.action==='fetch'?pl('Watch your pet fetch the ball!','Lihat haiwan mengambil bola!','看宠物把球捡回来！'):pl('Go, go, go!','Ayuh!','加油，跑起来！');
+  return;
+ }
+ if(q.kind==='feed'){
+  button.textContent=pl('🍎 Give apple','🍎 Beri epal','🍎 喂苹果');
+  msg.textContent=pet.treats?pl('Tap to give your pet a snack.','Ketik untuk beri snek.','点击给宠物吃苹果。'):pl('No snacks left. Play fetch to earn more.','Tiada snek. Main bola untuk mendapat snek.','零食吃完了，玩接球可以获得更多。');
+ }else if(q.kind==='fetch'){
+  button.textContent=pl('🎾 Throw ball','🎾 Baling bola','🎾 扔球');
+  msg.textContent=pl('Throw the ball five times. Your pet will bring it back!','Baling bola lima kali. Haiwan akan membawanya kembali!','扔五次球，看宠物跑过去捡回来！');
+ }else{
+  const jump=q.step===1||q.step===3;
+  button.textContent=jump?pl('⬆ Jump over log','⬆ Lompat kayu','⬆ 跳过木头'):pl('▶ Run!','▶ Lari!','▶ 快跑！');
+  msg.textContent=jump?pl('A little log ahead. Jump!','Ada kayu di depan. Lompat!','前面有小木头，跳过去！'):pl('Cheer your pet to the next checkpoint.','Galakkan haiwan ke hentian seterusnya.','给宠物加油，跑到下一个关卡。');
+ }
+}
+onAct('pet-activity-step',()=>{
+ const q=activity;
+ if(!q||!current(q)||q.busy||q.done)return;
+ if(q.kind==='feed'&&!q.p.sanctuary.pets[q.id].treats)return;
+ q.action=q.kind==='feed'?'eat':q.kind==='fetch'?'fetch':q.step===1||q.step===3?'jump':'run';
+ q.duration=q.action==='eat'?1550:q.action==='fetch'?1650:850;
+ q.remaining=q.duration;q.progress=0;q.busy=true;updateActivity(q);
 });
+function completeActivityStep(q){
+ if(!current(q)||!q.busy||q.done)return;
+ q.busy=false;q.action='idle';q.progress=0;
+ if(q.kind==='feed'){
+  if(feedPet(q.p,q.id)){save();fanfare();q.done=true;q.result=pl('Yummy! Your pet enjoyed the apple.','Sedap! Haiwan suka epal.','真好吃！宠物吃得很开心。');}
+ }else if(++q.step===5){
+  q.done=true;
+  const pet=q.p.sanctuary.pets[q.id],before=pet.treats||0,bond=pet.bond;
+  if(q.kind==='race'){
+   const seconds=Math.max(1,Math.ceil(q.elapsed/1000));finishPetRace(q.p,q.id,seconds);
+   q.result=pl('Race complete!','Lumba selesai!','比赛完成！')+' 🏆 '+seconds+' s · 🍎 +'+((pet.treats||0)-before);
+  }else{
+   playPet(q.p,q.id);
+   if(q.training)trainPet(q.p,q.id);
+   q.result=pl('Great teamwork!','Kerjasama hebat!','合作真棒！')+' 🍎 +'+((pet.treats||0)-before)+' · ♥ +'+(pet.bond-bond);
+  }
+  save();fanfare();
+ }
+ if(q.done){q.action='happy';q.progress=.6;}
+ updateActivity(q);
+}
+onAct('pet-activity-again',()=>{const q=activity;if(q&&current(q)&&q.done)activityScreen(q.id,q.kind,q.training);});
+onAct('pet-train',id=>activityScreen(id,'fetch',true));
+onAct('pet-feed',id=>activityScreen(id,'feed'));
+onAct('pet-play',id=>activityScreen(id,'fetch',true));
 
 export function openPetStation(id){
  const pet=P().sanctuary?.active;
@@ -114,8 +171,8 @@ export function openPetStation(id){
  if(id==='twin-legendary')return twinLegendary();
  if(id.startsWith('hunt-'))return treasureHunt(id.slice(5));
  if(!pet||!P().sanctuary?.pets?.[pet]||id==='adoption')return sanctuary();
- if(id==='garden'){if(feedPet(P(),pet)){save();fanfare();}return sanctuary();}
- if(id==='playground'){playground={p:P(),id:pet,step:0,target:Math.floor(Math.random()*3)};return showPlayground();}
+ if(id==='garden')return activityScreen(pet,'feed');
+ if(id==='playground')return activityScreen(pet,'fetch',true);
  return sanctuary();
 }
 
@@ -149,27 +206,10 @@ function twinRaceStatus(){
 }
 function raceStart(){
  const p=P(),a=activePet(p);if(!a)return sanctuary();
- const id=a.species.id;
- openModal(`<h2>🏁 ${esc(pl('Magical Pet Race','Lumba Haiwan Ajaib','魔法宠物赛跑'))}</h2><p>${a.species.emoji} ${esc(a.pet.name||a.species.name[getLang()]||a.species.name.en)}</p><p>${esc(pl('Clear five checkpoints. Every correct answer moves your pet forward. No elimination!','Lepasi lima pusat pemeriksaan. Setiap jawapan betul menggerakkan haiwan. Tiada penyingkiran!','答对五个关卡即可前进，不淘汰！'))}</p><p>${esc(pl('Completed races','Lumba selesai','完成比赛'))}: ${a.pet.races||0} · ${esc(pl('Best time','Masa terbaik','最佳时间'))}: ${a.pet.bestRace?a.pet.bestRace+' s':'—'}</p><button class="btn" data-act="pet-race-go">${esc(pl('Start','Mula','开始'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+ openModal(`<h2>🏁 ${local('Magical Pet Race','Lumba Haiwan Ajaib','魔法宠物赛跑')}</h2><p>${esc(petLabel(p,a.species.id))}</p><p>${local('Run across five checkpoints and jump over two logs. No elimination!','Lari melalui lima hentian dan lompat dua kayu. Tiada penyingkiran!','跑过五个关卡，跳过两根木头，不淘汰！')}</p><p>${local('Completed races','Lumba selesai','完成比赛')}: ${a.pet.races||0} · ${local('Best time','Masa terbaik','最佳时间')}: ${a.pet.bestRace?a.pet.bestRace+' s':'—'}</p><button class="btn" data-act="pet-race-go">${local('Start','Mula','开始')}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
 }
 onAct('pet-race',raceStart);
-onAct('pet-race-go',()=>{
- const p=P(),a=activePet(p);if(!a)return;
- let step=0,done=false;const start=performance.now();
- function checkpoint(){
- if(done||P()!==p)return;
- openModal(`<h2>🏁 ${esc(pl('Checkpoint','Pusat pemeriksaan','关卡'))} ${step+1}/5</h2><div style="display:flex;justify-content:space-between;align-items:center;background:#476b43;padding:14px;border-radius:12px">${Array.from({length:6},(_,i)=>`<span style="font-size:24px">${i===step?a.species.emoji:i===5?'🏁':i<step?'⭐':'·'}</span>`).join('')}</div><p id="petRaceProgress" data-step="${step}">${esc(twinRaceStatus())}</p><div id="qbox"></div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
- showQ(makeQ(),ok=>{
- if(done||P()!==p)return;
- if(ok)step++;
- if(step===5){
- done=true;const seconds=Math.ceil((performance.now()-start)/1000);
- if(finishPetRace(p,a.species.id,seconds)){save();fanfare();}
- openModal(`<h2>🏆 ${esc(pl('Race completed!','Lumba selesai!','比赛完成！'))}</h2><p id="petRaceProgress" data-step="5">${esc(twinRaceStatus())}</p><p>⭐ ⭐ ⭐ ⭐ ⭐</p><p>${seconds} s · 🍎 +2</p><button class="btn" data-act="pet-race">${esc(pl('Race again','Lumba lagi','再赛一次'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.close'))}</button>`);
- }else{setMsg(ok?pl('Go!','Ayuh!','前进！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(checkpoint,800);}
- });
- }checkpoint();
-});
+onAct('pet-race-go',()=>{const a=activePet(P());if(a)activityScreen(a.species.id,'race');});
 
 function treasureHunt(id){
  const p=P(),a=activePet(p),tgt=PET_TREASURES.find(t=>t.id===id);

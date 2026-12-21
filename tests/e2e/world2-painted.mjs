@@ -69,6 +69,23 @@ try{
  await B.page.waitForFunction(()=>window.__cmrpg.G.partner?.a==='world2'&&window.__cmrpg.G.partner?.ch==='luna',null,{timeout:15000});
  console.log('PASS World 2 host/guest see each other');
  await A.page.screenshot({path:'test-artifacts/world2-forest.png'});
+ // Both existing PeerJS sessions may open the pet race without an extra player slot.
+ for (const {page} of [A,B]) {
+   await page.evaluate(async()=>{
+     const {G}=window.__cmrpg,p=G.store.players[0],old=p.w2.stage;
+     const {adoptPet}=await import('/src/systems/cards.js');p.w2.stage=2;
+     adoptPet(p,'leaf');p.w2.stage=old;
+     (await import('/src/ui/cards.js')).sanctuary();
+   });
+   await page.click('[data-act="pet-race"]');await page.click('[data-act="pet-race-go"]');
+ }
+ await A.page.click('#petActivityButton');
+ await B.page.waitForFunction(()=>document.getElementById('petRaceProgress')?.textContent.includes('1/5'),null,{timeout:15000});
+ assert.equal(await A.page.evaluate(()=>window.__cmrpg.session.net.pm.status),'connected');
+ assert.equal(await B.page.evaluate(()=>window.__cmrpg.session.net.pm.status),'connected');
+ for (const {page} of [A,B]) await page.evaluate(async()=> (await import('/src/ui/dialogs.js')).closeModal());
+ console.log('PASS twin race progress delivered over existing gameplay connection');
+
  // Place both test heroes at a representative clearing; then tap an actual rendered roaming monster.
  const spot=await A.page.evaluate(async()=>{
    const {G}=window.__cmrpg;const {wildMobs}=await import('/src/world/world2-wildlife.js');
