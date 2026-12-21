@@ -1,0 +1,19 @@
+{
+  "name": "cm-rpg",
+  "version": "2.2.3-netfix",
+  "private": true,
+  "description": "小勇士大冒险 V2 — learning RPG for two tablets (standalone PWA). No build step: plain ES modules.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "precache": "node tools/make-precache.mjs",
+    "test": "node tools/check-precache.mjs && node tests/e2e/run.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.5",
+    "playwright-core": "^1",
+    "three": "^0.187.0"
+  }
+}

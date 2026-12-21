@@ -1,0 +1,308 @@
+import { petBattleEffect, activePet, PET_POWERS } from '../systems/cards.js';
+import { G, P, float, burst } from '../app/game-state.js';
+import { W2_PLACES, W2_SPIRIT_LEAVES, W2_ENEMIES, W2_BOSS, PET_VILLAGE, PET_STATIONS } from './world2-map.js';
+import { WORLD2_STORY, world2Text, world2Chapter } from './world2-story.js';
+import { world2Doors, world2SideQuestAvailable, claimWorld2SideQuest, world2Objective, world2RoomOpen, visitWorld2Room, claimSpiritLeaf, advanceWorld2 } from './world2-mission.js';
+import { getLang, t } from '../i18n/index.js';
+import { clsOf, legendarySpecialDamage, legendaryEquipped, POWER_MAX } from '../characters/classes.js';
+import { makeItem, itemName } from '../combat/loot.js';
+import { atk } from '../combat/combat-rules.js';
+import { makeQ } from '../learning/questions.js';
+import { showQ, setMsg, later } from '../ui/quiz.js';
+import { save } from '../systems/save-manager.js';
+import { gainXp } from '../combat/rewards.js';
+import { hud, questHud, toast } from '../ui/hud.js';
+import { openModal, closeModal } from '../ui/dialogs.js';
+import { onAct } from '../ui/actions.js';
+import { esc } from '../app/util.js';
+import { beep, fanfare } from '../systems/audio.js';
+
+const ROOM_BY_STAGE = { entrance:'ranger-hut', fairy:'village-hall', ruins:'rune-hall' };
+const PLACE_BY_STAGE = { entrance:'entrance', fairy:'village', ruins:'ruins', 'shadow-king':'heart' };
+let active = null;
+const lang = () => getLang();
+const txt = v => world2Text(v, lang());
+function reward(id,side) {
+  const pay = side ? (claimWorld2SideQuest(P(),side.id) && side.reward) : advanceWorld2(P(), id); if (!pay) return false;
+  const [xp,gold] = pay; P().gold += gold; gainXp(xp);
+  // Milestone treasure is awarded once, with the same saved quest claim.
+  const rarity=side ? 1 : id==='shadow-king' ? 3 : id==='leaf3'||id==='leaf4' ? 2 : null;
+  let treasure='';
+  if(rarity!==null){
+    const p=P(), item=makeItem(Math.min(25,Math.max(15,p.lvl)),rarity);
+    if(p.bag.length<12){
+      p.bag.push(item);
+      treasure=local('Treasure: ','Harta: ','宝藏：')+itemName(item);
+    }else{
+      p.gold+=item.price;
+      treasure=local('Bag full — treasure converted to gold: ','Beg penuh — harta ditukar kepada emas: ','背包已满，宝藏兑换金币：')+item.price;
+    }
+  }
+  const saved=save(); hud(); questHud(); fanfare();
+  float(G.hero.x,G.hero.y-130,'+'+xp+' XP  +'+gold+' gold','#ffe27a');
+  toast(saved ? (treasure||local('World 2 progress saved','Kemajuan Dunia 2 disimpan','世界二进度已保存')) : local('Save failed — progress is not stored. Tell a parent.','Gagal menyimpan — beritahu ibu bapa.','保存失败，请告诉家长。'));
+  return true;
+}
+function openChapter(id) {
+  const chapter = world2Chapter(id), roomId = ROOM_BY_STAGE[id];
+  if (!chapter || !roomId || !world2RoomOpen(P(),roomId)) return;
+  visitWorld2Room(P(),roomId); save();
+  active=id;
+  const room = WORLD2_STORY.rooms.find(r=>r.id===roomId);
+  const intro = id==='entrance' ? txt(WORLD2_STORY.guide.intro) : txt(chapter.dialogue);
+  const action=({entrance:{en:'Begin journey',ms:'Mulakan perjalanan',zh:'开始旅程'},fairy:{en:'Tune the Moon Bell',ms:'Laraskan Loceng Bulan',zh:'调校月亮钟'},ruins:{en:'Restore the runes',ms:'Pulihkan rune',zh:'修复符文'}}[id]||{});
+  openModal(`<h2>${esc(id==='entrance'?txt(WORLD2_STORY.guide.name):txt(chapter.title))}</h2><p class="lead">${esc(intro)}</p><p>${esc(txt(chapter.goal))}</p><p class="tip">${esc(txt(room.feature))}</p><div class="row"><button type="button" class="btn" data-act="w2Continue">${esc(action[lang()]||action.en)}</button>${id==='entrance' ? `<button type="button" class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button>` : exitButton()}</div>`);
+}
+onAct('w2Continue',()=>{
+  if(!active)return;
+  const id=active; active=null;
+  if(id==='fairy' || id==='ruins') return startPuzzle(id);
+  if(reward(id)){burst(G.hero.x,G.hero.y-35,35,'#c9f4a0',120,.9,3);beep(880,.12);closeModal();}
+});
+// Only completed challenges persist, through the normal stage reward.
+const notes = [
+  ['3 + 4', [6, 7, 8], 7],
+  ['12 − 5', [7, 8, 9], 7],
+  ['2, 4, 6, ?', [7, 9, 8], 8]
+];
+const runes = ['☀', '☾', '★'];
+const local = (en,ms,zh) => txt({en,ms,zh});
+let puzzle = null;
+function exitButton() {
+  return G.store.settings.world2RunAway === true
+    ? `<button type="button" class="btn2" data-act="w2Run">${esc(t('battle.run'))}</button>` : '';
+}
+onAct('w2Run', () => {
+  if (G.area!=='world2' || G.mode!=='modal' || G.store.settings.world2RunAway!==true || (!active && !puzzle)) return;
+  active=null;
+  puzzle=null;
+  closeModal();
+});
+const sideChallenge = {
+  'side-mushroom':'mushroom-sprite', 'side-wolf':'forest-wolf',
+  'side-grotto':'leaf1', 'side-ruins':'leaf2',
+  'side-lake':'leaf4', 'side-sprite':'fairy'
+};
+let lastDoor=null;
+onAct('w2Enter',id=>{
+  if(G.area!=='world2'||G.mode!=='modal'||id!==lastDoor) return;
+  const door=world2Doors(P(),W2_PLACES).find(d=>d.quest.id===id);
+  if(!door) return;
+  visitWorld2Room(P(),door.room.id);
+  save();
+  startPuzzle(sideChallenge[id],door.quest);
+});
+function startPuzzle(id,side=null) {
+  const sequence = runes.map(() => Math.floor(Math.random()*runes.length));
+  const enemy = id==='leaf3' ? W2_ENEMIES.find(e=>e.id==='thorn-beetle')
+    : id==='shadow-king' ? W2_BOSS : W2_ENEMIES.find(e=>e.id===id);
+  puzzle = { side, enemy, hp:enemy?.hp, hearts:enemy ? enemy.attack*(3+clsOf(P()).hp) : undefined, charged:false, power:0, armed:false, firstDone:false, id, player:P(), step:0, nests:[true,false,true], sequence, preview:true };
+  showPuzzle();
+}
+function attackName(p, special=false) {
+  if(special&&legendaryEquipped(p))return {
+    luna:local('Celestial Slash','Libasan Langit','天星斩'),
+    mimi:local('Moonlight Arrow','Anak Panah Cahaya Bulan','月光箭'),
+    coco:local('Starlight Explosion','Letupan Cahaya Bintang','星光爆破')
+  }[p.char];
+  const names={
+    luna: special?local('Sword Storm','Ribut Pedang','剑刃风暴'):local('Sword Slash','Libasan Pedang','剑斩'),
+    mimi: special?local('Triple Arrow','Tiga Anak Panah','三重箭'):local('Arrow Shot','Tembakan Anak Panah','弓箭射击'),
+    coco: special?local('Meteor Spell','Mantera Meteor','流星魔法'):local('Magic Bolt','Panahan Sihir','魔法弹')
+  };
+  return names[p.char]||names.luna;
+}
+function showPuzzle(feedback='') {
+  const {id,step,nests,sequence,preview} = puzzle;
+  let prompt, labels;
+  if (puzzle.enemy) {
+    const {hp,hearts,enemy,charged} = puzzle;
+    const danger = step%2===1;
+    prompt = (id==='forest-wolf' ? local('Forest Wolf','Serigala Hutan','森林狼') :
+      id==='mushroom-sprite' ? local('Mushroom Sprite','Semangat Cendawan','蘑菇精灵') :
+      id==='leaf3' ? local('Thorn Beetle','Kumbang Duri','荆棘甲虫') :
+      local('Shadow Thorn King','Raja Duri Bayang','暗影荆棘王')) +
+      ' · HP ' + hp + '/' + enemy.hp + ' · ' + '♥'.repeat(hearts/enemy.attack);
+    feedback = !hearts ? local('Rest and try again!','Berehat dan cuba lagi!','休息一下，再试一次！')
+      : danger ? local('Thorns incoming! Guard to power up.','Duri menyerang! Bertahan untuk menambah kuasa.','荆棘来袭！防御可蓄力。')
+      : local('The roots are open. Strike!','Akar terdedah. Serang!','树根露出来了，快进攻！');
+    labels = !hearts ? [local('Retry','Cuba lagi','重试')] :
+      [attackName(puzzle.player) + (charged?' ×2':''),local('Guard','Bertahan','防御')];
+    if(hearts && puzzle.power>=POWER_MAX) labels.push(attackName(puzzle.player,true));
+    prompt += ' · ⚡ '+puzzle.power+'/'+POWER_MAX;
+  } else if (id==='ruins') {
+    prompt = ['❄️','🌱','☀️','🍂'][step] + ' · ' + (step+1) + '/4';
+    labels = [local('Spring','Musim bunga','春'),local('Summer','Musim panas','夏'),
+      local('Autumn','Musim luruh','秋'),local('Winter','Musim sejuk','冬')];
+  } else if (id==='leaf4') {
+    prompt = local('Tap the firefly','Ketik kelip-kelip','点击萤火虫') + ' · ' + (step+1) + '/3';
+    labels = [0,1,2].map(i=>i===sequence[step]?'✨':'☁');
+  } else if (id==='fairy') {
+    prompt = '♫ ' + (step+1) + '/3 · ' + notes[step][0];
+    labels = notes[step][1];
+  } else if (id==='leaf1') {
+    prompt = local('Clear every thorn (✹). Tap a nest to switch it and its neighbours.',
+      'Bersihkan semua duri (✹). Ketik satu sarang untuk menukar keadaannya dan sarang bersebelahan.',
+      '清除所有荆棘（✹）。点击一个巢会切换它和相邻巢的状态。');
+    labels = nests.map((thorn,i) => (i+1) + (thorn?' ✹':' ○'));
+  } else if (preview) {
+    prompt = sequence.map(i=>runes[i]).join(' → ');
+    labels = [local('Hide and repeat','Sembunyikan dan ulang','隐藏并复述')];
+  } else {
+    prompt = sequence.map((v,i)=>i<step?runes[v]:'?').join(' → ');
+    labels = runes;
+  }
+  const room = puzzle.side && WORLD2_STORY.rooms.find(r=>r.id===puzzle.side.room);
+  const chapter = room ? {title:room.name,dialogue:room.feature} : world2Chapter(id);
+  const buttons = labels.map((label,i)=>
+    `<button type="button" class="btn" data-act="w2Pick" data-arg="${i}">${esc(String(label))}</button>`).join('');
+  openModal(`<h2>${esc(txt(chapter.title))}</h2>
+    <p>${esc(txt(chapter.dialogue))}</p>
+    <h2>${esc(prompt)}</h2><p role="status">${esc(feedback)}</p>
+    <div class="row">${buttons}</div>
+    <div class="row">${exitButton()}</div>`);
+}
+onAct('w2Pick', arg => {
+  const q = puzzle, i = Number(arg);
+  if (!q || G.area!=='world2' || G.mode!=='modal' || q.player!==P() ||
+      (q.side ? !world2SideQuestAvailable(P(),q.side.id) : world2Objective(P())!==q.id) || !Number.isInteger(i) || i<0 || i>(q.id==='ruins'?3:2)) return;
+  const retry = local('Try again','Cuba lagi','再试一次');
+  if (q.enemy) {
+    if (q.answering) return;
+    if (!q.hearts) return startPuzzle(q.id,q.side);
+    if (i>2 || (i===2 && q.power<POWER_MAX)) return;
+    const danger = q.step%2===1;
+    if (i===0 || i===2) {
+      q.armed=i===2;
+      q.answering=true;
+      openModal(`<h2>${esc(local('Answer to attack','Jawab untuk menyerang','答对才能攻击'))}</h2><p>HP ${q.hp}/${q.enemy.hp}</p><div id="qbox"></div><div class="row">${exitButton()}</div>`);
+      showQ(makeQ(), ok => {
+        if (puzzle!==q || q.player!==P() || G.area!=='world2') return;
+        if (ok) {
+          const damage=legendarySpecialDamage(q.player,(q.id==='shadow-king'?20:8)+Math.min(8,Math.max(0,atk(q.player)-1)),q);
+          q.firstDone=true;
+          if(q.armed&&legendaryEquipped(q.player))float(G.hero.x,G.hero.y-120,attackName(q.player,true),'#ffe58c');
+          q.power=q.armed?0:Math.min(POWER_MAX,q.power+1);
+          q.petCorrect=(q.petCorrect||0)+1;
+          const effect=petBattleEffect(q.player,q.petCorrect,danger);
+          q.hp=Math.max(0,q.hp-damage*(q.charged?2:1)-effect.damage);
+          if(effect.heal)q.hearts=Math.min(q.enemy.attack*(3+clsOf(q.player).hp),q.hearts+effect.heal);
+          if(effect.trigger){const a=activePet(q.player);float(G.hero.x,G.hero.y-95,a.species.emoji+' '+txt(PET_POWERS[a.species.id]),'#c9f4a0');}
+          q.armed=false;
+          burst(G.hero.x,G.hero.y-45,28,q.player.char==='coco'?'#d8a0ff':q.player.char==='mimi'?'#9fe38a':'#ffd27a',140,.7,3);
+          q.charged=false;
+          if (danger && q.hp && !effect.freeze) q.hearts=Math.max(0,q.hearts-Math.max(0,q.enemy.attack-effect.shield));
+        } else q.hearts=Math.max(0,q.hearts-q.enemy.attack);
+        q.step++;
+        save();
+        setMsg(ok?local('Attack successful!','Serangan berjaya!','攻击成功！'):local('Try again!','Cuba lagi!','再试一次！'),ok?'good':'bad');
+        later(()=>{
+          if(puzzle!==q || q.player!==P() || G.area!=='world2') return;
+          q.answering=false;
+          if(q.hp) showPuzzle();
+          else finishPuzzle(q);
+        },1000);
+      });
+      return;
+    } else if (danger) q.charged=true;
+    q.step++;
+    if (q.hp) return showPuzzle();
+  } else if (q.id==='ruins') {
+    if (i!==[3,0,1,2][q.step]) return showPuzzle(retry);
+    if (++q.step<4) return showPuzzle();
+  } else if (q.id==='leaf4') {
+    if (i!==q.sequence[q.step]) return showPuzzle(retry);
+    if (++q.step<3) return showPuzzle();
+  } else if (q.id==='leaf1') {
+    q.nests = q.nests.map((v,j)=>Math.abs(i-j)<=1 ? !v : v);
+    if (q.nests.some(Boolean)) return showPuzzle();
+  } else {
+    if (q.id==='leaf2' && q.preview) {
+      q.preview=false;
+      return showPuzzle();
+    }
+    if (q.id==='fairy') {
+      const [,choices,answer] = notes[q.step];
+      if (choices[i]!==answer) return showPuzzle(retry);
+    } else if (q.sequence[q.step]!==i) {
+      q.step=0;
+      q.preview=true;
+      return showPuzzle(retry);
+    }
+    beep([523,659,784][q.step],.14);
+    if (++q.step<3) return showPuzzle();
+  }
+  finishPuzzle(q);
+});
+function finishPuzzle(q) {
+  if(puzzle!==q || q.player!==P()) return;
+  puzzle=null;
+  closeModal();
+  if(q.side) return reward(q.id,q.side);
+  const leaf = W2_SPIRIT_LEAVES.find(l=>l.id===q.id);
+  if (leaf) collectLeaf(leaf);
+  else if (reward(q.id) && q.id==='shadow-king' && G.mode==='play') {
+    burst(G.hero.x,G.hero.y,70,'#ffe27a',180,1,3);
+    openModal(`<h2>★ ${esc(txt(WORLD2_STORY.title))} ★</h2>
+      <p class="lead">${esc(txt(WORLD2_STORY.guide.complete))}</p>
+      <button class="btn" data-act="close">${local('Continue','Teruskan','继续')}</button>`);
+  }
+}
+
+let lastPlace=null, lastLeaf=null, lastPetStation=null;
+onAct('w2PetStation',id=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation&&(P().w2?.stage||0)>=PET_VILLAGE.stage)import('../ui/cards.js').then(m=>{if(G.area==='world2'&&G.mode==='modal'&&id===lastPetStation)m.openPetStation(id);});});
+function collectLeaf(leaf) {
+  if(claimSpiritLeaf(P(),leaf.id) && reward(leaf.id)) {
+    burst(leaf.x,leaf.y,55,'#b7f58a',150,1,3);
+    float(leaf.x,leaf.y-70,local('Spirit Leaf recovered!','Daun Roh diperoleh!','获得灵叶！'),'#d7ff9e');
+  }
+}
+export function world2Tick() {
+  if(G.area!=='world2'||G.mode!=='play'||!G.playing)return false;
+  const p=P(), hero=G.hero, objective=world2Objective(p);
+  // Collect the Spirit Leaves by walking close to their glowing markers, in story order.
+  puzzle=null;
+  active=null;
+  const station=(p.w2?.stage||0)>=PET_VILLAGE.stage&&PET_STATIONS.find(s=>Math.hypot(hero.x-s.x,hero.y-s.y)<42);
+  if(!station)lastPetStation=null;
+  else if(lastPetStation!==station.id){
+    lastPetStation=station.id;
+    openModal(`<h2>${station.emoji} ${esc(txt(station.name))}</h2><div class="row"><button class="btn" data-act="w2PetStation" data-arg="${station.id}">${local('Visit','Lawat','参观')}</button><button class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button></div>`);
+    return true;
+  }
+  const door=world2Doors(p,W2_PLACES).find(d=>Math.hypot(hero.x-d.x,hero.y-d.y)<38);
+  if(!door) lastDoor=null;
+  else if(lastDoor!==door.quest.id) {
+    const {quest,room}=door;
+    lastDoor=quest.id;
+    openModal(`<h2>★ ${esc(txt(room.name))}</h2><p>${esc(txt(room.feature))}</p>
+      <p>+${quest.reward[0]} XP · 🪙 ${quest.reward[1]}</p>
+      <div class="row"><button class="btn" data-act="w2Enter" data-arg="${quest.id}">${local('Enter','Masuk','进入')}</button>
+      <button class="btn2" data-act="close">${local('Later','Nanti','稍后')}</button></div>`);
+    return true;
+  }
+  const leaf=W2_SPIRIT_LEAVES.find(l=>Math.hypot(hero.x-l.x,hero.y-l.y)<42&&!p.w2?.leaves?.includes(l.id));
+  if (!leaf || leaf.id!==objective) lastLeaf=null;
+  else {
+    if (lastLeaf!==leaf.id) {
+      lastLeaf=leaf.id;
+      startPuzzle(leaf.id);
+      return true;
+    }
+  }
+  const place=PLACE_BY_STAGE[objective];
+  if(place && place!==lastPlace) {
+    const target=W2_PLACES.find(x=>x.id===place);
+    if(target&&Math.hypot(hero.x-target.x,hero.y-target.y)<target.r*.42) {
+      lastPlace=place;
+      if (objective==='shadow-king') startPuzzle(objective);
+      else openChapter(objective);
+      return true;
+    }
+  }
+  if(!place)lastPlace=null;
+  // Room/landmark hints when approaching the next objective.
+  const target=place&&W2_PLACES.find(x=>x.id===place);
+  if(target&&Math.hypot(hero.x-target.x,hero.y-target.y)>target.r*.65)lastPlace=null;
+  return false;
+}

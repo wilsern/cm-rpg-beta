@@ -1,0 +1,100 @@
+{
+  "players": [
+    {
+      "name": "哥哥",
+      "color": "#2f6fd6",
+      "lvl": 4,
+      "xp": 7,
+      "gold": 23,
+      "hp": 6,
+      "potions": 2,
+      "bag": [
+        {
+          "id": "a1",
+          "s": "weapon",
+          "r": 1,
+          "p": 3,
+          "name": "闪亮铁剑",
+          "price": 10
+        },
+        {
+          "id": "a2",
+          "s": "shield",
+          "r": 0,
+          "p": 2,
+          "name": "龙鳞盾",
+          "price": 6
+        }
+      ],
+      "eq": {
+        "weapon": {
+          "id": "e1",
+          "s": "weapon",
+          "r": 2,
+          "p": 4,
+          "name": "神奇战斧",
+          "price": 14
+        },
+        "helm": null,
+        "armor": null,
+        "shield": null
+      },
+      "stats": {
+        "math": [
+          12,
+          15
+        ],
+        "zh": [
+          3,
+          4
+        ],
+        "ms": [
+          5,
+          8
+        ],
+        "en": [
+          6,
+          6
+        ]
+      },
+      "streak": 2,
+      "kills": 14,
+      "bosses": 1,
+      "stage": 2,
+      "skills": 3,
+      "seal": false
+    },
+    {
+      "name": "弟弟",
+      "color": "#c8301e",
+      "lvl": 2,
+      "xp": 1,
+      "gold": 5,
+      "hp": 3,
+      "potions": 1,
+      "bag": [],
+      "eq": {},
+      "stats": {},
+      "streak": 0,
+      "kills": 3,
+      "bosses": 0,
+      "stage": 1,
+      "skills": 3,
+      "seal": true
+    }
+  ],
+  "settings": {
+    "max": 50,
+    "subj": {
+      "math": true,
+      "zh": false,
+      "ms": true,
+      "en": true
+    },
+    "rotate": true,
+    "read": false,
+    "bright": "dark",
+    "time": 15
+  },
+  "cur": 1
+}

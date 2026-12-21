@@ -1,0 +1,213 @@
+# Changelog
+
+## 2.2.3-netfix — 2026-12-21 — Multiplayer and island mission stability
+
+### Fixed
+
+- Same-family host network retries retain the logical session ID, reward sequence, reward replay log, and processed guest-event IDs. Changing the family code starts a clean host session.
+- Increased the in-memory reward replay window from 50 to 500 messages and processed-event deduplication from 500 to 5,000 IDs.
+- Island kill rewards and mission objectives now settle when the guest is in a menu or reconnecting, not only while actively walking.
+- The guest informs the host when its saved mission has cleared the Rock Guardians; the host removes any remaining group members and stops respawning them.
+
+### Validation
+
+- Added browser unit coverage for same-family host restart retention, family-code reset, and the validated island request.
+- Desktop/browser and real Android tablet reconnect tests remain required before merging/deploying this branch.
+
+
+## 2.1.0-m3 — 2026-12-19 — Milestone 3: 3D renderer (heroes still temporary)
+
+You reported M1, M2 and M4 as "all good" on 19 Dec. The tablet measurements in the plan (FPS, battery, heat) have not been recorded yet.
+
+### New
+
+- **3D renderer** (Three.js r187, stored in `vendor/three/`, minified, cached for offline play):
+  - the same map, rules and save as 2D
+  - the 2D painted ground becomes the 3D ground texture
+  - instanced trees, fence posts and standing stones
+  - the camp tent, blacksmith forge, campfire and torches, and the trial stone
+  - monsters, stage bosses and the Demon King as low-poly models
+  - coins, chests and the pet Little Star
+  - names, life bars, floating text and sparks drawn over the 3D view
+- **Switch 2D ⇄ 3D** in Parent Panel → Graphics and controls. No restart, same save. 2D stays the default.
+- **Fairy Village:** three mushroom cottages outside the camp fence (in 2D too), with fairy lights on the fence in 3D.
+- **Camera:** a tilted camera follows the hero, and Q/E or the ⟲ ⟳ buttons turn it 45°.
+- **Controls:** tap-to-walk stays the default. A new joystick option adds a stick, a jump button and camera turning. Jump is a hop with no effect on the game.
+- **Hero select:** a finger turns each hero 360°, through the sprite views in 2D or the model in 3D.
+- **Quality profiles:** Low (default), Medium and High, with render scale 0.6 / 0.8 / 1.0, particle limits 60 / 150 / 300, and blob shadows on Low and Medium or real shadows on High.
+  - "Automatic" starts on Low and measures the first 10 seconds of 3D play to recommend Low or Medium. The parent can choose any profile.
+- **Frame pacing:** capped at 30 FPS. If frames take over 36 ms for 3 s, the resolution drops 0.1 (down to 0.5), and it rises again after 10 smooth seconds.
+- **Meter** in the Parent Panel: FPS, draw calls, triangles, geometries, textures, render scale, JavaScript memory (where the browser reports it), and each hero's model state.
+- **Without WebGL** the game stays in 2D and the Parent Panel says why.
+- **GLB loading:** `assets/characters/3d/luna.glb`, `mimi.glb` and `coco.glb` load automatically when present, scaled to 2.4 m with their 8 clips (idle, walk, run, attack, special, hit, victory, defeat). The requirements are in `assets/characters/3d/README.md`.
+
+### Still missing (honestly)
+
+- **The real Luna, Mimi and Coco 3D models.** All three heroes are simple **temporary models**, labelled "temporary model" on screen and in the Parent Panel. They are not a substitute for the real characters, which come from outside this work (a 3D artist or an image-to-3D service plus rig cleanup).
+- **Tablet acceptance for 3D:** Low profile at 30 FPS average and never below 24, over 10 minutes with 2 players and 10 monsters, measured on the realme Pad X. Only desktop software-rendering runs exist so far.
+- **Texture budget:** the Low ground texture is 1024 px wide (the plan's Low budget says 512 px), because 512 looked too blurry on the 50 m map. It counts as one texture.
+- **Combat animations:** attacks and specials still play in the 2D battle picture, in both modes.
+
+### Tests
+
+- 58 unit tests in the browser; 75 of 75 checks pass in total.
+- End-to-end checks, all in headless Chrome with software WebGL:
+  - 16 new 3D checks: the switch and save, 30 FPS, ≤ 60 draw calls on Low, tap-to-walk, battle, quality profiles, joystick/jump/camera, hero turning in 2D and 3D, the no-WebGL fallback, and GLB loading with a **test** model and 8 clips
+  - one two-tablet 3D check
+  - all earlier checks
+
+## 2.0.0-m4 — 2026-12-19 — Milestone 4 gameplay, in 2D (before M3)
+
+Order change approved on 19 Dec: M4's gameplay comes before M3's 3D, so the twins get new play while the GLB models are made. Everything here is in the 2D renderer; M3 later adds 3D on top of the same rules.
+
+### New
+
+- **Classes** (still answer-driven: no right answer, no attack):
+  - **Luna (fighter):** +2 life
+  - **Mimi (archer):** +1 on the first hit of each battle
+  - **Coco (magician):** one hint per battle that removes 2 wrong answers
+- **Specials with a power bar:** each right answer in battle adds 1, up to 5. When the bar is full, the Special button arms **Sword Storm**, **Triple Arrow** or **Meteor Spell**. The next right answer hits for 3× attack, with its own animation. A wrong answer doesn't cancel an armed special.
+- **Blacksmith** in the camp: pay gold (15 / 25 / 40 / 60) and answer one maths question to take the equipped weapon from +1 to +5. Each level adds 1 attack and a brighter glow. A wrong answer costs nothing.
+- **Monster cards:**
+  - nine cards: 4 monsters and 5 stage bosses, each named in 中文, Bahasa Melayu and English with read-aloud buttons
+  - a monster drops its card 30% of the time if the hero doesn't have it yet; a boss always drops its card the first time
+  - the album is in the bag
+- **Pet "Little Star" (小星 / Bintang):** unlocked by the 4 monster cards. It follows the hero, gives back 1 heart after each battle won, and the other tablet sees it too.
+- **Team combo (two tablets):** both children answer right on the same monster within 5 seconds. The host times it, and that hit does 3× damage, shown on both screens. One combo per monster every 5 seconds.
+- **Five stages and the Demon King:**
+  - stages 1–4 each have their own boss (Slime King, Mushroom King, Bat King, Ghost King)
+  - stage 5 ends with the **Demon King** (大魔王 / Raja Kegelapan), who needs 3 critical questions in a row
+  - a time-out on any of them refills him and resets the seal, as before
+  - beating him shows a victory screen with both heroes, then **round 2** starts at stage 1 with stronger monsters (+1 level per stage, +3 per round); levels, gear, cards and pet are kept
+- The quest line shows "Stage n/5" and the round.
+
+### Changed
+
+- Saves: heroes past stage 5 in the old endless stages continue at stage 5. New fields: round, power, cards, pet, weapon level.
+- Two-tablet protocol version 2 (Demon King's critical count, pet and round in poses, combo message). Tablets on 2.0.0-m2 and 2.0.0-m4 refuse to play together and say "Please update the game".
+- A winning answer now always keeps the reward message.
+- A hit can carry up to 72 damage, because specials do 3×.
+
+### Tests
+
+- 53 unit tests. End-to-end: the M1 and M2 checks, plus 12 M4 checks on one tablet and the combo on two tablets (results below).
+- **Not yet tested (tablets):** M1/M2 tablet checks, and the combo on real Wi-Fi.
+
+## 2.0.0-m2 — 2026-12-19 — Milestone 2: two tablets, bedtime, notices, screen
+
+### New
+
+- **Two tablets on PeerJS** (`src/net/`, PeerJS 1.5.5 stored in `vendor/`):
+  - family code set once in the Parent Panel; tablet A taps Host, tablet B taps Join; each tablet remembers its role
+  - tablet A runs monsters, damage, kills, rewards and bedtime; tablet B sends hits and draws A's world
+  - V1's rules are kept: host-run monsters, shared kills, one reward each
+  - rewards are numbered by the host and paid only from the host's message; tablet B keeps the last 200 reward ids in its save, so nothing is paid twice
+  - unconfirmed hits are resent with the same id after a reconnect; the host applies each id once and replays missed rewards from a 50-message log
+  - heartbeat every second; 3 missed = disconnected; tablet B retries 5 times, 3 s apart, with the count on screen, then offers single-player
+  - protocol and game version are checked on connect; a mismatch stops both tablets with "Please update the game"
+  - every incoming message is checked and cut to size before use
+  - each tablet draws the other's hero with its name and level; the header shows who is playing together
+- **Bedtime**: school-night and weekend-night times, wake time, Sat–Sun or Fri–Sat weekend, 5-minute warning, sleep screen until the wake time, "15 more minutes" and "No bedtime tonight" for tonight only. In two-tablet play tablet A's bedtime ends both sessions; tablet B cannot cancel it. Defaults 21:00 / 21:30 / 06:30 (the plan's open question; change them in the Parent Panel).
+- **Notification**: the 5-minute bedtime warning only, and only after permission is given (the plan's proposal).
+- **Notices**: newest 10 kept, unread badge on the Parent button, mark as read, clear; shown as plain text only.
+- **Screen wake lock** while playing; released in menus, at bedtime and in the background.
+
+### Changed
+
+- The guest no longer pays itself from a timer, as V1 did; a guest's last hit waits for the host's reward.
+- Monster ids include a per-session tag, so two tablets' monsters never share an id.
+- An imported save keeps this tablet's family code, server and role.
+- Waking up while the Parent Panel is open keeps the panel open, then shows the hero screen.
+
+### Tests
+
+- 43 unit tests and 45 end-to-end checks pass in desktop Chrome. Two browser profiles act as tablets A and B through a local PeerServer.
+- New checks:
+  - connect in under 10 s; the same monsters on both
+  - a guest kill is paid once
+  - a 10-second link loss reconnects within 5 tries and pays a kill made during the outage exactly once; a reward replay pays nothing twice
+  - no host means 5 tries, then single-player
+  - host bedtime ends the guest's session within 2 s and cannot be cancelled there; the parent's extra time reaches the guest
+  - notices; wake lock wanted only while playing; version mismatch refused on both
+- **Not yet tested (tablets):** real Wi-Fi connect time, a 30-minute drift test, router off for 10 s, the screen staying on, notifications on Android.
+
+## 2.0.0-m1.2 — 2026-12-18 — Luna, Mimi and Coco in the 2D game
+
+- The two hero slots now each pick **Luna** (bunny fighter), **Mimi** (cat archer) or **Coco** (puppy magician), replacing V1's drawn hero and its colour choice.
+- The heroes are 2D sprites cut from the character turnaround sheet (`docs/reference/luna-mimi-coco-turnaround.png`), in `assets/characters/2d/`. There are 5 views per hero: front, front-diagonal, back, left and right. Luna's right view is her left view mirrored, because the sheet's side views face the same way.
+- The hero turns to face the way it walks, with a walking bounce. A weapon of Magic rarity or better glows under the hero's feet.
+- Old saves: V1 hero slot 1 becomes Luna and slot 2 becomes Mimi; names, levels and gear are kept.
+- Not changed yet: all three fight the same way. Class attacks and specials (Sword Storm, Triple Arrow, Meteor Spell) are M4.
+- **Still missing:** the real rigged 3D models (`luna.glb`, `mimi.glb`, `coco.glb`) for M3. These sprites are for the 2D renderer only and are not a substitute for them.
+- Equipment no longer changes the hero's look in 2D (it shows in the bag); V1's drawn hero is kept as a fallback if a sprite fails to load.
+- Tests: 30 unit tests and 29 end-to-end checks pass in desktop Chrome. New checks: hero choice is saved; all sprites load; the hero faces the walking direction.
+
+## 2.0.0-m1.1 — 2026-12-18 — Milestone 1: standalone 2D game
+
+Source of truth: V1 = 小勇士大冒险 Claude artifact, version 1797591004-37fc, kept unchanged in `legacy/v1-artifact/index.html` (SHA-256 e8897c3ac5422339a552d997e54b87d83084918193667b69ebea42f6bc3b6abd).
+
+### Carried over from V1 (behaviour unchanged)
+
+- 2D Canvas world, lighting, monsters, bosses and effects
+- Four-subject questions (maths, Chinese, Malay, English), with the same generators and word lists
+- Per-question countdown, where time-out counts as wrong
+- Stages:
+  - monster count
+  - obelisk trial, restarting on time-out
+  - boss with a critical question; a time-out refills the boss and resets the seal
+- Levels, life, potions, camp healing and teleport
+- Equipment, rarities and chests, plus the shop with money questions
+- Two hero slots per tablet; V1 parent settings and answer records
+
+### Changed
+
+- The single file is split into ES modules (`src/`) with no build step
+- Fast answers no longer deal double damage, as asked on the 18 Dec voice call. The countdown stays.
+- Read-aloud uses the Web Speech API only. V1's Claude voice is not available outside artifacts. For Malay, an Indonesian voice is used if the tablet has no Malay voice; with neither, the game shows text only and says so.
+- Web fonts are removed so the game works offline; tablet system fonts are used.
+- Saves:
+  - stored under `cm-rpg-save-v2`
+  - V1's key `xiaoyongshi-rpg-v1` is read and converted on first launch and left in place
+  - items gain a base index so their names show in every language
+
+### Removed for now
+
+- Two-tablet play over the Claude artifact room. It cannot work outside claude.ai and returns on PeerJS in M2.
+
+### New
+
+- Interface in Chinese, Bahasa Melayu and English (`src/i18n/`), switchable per tablet
+- Parent Panel with a 4-digit PIN (adult multiplication question to reset)
+- Save export/import code, which also accepts raw V1 save JSON
+- Version, offline status, storage protection, install and update buttons
+- PWA:
+  - manifest and icons
+  - service worker caching every file under `cm-rpg-<BUILD.version>`
+  - updates wait for the next launch
+  - persistent storage request
+- `BUILD.version` in `build-info.js` and this changelog
+- Tests:
+  - 29 unit tests in the browser
+  - 26 end-to-end checks in headless desktop Chrome
+  - an offline-file-list check
+  - a GitHub Pages deploy workflow
+
+### Test results (desktop Chrome, headless, 18 Dec 2026)
+
+26/26 end-to-end checks passed, including the 29 unit tests:
+
+- Correct answers hit for the attack value only; wrong answers and time-outs cost a heart
+- Beating a monster pays out once; chest, sell and buy each ask their question
+- Trial time-out restarts; the trial breaks the seal; a low boss asks the critical question; answering it clears the stage
+- A critical time-out refills the boss and resets the seal
+- PIN set, and a wrong PIN is refused
+- No untranslated text in Chinese, Malay or English across the panel, battle, shop and menu
+- A V1 save converts; export/import works across devices
+- Manifest and icons are valid; 46/46 files are cached; offline reload starts the game
+
+### Not yet tested: needs the tablets
+
+- [ ] Installs as an app on each tablet and opens fullscreen
+- [ ] Airplane-mode single-player session on each tablet
+- [ ] Read-aloud voices available on each tablet (Chinese, Malay, English)
+- [ ] Frame rate and feel on the realme Pad X and the second tablet

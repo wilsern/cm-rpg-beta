@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>CM RPG unit tests</title>
+<script src="../build-info.js"></script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>body{font:15px/1.4 system-ui;background:#111;color:#eee;padding:16px}.pass{color:#8f8}.fail{color:#f88}#hidden{display:none}</style>
+</head>
+<body>
+<h1>CM RPG unit tests</h1>
+<p id="summary">Running…</p>
+<ol id="out"></ol>
+<!-- Elements the game modules write to (hidden) -->
+<div id="hidden"><b id="hname"></b><span id="hlv"></span><i id="hxp"></i><i id="xpF"></i><span id="xpT"></span><i id="lifeF"></i><span id="lifeT"></span><b id="hgold"></b><span id="hpot"></span><div id="quest"></div><div id="bossbar"><b id="bossname"></b><i id="bossfill"></i></div><div id="toast"></div><div id="modal"><div id="card"></div></div><canvas id="cv"></canvas></div>
+<script type="module">
+import { run } from './harness.js';
+import './unit/i18n.test.js';
+import './unit/migrate.test.js';
+import './unit/save.test.js';
+import './unit/questions.test.js';
+import './unit/loot.test.js';
+import './unit/combat.test.js';
+import './unit/m2.test.js';
+import './unit/m4.test.js';
+import './unit/m3.test.js';
+import './unit/island.test.js';
+import './unit/mission.test.js';
+import './unit/island3.test.js';
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Luna, Mimi and Coco: 3D model files
+
+Put the three rigged character models here. The game loads them by itself and replaces the temporary models; no code change is needed.
+
+| File | Character |
+| --- | --- |
+| `luna.glb` | Luna, the bunny fighter (sword and shield) |
+| `mimi.glb` | Mimi, the cat archer (bow) |
+| `coco.glb` | Coco, the lop-eared bunny magician (staff, spell book, hat) |
+
+The look follows the turnaround sheet in `docs/reference/luna-mimi-coco-turnaround.png`.
+
+## Requirements
+
+- **Format:** glTF 2.0 binary (`.glb`). Meshopt compression is supported and recommended.
+- **Rig:** one skinned mesh per character with a humanoid skeleton.
+- **Size:** any scale. The game scales each model to 2.4 m tall and stands it on the ground.
+- **Facing:** the character looks along +Z (toward the camera) in its rest pose.
+- **Animations:** eight clips, named exactly (any letter case): `idle`, `walk`, `run`, `attack`, `special`, `hit`, `victory`, `defeat`. The game uses `idle` and `walk` now; the others are ready for combat animation.
+- **Budget for the realme Pad X (Snapdragon 695):** at most 10,000 triangles and one 1024 × 1024 texture per character, about 3 MB per file.
+
+## After adding a file
+
+1. Run `node tools/make-precache.mjs` so the file is cached for offline play.
+2. Bump `version` in `build-info.js`, then commit and push.
+3. Parent Panel → Graphics should show the character as a "real model" instead of a "temporary model".

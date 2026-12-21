@@ -1,0 +1,30 @@
+// Screenshots of the M2 screens for a visual check (not part of npm test).
+import { chromium } from 'playwright-core';
+import { PeerServer } from 'peer';
+import { startServer } from '../../tools/serve.mjs';
+const srv = await startServer(8795);
+await new Promise(r => PeerServer({ port: 9108, host: '127.0.0.1', path: '/' }, r));
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-loopback-in-peer-connection', '--disable-features=WebRtcHideLocalIpsWithMdns'] });
+const mk = async (name, lang = 'zh') => {
+  const ctx = await b.newContext({ viewport: { width: 1200, height: 800 } }); await ctx.clock.setFixedTime(new Date(2026, 11, 16, 15, 0));
+  const p = await ctx.newPage(); await p.goto('http://localhost:8795/?test=1'); await p.waitForFunction(() => !!window.__cmrpg);
+  await p.evaluate(([n, l]) => { const { G, saveMgr, menu, i18n } = window.__cmrpg; Object.assign(G.store.settings, { family: 'CMRPGTWN', peer: 'localhost:9108/', read: false, lang: l }); G.store.players[0].name = n; G.store.players[1].char = 'coco'; saveMgr.save(); i18n.setLang(l); menu.openMenu(); }, [name, lang]);
+  return { ctx, p };
+};
+const A = await mk('Ana'), B = await mk('Ben', 'en');
+await A.p.click('[data-act="net"][data-arg="host"]'); await A.p.waitForTimeout(800);
+await A.p.screenshot({ path: '/tmp/m2_menu_host.png' });
+await B.p.click('[data-act="net"][data-arg="guest"]'); await B.p.waitForTimeout(1500);
+await B.p.evaluate(() => { window.__cmrpg.G.store.players[0].char = 'mimi'; });
+await A.p.click('[data-act="play"][data-arg="0"]'); await B.p.click('[data-act="play"][data-arg="0"]');
+await B.p.evaluate(() => { const { G } = window.__cmrpg; G.hero.x += 60; });
+await A.p.waitForTimeout(1500); await A.p.screenshot({ path: '/tmp/m2_world_A.png' }); await B.p.screenshot({ path: '/tmp/m2_world_B.png' });
+await A.p.evaluate(() => { const { G, pp, notices } = window.__cmrpg; notices.notice('notice.level', { name: 'Ana', n: 3 }); notices.notice('notice.stage', { name: 'Ben', n: 1 }); G.store.settings.pin = pp.pinHash('1234'); pp.openParent(); });
+await A.p.fill('#pinIn', '1234'); await A.p.click('[data-act="pin-enter"]'); await A.p.waitForTimeout(400);
+await A.p.screenshot({ path: '/tmp/m2_panel_top.png' });
+await A.p.evaluate(() => document.querySelector('#bedSum').scrollIntoView()); await A.p.waitForTimeout(200);
+await A.p.screenshot({ path: '/tmp/m2_panel_bed.png' });
+await A.p.click('[data-act="close"]');
+await A.ctx.clock.setFixedTime(new Date(2026, 11, 16, 21, 1)); await B.p.waitForTimeout(1500);
+await B.p.screenshot({ path: '/tmp/m2_sleep_B.png' });
+await b.close(); srv.close(); process.exit(0);

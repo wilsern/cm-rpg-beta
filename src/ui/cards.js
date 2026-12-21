@@ -1,0 +1,385 @@
+import { makeLegendaryWeapon, itemName } from '../combat/loot.js';
+// Card album and the pet screen (M4). Each card shows the monster and its name in Chinese, Malay and English,
+// each with a read-aloud button, whatever the interface language.
+import { G, P } from '../app/game-state.js';
+import { esc } from '../app/util.js';
+import { t, LANGS, LANG_NAMES, getLang } from '../i18n/index.js';
+import { ALL_CARDS, MONSTER_CARDS, petReady, PET_SPECIES, adoptPet, trainPet, petEvolution, earnTreat, feedPet, playPet, renamePet, activePet, HOME_OPTIONS, cleanPetHome, decoratePetHome, bathePet, finishPetRace, PET_TREASURES, claimPetTreasure, PET_POWERS, petTreasureGold, claimTwinGate, claimTwinRescue, claimTwinGuardian, claimTwinLegendary } from '../systems/cards.js';
+import { save } from '../systems/save-manager.js';
+import { makeQ } from '../learning/questions.js';
+import { showQ, later, setMsg } from './quiz.js';
+import { speak } from '../systems/voice.js';
+import { drawMon, drawPet } from '../render-2d/canvas-renderer.js';
+import { fanfare } from '../systems/audio.js';
+import { openModal, closeModal } from './dialogs.js';
+import { onAct } from './actions.js';
+import { net, partnerHere } from '../net/session.js';
+
+const VOICES = { zh: 'zh-CN', ms: 'ms-MY', en: 'en-US' };
+const key = id => (id.startsWith('boss-') ? 'boss.' + id.slice(5) : 'mon.' + id);
+export const cardName = (id, lang) => (lang ? LANGS[lang][key(id)] : t(key(id)));
+const monOf = id => ({ k: id.startsWith('boss-') ? id.slice(5) : id, boss: id.startsWith('boss-'), ph: 0, flash: 0 });
+
+function cardHtml(id, owned) {
+  if (!owned) return `<div class="mcard none" aria-label="${esc(t('cards.unknown'))}"><div class="q">?</div></div>`;
+  const names = ['zh', 'ms', 'en'].map(l => `<button type="button" class="nm" data-act="say-card" data-arg="${id}|${l}"><b>${esc(cardName(id, l))}</b><small>${esc(LANG_NAMES[l])}</small></button>`).join('');
+  return `<div class="mcard${id.startsWith('boss-') ? ' boss' : ''}"><canvas data-card="${id}" width="120" height="100" aria-hidden="true"></canvas>${names}</div>`;
+}
+function paintCards() {
+  document.querySelectorAll('[data-card]').forEach(cn => {
+    const c = cn.getContext('2d'), m = monOf(cn.dataset.card), g = c.createRadialGradient(60, 60, 5, 60, 50, 80);
+    g.addColorStop(0, m.boss ? '#5a2a1a' : '#3a4a2a'); g.addColorStop(1, '#0c0907'); c.fillStyle = g; c.fillRect(0, 0, 120, 100);
+    drawMon(c, m, 60, 92, m.k === 'demon' ? .9 : m.boss ? 1.2 : 1.5);
+  });
+}
+
+export function openCards() {
+  const p = P(), have = new Set(p.cards || []), n = MONSTER_CARDS.filter(k => have.has(k)).length;
+  const pet = p.pet ? `<p class="okmsg">${esc(t('cards.petHave'))}</p>` : `<p class="tip">${esc(t('cards.petHow', { n, m: MONSTER_CARDS.length }))}</p>`;
+  openModal(`<h2>${esc(t('cards.title'))}</h2><p class="lead">${esc(t('cards.lead', { n: have.size, m: ALL_CARDS.length }))}</p>${pet}<div class="row"><button class="btn" data-act="sanctuary">🐾 ${esc(pl('Pet Sanctuary','Santuari Haiwan','宠物乐园'))}</button></div><div class="album">${ALL_CARDS.map(id => cardHtml(id, have.has(id))).join('')}</div><div class="row"><button type="button" class="btn2" data-act="bag">${esc(t('cards.back'))}</button><button type="button" class="btn" data-act="close">${esc(t('btn.close'))}</button></div>`);
+  paintCards();
+}
+
+export function openPetNew() {
+  const p = P(); if (!p.pet && !petReady(p)) return;
+  openModal(`<h2 class="big">${esc(t('pet.title'))}</h2><canvas id="petCv" width="220" height="160" class="petcv" aria-hidden="true"></canvas><p class="lead">${esc(t('pet.lead', { name: p.name }))}</p><div class="row"><button type="button" class="btn" data-act="close">${esc(t('pet.ok'))}</button></div>`);
+  fanfare();
+  const cn = document.getElementById('petCv'); if (!cn) return;
+  const c = cn.getContext('2d'); let start = performance.now();
+  const tick = now => { if (!document.getElementById('petCv')) return; c.clearRect(0, 0, 220, 160); drawPet(c, 110, 120, (now - start) / 1000, 2.4); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+onAct('say-card', arg => { const [id, l] = String(arg).split('|'); if (ALL_CARDS.includes(id) && VOICES[l]) speak({ say: cardName(id, l), lang: VOICES[l] }); });
+onAct('cards', () => openCards());
+onAct('bag', () => import('./inventory.js').then(m => m.openBag()));
+export { closeModal, G };
+
+const pl=(en,ms,zh)=>({en,ms,zh})[getLang()]||en;
+export function sanctuary(){
+ playground=null;
+ const p=P();
+ openModal(`<h2>🐾 ${esc(pl('Pet Sanctuary','Santuari Haiwan','宠物乐园'))}</h2><p>${esc(pl('Complete forest missions to meet new pets. Answer questions to bond with them.','Selesaikan misi hutan dan jawab soalan untuk menjalin ikatan.','完成森林任务遇见宠物，答题培养亲密度。'))}</p>${PET_SPECIES.map(s=>{
+ const pet=p.sanctuary?.pets?.[s.id], ready=(p.w2?.stage||0)>=s.stage;
+ return `<div class="li"><b>${s.emoji} ${esc(pet?.name||s.name[getLang()]||s.name.en)}</b><small>${esc(PET_POWERS[s.id][getLang()]||PET_POWERS[s.id].en)}</small><span>${pet?'★ '+petEvolution(pet)+' · ♥ '+pet.bond+'/30':ready?esc(pl('Ready to adopt','Sedia diambil','可以领养')):'🔒 '+s.stage}</span></div><div class="row">${pet?`<button class="btn2" data-act="pet-rename" data-arg="${s.id}">${esc(pl('Name','Nama','取名'))}</button><button class="btn2" data-act="pet-select" data-arg="${s.id}">${p.sanctuary.active===s.id?'✓ ':''}${esc(pl('Choose','Pilih','选择'))}</button><button class="btn" data-act="pet-train" data-arg="${s.id}" >${esc(pl('Play & train','Main & latih','玩耍与训练'))}</button><button class="btn2" data-act="pet-feed" data-arg="${s.id}" ${!pet.treats?'disabled':''}>🍎 ${esc(pl('Feed','Beri makan','喂食'))} (${pet.treats||0})</button><button class="btn2" data-act="pet-play" data-arg="${s.id}">🎾 ${esc(pl('Playground','Taman permainan','游乐场'))}</button>`:ready?`<button class="btn" data-act="pet-rescue" data-arg="${s.id}">${esc(pl('Rescue & adopt','Selamatkan & ambil','救援并领养'))}</button>`:''}</div>`;
+ }).join('')}<button class="btn" data-act="pet-race">🏁 ${esc(pl('Pet Race','Lumba Haiwan','宠物赛跑'))}</button><button class="btn" data-act="pet-home">🏡 ${esc(pl('Pet Home','Rumah Haiwan','宠物之家'))}</button><button class="btn2" data-act="cards">${esc(t('cards.back'))}</button>`);
+}
+onAct('sanctuary',sanctuary);
+onAct('pet-rescue',id=>{
+ const p=P(), species=PET_SPECIES.find(s=>s.id===id);
+ if(!species||(p.w2?.stage||0)<species.stage||p.sanctuary?.pets?.[id])return;
+ let count=0;
+ const next=()=>{
+ openModal(`<h2>${species.emoji} ${esc(pl('Rescue mission','Misi menyelamat','救援任务'))} ${count+1}/3</h2><p>${esc(pl('Answer to open the magical cage!','Jawab untuk membuka sangkar ajaib!','答题打开魔法笼！'))}</p><div id="qbox"></div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{
+ if(P()!==p)return;
+ if(ok)count++;
+ if(count===3){if(adoptPet(p,id)){save();fanfare();}setMsg(pl('Pet rescued and adopted!','Haiwan diselamatkan!','救援成功，已领养！'),'good');later(sanctuary,1000);}
+ else {setMsg(ok?pl('Great job!','Bagus!','真棒！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(next,900);}
+ });
+ };next();
+});
+onAct('pet-select',id=>{if(P().sanctuary?.pets?.[id]){P().sanctuary.active=id;save();}sanctuary();});
+onAct('pet-train',id=>{
+ const p=P();if(!p.sanctuary?.pets?.[id])return;
+ openModal(`<h2>🐾 ${esc(pl('Play with your pet','Main bersama haiwan','陪宠物玩耍'))}</h2><div id="qbox"></div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{if(P()!==p)return;if(ok){trainPet(p,id);earnTreat(p,id);save();fanfare();}setMsg(ok?pl('Training complete! Treat +1','Latihan selesai! Snek +1','训练完成！零食 +1'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(sanctuary,1000);});
+});
+
+onAct('pet-feed',id=>{if(feedPet(P(),id)){save();fanfare();}sanctuary();});
+let playground=null;
+onAct('pet-play',id=>{
+ if(!P().sanctuary?.pets?.[id])return;
+ playground={p:P(),id,step:0,target:Math.floor(Math.random()*3)};
+ showPlayground();
+});
+function showPlayground(){
+ const q=playground;
+ openModal(`<h2>🎾 ${esc(pl('Catch the ball','Tangkap bola','接球游戏'))} ${q.step+1}/5</h2><p>${esc(pl('Tap the ball to play with your pet!','Ketik bola untuk bermain!','点击球陪宠物玩！'))}</p><div class="row">${[0,1,2].map(i=>`<button class="btn" data-act="pet-catch" data-arg="${i}">${i===q.target?'🎾':'🌼'}</button>`).join('')}</div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+}
+onAct('pet-catch',arg=>{
+ const q=playground;if(!q||q.p!==P()||G.mode!=='modal'||Number(arg)!==q.target)return;
+ if(++q.step===5){playground=null;playPet(q.p,q.id);save();fanfare();sanctuary();return;}
+ q.target=Math.floor(Math.random()*3);showPlayground();
+});
+
+export function openPetStation(id){
+ const pet=P().sanctuary?.active;
+ if(id==='nursery')return petHome();
+ if(id==='race')return raceStart();
+ if(id==='twin-gate')return twinGate();
+ if(id==='twin-rescue')return twinRescue();
+ if(id==='twin-combo')return twinCombo();
+ if(id==='twin-guardian')return twinGuardian();
+ if(id==='twin-legendary')return twinLegendary();
+ if(id.startsWith('hunt-'))return treasureHunt(id.slice(5));
+ if(!pet||!P().sanctuary?.pets?.[pet]||id==='adoption')return sanctuary();
+ if(id==='garden'){if(feedPet(P(),pet)){save();fanfare();}return sanctuary();}
+ if(id==='playground'){playground={p:P(),id:pet,step:0,target:Math.floor(Math.random()*3)};return showPlayground();}
+ return sanctuary();
+}
+
+onAct('pet-rename',id=>{
+ const pet=P().sanctuary?.pets?.[id];if(!pet)return;
+ openModal(`<h2>${esc(pl('Name your pet','Namakan haiwan','给宠物取名'))}</h2><input id="petNameInput" maxlength="16" value="${esc(pet.name||'')}" autocomplete="off"><div class="row"><button class="btn" data-act="pet-name-save" data-arg="${id}">${esc(pl('Save','Simpan','保存'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button></div>`);
+});
+onAct('pet-name-save',id=>{const input=document.getElementById('petNameInput');if(input&&renamePet(P(),id,input.value))save();sanctuary();});
+
+let bath=null;
+function petHome(){
+ bath=null;
+ const p=P(),a=activePet(p);if(!a)return sanctuary();
+ const h=cleanPetHome(p.sanctuary.home);
+ const names={bed:pl('Bed','Katil','床'),rug:pl('Rug','Permaidani','地毯'),toy:pl('Toy','Mainan','玩具')};
+ openModal(`<h2>🏡 ${esc(pl('My Pet Home','Rumah Haiwan Saya','我的宠物之家'))}</h2><p>${a.species.emoji} ${esc(a.pet.name||a.species.name[getLang()]||a.species.name.en)}</p><div style="background:#e8d7b8;border-radius:16px;padding:24px;text-align:center;font-size:42px">${HOME_OPTIONS.bed[h.bed]} ${a.species.emoji}<br>${HOME_OPTIONS.rug[h.rug]} ${HOME_OPTIONS.toy[h.toy]}</div><div class="row">${Object.keys(HOME_OPTIONS).map(k=>`<button class="btn2" data-act="pet-decor" data-arg="${k}">${esc(names[k])} ↻</button>`).join('')}</div><p>🛁 ${esc(pl('Baths','Mandian','洗澡次数'))}: ${a.pet.baths||0}</p><div class="row"><button class="btn" data-act="pet-bath">🫧 ${esc(pl('Bath time','Masa mandi','洗澡时间'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.close'))}</button></div>`);
+}
+onAct('pet-home',petHome);
+onAct('pet-decor',key=>{if(decoratePetHome(P(),key))save();petHome();});
+onAct('pet-bath',()=>{const p=P(),a=activePet(p);if(!a)return;bath={p,id:a.species.id,step:0};showBath();});
+function showBath(){
+ const q=bath;if(!q)return;
+ const steps=[pl('Add soap','Tambah sabun','涂肥皂'),pl('Rinse','Bilas','冲洗'),pl('Dry with towel','Lap dengan tuala','用毛巾擦干')];
+ openModal(`<h2>🛁 ${esc(pl('Bath time','Masa mandi','洗澡时间'))} ${q.step+1}/3</h2><p style="font-size:48px;text-align:center">${['🫧','💦','🧺'][q.step]}</p><div class="row"><button class="btn" data-act="pet-bath-step" data-arg="${q.step}">${esc(steps[q.step])}</button><button class="btn2" data-act="pet-home">${esc(t('btn.cancel'))}</button></div>`);
+}
+onAct('pet-bath-step',arg=>{const q=bath;if(!q||q.p!==P()||G.mode!=='modal'||Number(arg)!==q.step)return;if(++q.step===3){bath=null;if(bathePet(q.p,q.id)){save();fanfare();}petHome();}else showBath();});
+
+function twinRaceStatus(){
+ const pt=net.partner;
+ return partnerHere()&&Number.isInteger(pt?.race)?pl('Twin checkpoint: ','Pusat pemeriksaan kembar: ','姐妹关卡：')+pt.race+'/5':pl('Twin not racing — solo practice','Kembar belum berlumba — latihan solo','姐妹尚未参赛 — 单人练习');
+}
+function raceStart(){
+ const p=P(),a=activePet(p);if(!a)return sanctuary();
+ const id=a.species.id;
+ openModal(`<h2>🏁 ${esc(pl('Magical Pet Race','Lumba Haiwan Ajaib','魔法宠物赛跑'))}</h2><p>${a.species.emoji} ${esc(a.pet.name||a.species.name[getLang()]||a.species.name.en)}</p><p>${esc(pl('Clear five checkpoints. Every correct answer moves your pet forward. No elimination!','Lepasi lima pusat pemeriksaan. Setiap jawapan betul menggerakkan haiwan. Tiada penyingkiran!','答对五个关卡即可前进，不淘汰！'))}</p><p>${esc(pl('Completed races','Lumba selesai','完成比赛'))}: ${a.pet.races||0} · ${esc(pl('Best time','Masa terbaik','最佳时间'))}: ${a.pet.bestRace?a.pet.bestRace+' s':'—'}</p><button class="btn" data-act="pet-race-go">${esc(pl('Start','Mula','开始'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+}
+onAct('pet-race',raceStart);
+onAct('pet-race-go',()=>{
+ const p=P(),a=activePet(p);if(!a)return;
+ let step=0,done=false;const start=performance.now();
+ function checkpoint(){
+ if(done||P()!==p)return;
+ openModal(`<h2>🏁 ${esc(pl('Checkpoint','Pusat pemeriksaan','关卡'))} ${step+1}/5</h2><div style="display:flex;justify-content:space-between;align-items:center;background:#476b43;padding:14px;border-radius:12px">${Array.from({length:6},(_,i)=>`<span style="font-size:24px">${i===step?a.species.emoji:i===5?'🏁':i<step?'⭐':'·'}</span>`).join('')}</div><p id="petRaceProgress" data-step="${step}">${esc(twinRaceStatus())}</p><div id="qbox"></div><button class="btn2" data-act="sanctuary">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{
+ if(done||P()!==p)return;
+ if(ok)step++;
+ if(step===5){
+ done=true;const seconds=Math.ceil((performance.now()-start)/1000);
+ if(finishPetRace(p,a.species.id,seconds)){save();fanfare();}
+ openModal(`<h2>🏆 ${esc(pl('Race completed!','Lumba selesai!','比赛完成！'))}</h2><p id="petRaceProgress" data-step="5">${esc(twinRaceStatus())}</p><p>⭐ ⭐ ⭐ ⭐ ⭐</p><p>${seconds} s · 🍎 +2</p><button class="btn" data-act="pet-race">${esc(pl('Race again','Lumba lagi','再赛一次'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.close'))}</button>`);
+ }else{setMsg(ok?pl('Go!','Ayuh!','前进！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(checkpoint,800);}
+ });
+ }checkpoint();
+});
+
+function treasureHunt(id){
+ const p=P(),a=activePet(p),tgt=PET_TREASURES.find(t=>t.id===id);
+ if(!a||!tgt||(p.w2?.stage||0)<tgt.stage||p.sanctuary.treasures?.includes(id)){
+ openModal(`<h2>🔎 ${esc(pl('Pet treasure hunt','Mencari harta','宠物寻宝'))}</h2><p>${esc(pl(!a?'Choose an adopted pet first.':'Treasure already found or still locked.',!a?'Pilih haiwan dahulu.':'Harta sudah ditemui atau dikunci.',!a?'请先选择已领养的宠物。':'宝藏已找到或尚未解锁。'))}</p><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);return;
+ }
+ let step=0,done=false;
+ function next(){
+ if(done||P()!==p||G.area!=='world2')return;
+ openModal(`<h2>🔎 ${esc(tgt.name[getLang()]||tgt.name.en)}</h2><p>${a.species.emoji} ${esc(pl('Your pet found a locked chest!','Haiwan menemui peti berkunci!','宠物发现了上锁的宝箱！'))} ${step+1}/3</p><div id="qbox"></div><button class="btn2" data-act="close">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{
+ if(done||P()!==p||G.area!=='world2')return;
+ if(ok)step++;
+ if(step===3){done=true;const gold=petTreasureGold(p,tgt.gold);const claimed=claimPetTreasure(p,id);if(claimed){save();fanfare();}
+ openModal(`<h2>🎁 ${esc(pl(claimed?'Treasure found!':'Already claimed',claimed?'Harta ditemui!':'Sudah dituntut',claimed?'找到宝藏！':'已领取'))}</h2><p>${claimed?'🪙 +'+gold+' · 🍎 +1':''}</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+ }else{setMsg(ok?pl('Lock opened!','Kunci dibuka!','解锁成功！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(next,800);}
+ });
+ }next();
+}
+
+let gateRun=null;
+function twinGate(){
+ const p=P(),a=activePet(p);
+ gateRun=null;
+ if(!a||(p.w2?.stage||0)<2)return sanctuary();
+ openModal(`<h2>💎 ${esc(pl('Twin Crystal Gate','Pintu Kristal Kembar','姐妹水晶门'))}</h2><p>${esc(pl('Both tablets must connect and each player must answer three questions.','Kedua-dua tablet mesti bersambung dan setiap pemain menjawab tiga soalan.','两台平板连接后，每人答对三题。'))}</p><p>${p.sanctuary.gateClaimed?'✓ '+esc(pl('Reward already collected','Ganjaran sudah dituntut','奖励已领取')):''}</p><button class="btn" data-act="twin-gate-start">${esc(pl('Activate crystal','Aktifkan kristal','激活水晶'))}</button><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-gate-start',()=>{
+ const p=P();if(!activePet(p)||(p.w2?.stage||0)<2||G.area!=='world2')return;
+ if(!rescueConnected()||G.area!=='world2'){twinGate();return;}
+ const q=gateRun={p,step:0,conn:net.pm.conn};
+ function next(){
+ if(gateRun!==q||P()!==p||G.area!=='world2')return;
+ if(!rescueConnected()||q.conn!==net.pm.conn)return twinGate();
+ if(q.step===3){gateReady(q);return;}
+ openModal(`<h2>💎 ${esc(pl('Crystal challenge','Cabaran kristal','水晶挑战'))} ${q.step+1}/3</h2><div id="qbox"></div><button class="btn2" data-act="close">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{if(gateRun!==q||P()!==p)return;if(ok)q.step++;setMsg(ok?pl('Crystal charging!','Kristal dicas!','水晶充能！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(next,800);});
+ }next();
+});
+function gateReady(q){
+ openModal(`<h2>💎 ${esc(pl('Your crystal is ready!','Kristal anda sedia!','你的水晶已激活！'))}</h2><p id="twinGateReady">💎 + 💎</p><p>${esc(pl('Wait for your twin, then check the gate. Stay on this screen until both have collected their rewards.','Tunggu kembar, kemudian semak pintu. Kekal di skrin sehingga kedua-duanya menuntut ganjaran.','等待姐妹完成，再检查大门。双方领取奖励前请留在此页面。'))}</p><button class="btn" data-act="twin-gate-check">${esc(pl('Check gate','Semak pintu','检查大门'))}</button><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-gate-check',()=>{
+ const q=gateRun;if(!q||q.p!==P()||q.step!==3||G.area!=='world2'||!document.getElementById('twinGateReady'))return;
+ if(q.conn!==net.pm.conn||!rescueConnected())return twinGate();
+ if(!net.partner.gate)return gateReady(q);
+ const oldGold=q.p.gold,pet=activePet(q.p)?.pet,oldTreats=pet?.treats;
+ const won=claimTwinGate(q.p);if(won){if(!save()){q.p.gold=oldGold;if(pet)pet.treats=oldTreats;q.p.sanctuary.gateClaimed=false;return gateReady(q);}fanfare();}
+ openModal(`<h2>🏆 ${esc(pl('Twin gate opened!','Pintu kembar dibuka!','姐妹之门开启！'))}</h2><p id="twinGateReady">💎 💎</p><p>${won?'🪙 +30 · 🍎 +1':esc(pl('Reward already collected','Ganjaran sudah dituntut','奖励已领取'))}</p><p>${esc(pl('Stay here until your twin collects her reward.','Tunggu sehingga kembar menuntut ganjaran.','请等待姐妹领取奖励。'))}</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+});
+
+let rescueRun=null;
+function rescueConnected(){return !!net.pm.conn&&net.pm.connected&&partnerHere()&&net.partner.a==='world2';}
+function twinRescue(){
+ rescueRun=null;const p=P(),eligible=!!activePet(p)&&p.sanctuary.gateClaimed&&(p.w2?.stage||0)>=2;
+ openModal(`<h2>🐣 ${esc(pl('Twin Pet Rescue','Misi Selamat Haiwan','姐妹宠物救援'))}</h2><p>${esc(eligible?pl('A baby forest bird needs your help! Each twin must unlock three magical locks.','Anak burung hutan memerlukan bantuan! Setiap kembar membuka tiga kunci.','森林小鸟需要帮助！姐妹各解开三道魔法锁。'):pl('Complete the Twin Crystal Gate first.','Selesaikan Pintu Kristal Kembar dahulu.','请先完成姐妹水晶门。'))}</p><p>${esc(rescueConnected()?pl('Twin connected','Kembar bersambung','姐妹已连接'):pl('Connect both tablets in World 2 first.','Sambungkan kedua-dua tablet di Dunia 2 dahulu.','请先连接两台平板并进入世界二。'))}</p>${eligible&&rescueConnected()?'<button class="btn" data-act="twin-rescue-start">'+esc(pl('Rescue','Selamatkan','救援'))+'</button>':''}<button class="btn2" data-act="close">${esc(t('btn.close'))}</button></div>`);
+}
+onAct('twin-rescue-start',()=>{
+ const p=P();if(!activePet(p)||!p.sanctuary.gateClaimed||G.area!=='world2'||!rescueConnected())return twinRescue();
+ const q=rescueRun={p,step:0,conn:net.pm.conn};
+ function next(){
+ if(rescueRun!==q||P()!==p||G.area!=='world2')return;
+ if(!rescueConnected()||q.conn!==net.pm.conn)return twinRescue();
+ if(q.step===3)return rescueReady(q);
+ openModal(`<h2>🐣 ${esc(pl('Rescue the forest bird','Selamatkan burung hutan','救援森林小鸟'))} ${q.step+1}/3</h2><p>🔒 ${'⭐'.repeat(q.step)}</p><div id="qbox"></div><button class="btn2" data-act="close">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{if(rescueRun!==q||P()!==p)return;if(ok)q.step++;setMsg(ok?pl('Lock opened!','Kunci dibuka!','解锁成功！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(next,800);});
+ }next();
+});
+function rescueReady(q){
+ openModal(`<h2>🐣 ${esc(pl('Your locks are open!','Kunci anda terbuka!','你的锁已打开！'))}</h2><p id="twinRescueReady">⭐⭐⭐</p><p>${esc(pl('Wait for your twin and check together.','Tunggu kembar dan semak bersama.','等待姐妹一起确认。'))}</p><button class="btn" data-act="twin-rescue-check">${esc(pl('Check rescue','Semak penyelamatan','确认救援'))}</button><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-rescue-check',()=>{
+ const q=rescueRun;if(!q||q.p!==P()||q.step!==3||G.area!=='world2'||!document.getElementById('twinRescueReady'))return;
+ if(!rescueConnected()||q.conn!==net.pm.conn)return twinRescue();
+ if(!net.partner.rescue)return rescueReady(q);
+ const oldGold=q.p.gold,pet=activePet(q.p)?.pet,oldTreats=pet?.treats;
+ const won=claimTwinRescue(q.p),saved=won?save():true;
+ if(!saved){q.p.gold=oldGold;if(pet)pet.treats=oldTreats;q.p.sanctuary.rescueClaimed=false;
+ rescueReady(q);const marker=document.getElementById('twinRescueReady');
+ if(marker){const warning=document.createElement('p');warning.textContent=pl('Save failed. Please retry or tell a parent.','Gagal menyimpan. Cuba lagi atau beritahu ibu bapa.','保存失败，请重试或告诉家长。');marker.after(warning);}return;}
+ if(won)fanfare();
+ openModal(`<h2>🐦 ${esc(pl('Forest bird rescued!','Burung hutan diselamatkan!','森林小鸟获救！'))}</h2><p id="twinRescueReady">💚 💚</p><p>${won?'🪙 +40 · 🍎 +2':esc(pl('Reward already collected','Ganjaran sudah dituntut','奖励已领取'))}</p><p>${esc(saved?pl('Stay here until your twin collects her reward.','Tunggu kembar menuntut ganjaran.','请等待姐妹领取奖励。'):pl('Save failed. Tell a parent.','Gagal menyimpan. Beritahu ibu bapa.','保存失败，请告诉家长。'))}</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+});
+
+const COMBO_NAMES={
+ 'flame|frost':['Elemental Storm','Ribut Elemen','元素风暴'],
+ 'aqua|leaf':['Forest Restoration','Pemulihan Hutan','森林复苏'],
+ 'griffin|unicorn':['Celestial Blessing','Berkat Langit','星空祝福'],
+ 'flame|unicorn':['Phoenix Guardian','Penjaga Phoenix','凤凰守护']
+};
+let comboRun=null;
+function twinCombo(){
+ comboRun=null;
+ const p=P(),a=activePet(p),ready=!!a&&p.sanctuary.rescueClaimed&&rescueConnected()&&G.area==='world2';
+ openModal(`<h2>✨ ${esc(pl('Twin Magic Training','Latihan Sihir Kembar','姐妹魔法训练'))}</h2><p>${esc(pl('Complete Twin Pet Rescue, connect both tablets and answer three questions each to combine your magic.','Selesaikan misi penyelamatan, sambungkan tablet dan jawab tiga soalan setiap seorang.','完成姐妹救援，连接平板，每人答对三题即可合体施法。'))}</p>${ready?'<button class="btn" data-act="twin-combo-start">'+esc(pl('Train together','Berlatih bersama','一起训练'))+'</button>':''}<button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-combo-start',()=>{
+ const p=P(),a=activePet(p);if(!a||!p.sanctuary.rescueClaimed||!rescueConnected()||G.area!=='world2')return twinCombo();
+ const q=comboRun={p,id:a.species.id,conn:net.pm.conn,step:0};
+ function next(){
+ if(comboRun!==q||P()!==p||G.area!=='world2')return;
+ if(!rescueConnected()||q.conn!==net.pm.conn)return twinCombo();
+ if(q.step===3)return comboReady(q);
+ openModal(`<h2>✨ ${esc(pl('Charge magic','Cas sihir','魔法充能'))} ${q.step+1}/3</h2><div id="qbox"></div><button class="btn2" data-act="close">${esc(t('btn.cancel'))}</button>`);
+ showQ(makeQ(),ok=>{if(comboRun!==q||P()!==p)return;if(ok)q.step++;setMsg(ok?pl('Magic charged!','Sihir dicas!','充能成功！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(next,800);});
+ }next();
+});
+function comboReady(q){
+ openModal(`<h2>✨ ${esc(pl('Magic ready!','Sihir sedia!','魔法就绪！'))}</h2><p id="twinComboReady" data-pet="${q.id}">⭐⭐⭐</p><button class="btn" data-act="twin-combo-cast">${esc(pl('Combine magic','Gabungkan sihir','合体施法'))}</button><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-combo-cast',()=>{
+ const q=comboRun;if(!q||q.p!==P()||q.step!==3||G.area!=='world2'||!document.getElementById('twinComboReady'))return;
+ if(!rescueConnected()||q.conn!==net.pm.conn)return twinCombo();
+ const other=net.partner.comboPet;if(!PET_SPECIES.some(s=>s.id===other))return comboReady(q);
+ const names=COMBO_NAMES[[q.id,other].sort().join('|')]||['Friendship Burst','Letupan Persahabatan','友谊爆发'];
+ fanfare();
+ openModal(`<h2>✨ ${esc(pl(...names))}</h2><p id="twinComboReady" data-pet="${q.id}">🌟 💫 🌟</p><p>${esc(pl('Combined magic successful! Stay until your twin casts too.','Gabungan sihir berjaya! Tunggu kembar anda.','合体魔法成功！请等待姐妹施法。'))}</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+});
+
+let guardianRun=null,guardianTimer=null;
+function stopGuardianRefresh(){if(guardianTimer!==null){clearInterval(guardianTimer);guardianTimer=null;}}
+function twinGuardian(){
+ stopGuardianRefresh();guardianRun=null;const p=P(),a=activePet(p);
+ const ready=!!a&&p.sanctuary.rescueClaimed&&rescueConnected()&&G.area==='world2';
+ openModal(`<h2>🌳 ${esc(pl('Twin Forest Guardian','Penjaga Hutan Kembar','姐妹森林守护者'))}</h2><p>${esc(pl('Complete the rescue and connect both tablets. Each hero must land five correct-answer attacks.','Selesaikan penyelamatan dan sambungkan tablet. Setiap wira perlu lima jawapan betul.','完成救援并连接平板，每位勇士答对五题发动攻击。'))}</p>${ready?'<button class="btn" data-act="guardian-start">'+esc(pl('Challenge guardian','Cabar penjaga','挑战守护者'))+'</button>':''}<button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+function guardianValid(q){return guardianRun===q&&P()===q.p&&G.area==='world2'&&rescueConnected()&&q.conn===net.pm.conn;}
+function guardianPause(q){
+ stopGuardianRefresh();if(guardianRun!==q||P()!==q.p||G.area!=='world2')return;
+ openModal(`<h2>🌳 ${esc(pl('Battle paused','Pertempuran dijeda','战斗暂停'))}</h2><p>${esc(pl('Waiting for your twin to reconnect. Your progress is kept.','Menunggu kembar menyambung semula. Kemajuan disimpan.','等待姐妹重新连接，当前进度保留。'))}</p><p id="twinGuardianProgress" data-battle="${q.id}" data-step="${q.step}" data-pet="${q.pet}" data-hp="${q.lastHP??100}" data-life="${q.life}" data-shield="${q.shield}">${q.step}/5</p><button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+ guardianTimer=setInterval(()=>{const el=document.getElementById('twinGuardianProgress');if(!el||el.dataset.battle!==q.id||G.mode!=='modal'||guardianRun!==q||P()!==q.p||G.area!=='world2'){stopGuardianRefresh();return;}if(!rescueConnected())return;if(net.partner.guardianId!==q.id)return;q.conn=net.pm.conn;stopGuardianRefresh();guardianScreen(q);},300);
+}
+function guardianPeer(q){return net.partner?.guardianId===q.id?net.partner:null;}
+function guardianCombo(q){
+ const peer=guardianPeer(q),other=peer?.guardianPet;
+ if(q.step<3||!Number.isInteger(peer?.guardian)||peer.guardian<3||!PET_SPECIES.some(s=>s.id===other))return null;
+ const key=[q.pet,other].sort().join('|');
+ return {key,names:COMBO_NAMES[key]||['Friendship Burst','Letupan Persahabatan','友谊爆发'],damage:({'flame|frost':20,'aqua|leaf':10,'griffin|unicorn':15,'flame|unicorn':20})[key]||10};
+}
+function guardianHP(q){const other=guardianPeer(q)?.guardian;const combo=guardianCombo(q);return Math.max(q.step===5&&other===5?0:1,100-10*(q.step+(Number.isInteger(other)?other:0))-(combo?.damage||0));}
+function guardianEffect(kind,character){
+ const arena=document.getElementById('guardianEffects');if(!arena)return;
+ const symbols={luna:'⚔️',mimi:'🏹',coco:'✨',heal:'💚',shield:'🛡️',combo:'🌟',hit:'💥'};
+ const el=document.createElement('span');el.textContent=symbols[kind==='attack'?character:kind]||'✨';
+ el.style.cssText='position:absolute;left:12%;top:30%;font-size:32px;pointer-events:none;z-index:1';
+ arena.append(el);
+ if(typeof el.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>el.remove(),450);return;}
+ const frames=kind==='attack'?[{left:'12%',opacity:1,transform:'scale(.7)'},{left:'78%',opacity:1,transform:'scale(1.3)'},{left:'82%',opacity:0,transform:'scale(.6)'}]:[{left:'48%',opacity:0,transform:'translateY(12px) scale(.5)'},{left:'48%',opacity:1,transform:'translateY(-8px) scale(1.4)'},{left:'48%',opacity:0,transform:'translateY(-30px) scale(1)'}];
+ const animation=el.animate(frames,{duration:650,easing:'ease-out'});animation.onfinish=()=>el.remove();animation.oncancel=()=>el.remove();setTimeout(()=>el.remove(),800);
+}
+function guardianText(el,value){if(el&&el.textContent!==value)el.textContent=value;}
+function refreshGuardian(q){
+ const el=document.getElementById('twinGuardianProgress');
+ if(!el||el.dataset.battle!==q.id||G.mode!=='modal'||guardianRun!==q){stopGuardianRefresh();return;}
+ if(!guardianValid(q))return guardianPause(q);
+ if(q.finished)return;
+ const hp=net.role==='host'?guardianHP(q):(guardianPeer(q)?.guardianHP??100);
+ q.lastHP=hp;if(el.dataset.hp!==String(hp))el.dataset.hp=String(hp);guardianText(el,'❤️ '+hp+'/100 · '+q.step+'/5');
+ const bar=document.getElementById('guardianBossBar');if(bar&&bar.value!==hp)bar.value=hp;
+ const combo=guardianCombo(q);
+ if(combo&&!q.blessed){q.blessed=true;guardianEffect('combo');if(combo.key==='aqua|leaf'){q.life=Math.min(5,q.life+2);guardianEffect('heal');}if(combo.key==='griffin|unicorn'||combo.key==='flame|unicorn'){q.shield=2;guardianEffect('shield');}}
+ if(el.dataset.life!==String(q.life))el.dataset.life=String(q.life);if(el.dataset.shield!==String(q.shield))el.dataset.shield=String(q.shield);
+ const info=document.getElementById('guardianLife');guardianText(info,q.p.name+' · 💚 '+q.life+'/5 · 🛡️ '+q.shield);
+ const peer=guardianPeer(q),remote=document.getElementById('guardianRemote');guardianText(remote,peer&&Number.isInteger(peer.guardianLife)?peer.n+' · 💚 '+peer.guardianLife+'/5 · 🛡️ '+(peer.guardianShield??0)+' · '+peer.guardian+'/5':pl('Waiting for twin…','Menunggu kembar…','等待姐妹加入…'));
+ const magic=document.getElementById('guardianMagic');guardianText(magic,combo?'✨ '+pl(...combo.names)+' · −'+combo.damage+' HP':'');
+ if(q.step===5&&peer?.guardian===5&&hp===0&&!q.autoAttempted&&!q.transitioning){q.autoAttempted=true;queueMicrotask(()=>{if(guardianRun===q&&guardianValid(q)&&document.getElementById('twinGuardianProgress')?.dataset.battle===q.id)guardianCollect();});}
+}
+function guardianScreen(q){
+ if(guardianRun!==q||P()!==q.p||G.area!=='world2')return;
+ if(!guardianValid(q))return guardianPause(q);
+ const hp=net.role==='guest'?(guardianPeer(q)?.guardianHP??100):guardianHP(q);
+ openModal(`<h2>🌳 ${esc(pl('Forest Guardian','Penjaga Hutan','森林守护者'))}</h2><p id="twinGuardianProgress" data-step="${q.step}" data-pet="${q.pet}" data-battle="${q.id}" data-hp="${hp}" data-life="${q.life}" data-shield="${q.shield}">❤️ ${hp}/100 · ${q.step}/5</p><div id="guardianEffects" aria-hidden="true" style="position:relative;height:76px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:0 12%;font-size:32px"><span>${q.p.char==='mimi'?'🏹':q.p.char==='coco'?'🪄':'⚔️'}</span><span>🌳</span></div><p id="guardianMagic"></p><p id="guardianLife">💚 ${q.life}/5 · 🛡️ ${q.shield}</p><p id="guardianRemote"></p><progress id="guardianBossBar" max="100" value="${hp}"></progress>${q.step<5?'<div id="qbox"></div>':'<button class="btn" data-act="guardian-check">'+esc(pl('Check victory','Semak kemenangan','确认胜利'))+'</button>'}<button class="btn2" data-act="close">${esc(t('btn.cancel'))}</button>`);
+ stopGuardianRefresh();guardianTimer=setInterval(()=>refreshGuardian(q),200);refreshGuardian(q);
+ if(q.step<5)showQ(makeQ(),ok=>{
+ if(!guardianValid(q))return guardianPause(q);
+ if(ok){q.step++;guardianEffect('attack',q.p.char);}else if(q.shield>0){q.shield--;guardianEffect('shield');}else{q.life=Math.max(1,q.life-1);guardianEffect('hit');}
+ refreshGuardian(q);
+ setMsg(ok?pl('Attack!','Serang!','攻击！'):pl('Try again','Cuba lagi','再试一次'),ok?'good':'bad');later(()=>guardianScreen(q),800);
+ });
+}
+onAct('guardian-start',()=>{
+ const p=P();if(!activePet(p)||!p.sanctuary.rescueClaimed||!rescueConnected()||G.area!=='world2')return twinGuardian();
+ const id=net.role==='host'?'g-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9):net.partner?.guardianId;
+ if(!id){twinGuardian();const note=document.createElement('p');note.textContent=pl('Ask the host to start the guardian first.','Minta hos memulakan penjaga dahulu.','请主机先开启守护者挑战。');document.querySelector('[data-act="guardian-start"]')?.before(note);return;}
+ guardianRun={p,id,step:0,life:5,shield:0,blessed:false,pet:activePet(p).species.id,conn:net.pm.conn};guardianScreen(guardianRun);
+});
+function guardianCollect(){
+ const q=guardianRun;if(!q||q.finished||!document.getElementById('twinGuardianProgress')||q.step!==5)return;
+ if(!guardianValid(q))return guardianPause(q);
+ if(guardianPeer(q)?.guardian!==5||(net.role==='guest'&&guardianPeer(q)?.guardianHP!==0))return guardianScreen(q);
+ const oldGold=q.p.gold,pet=activePet(q.p)?.pet,oldTreats=pet?.treats;
+ const won=claimTwinGuardian(q.p),saved=won?save():true;
+ if(!saved){q.autoAttempted=true;q.p.gold=oldGold;if(pet)pet.treats=oldTreats;q.p.sanctuary.guardianClaimed=false;
+ guardianScreen(q);const marker=document.getElementById('twinGuardianProgress');
+ if(marker){const warning=document.createElement('p');warning.textContent=pl('Save failed. Please retry or tell a parent.','Gagal menyimpan. Cuba lagi atau beritahu ibu bapa.','保存失败，请重试或告诉家长。');marker.after(warning);}return;}
+ if(won)fanfare();q.finished=true;stopGuardianRefresh();
+ openModal(`<h2>🏆 ${esc(pl('Guardian defeated!','Penjaga ditewaskan!','守护者已击败！'))}</h2><p id="twinGuardianProgress" data-step="5" data-pet="${q.pet}" data-battle="${q.id}" data-hp="0" data-life="${q.life}" data-shield="${q.shield}">❤️ 0/100</p><p>${won?'🪙 +80 · 🍎 +3':esc(pl('Reward already collected','Ganjaran sudah dituntut','奖励已领取'))}</p><p>${esc(saved?pl('Wait here until your twin collects her reward.','Tunggu kembar menuntut ganjaran.','请等待姐妹领取奖励。'):pl('Save failed. Tell a parent.','Gagal menyimpan. Beritahu ibu bapa.','保存失败，请告诉家长。'))}</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('guardian-check',guardianCollect);
+
+function twinLegendary(){
+ const p=P(),eligible=!!activePet(p)&&p.sanctuary.guardianClaimed&&(p.w2?.stage||0)>=2,claimed=eligible&&p.sanctuary.legendaryClaimed,full=p.bag.length>=12;
+ openModal(`<h2>🏆 ${esc(pl('Twin Legendary Vault','Peti Legenda Kembar','姐妹传奇宝库'))}</h2><p>${esc(!eligible?pl('Defeat the Twin Guardian first.','Tewaskan Penjaga Kembar dahulu.','请先击败姐妹守护者。'):claimed?pl('Legendary adventure completed!','Pengembaraan legenda selesai!','传奇冒险已完成！'):full?pl('Your bag is full. Free one slot and return.','Beg penuh. Kosongkan satu ruang dan kembali.','背包已满，请腾出一格后返回。'):pl('Claim a legendary weapon, 100 gold and three pet treats.','Tuntut senjata legenda, 100 emas dan tiga makanan haiwan.','领取传奇武器、100金币和三个宠物零食。'))}</p>${eligible&&!claimed&&!full?'<button class="btn" data-act="twin-legendary-claim">'+esc(pl('Open treasure','Buka harta','开启宝藏'))+'</button>':''}<button class="btn2" data-act="close">${esc(t('btn.close'))}</button>`);
+}
+onAct('twin-legendary-claim',()=>{
+ const p=P();if(G.area!=='world2'||!activePet(p)||!p.sanctuary.guardianClaimed||p.sanctuary.legendaryClaimed||p.bag.length>=12)return twinLegendary();
+ const item=makeLegendaryWeapon(p);
+ const oldGold=p.gold,oldTreats=p.sanctuary.pets[p.sanctuary.active].treats;
+ if(!claimTwinLegendary(p,item))return twinLegendary();
+ if(!save()){p.bag=p.bag.filter(x=>x!==item);p.gold=oldGold;p.sanctuary.pets[p.sanctuary.active].treats=oldTreats;p.sanctuary.legendaryClaimed=false;openModal(`<h2>${esc(pl('Save failed','Gagal menyimpan','保存失败'))}</h2><p>${esc(pl('Try again or tell a parent.','Cuba lagi atau beritahu ibu bapa.','请重试或告诉家长。'))}</p><button class="btn" data-act="twin-legendary-retry">${esc(pl('Retry','Cuba lagi','重试'))}</button></div>`);return;}
+ fanfare();openModal(`<h2>🏆 ${esc(pl('Legendary adventure completed!','Pengembaraan legenda selesai!','传奇冒险已完成！'))}</h2><p>⚔️ ${esc(itemName(item))}</p><p>🪙 +100 · 🍎 +3</p><button class="btn" data-act="close">${esc(t('btn.close'))}</button>`);
+});
+onAct('twin-legendary-retry',twinLegendary);
