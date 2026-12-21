@@ -250,3 +250,14 @@ canvas.pv{touch-action:none;cursor:grab}
 .world2-combat .card p{margin:3px 0;font-size:14px}
 .world2-combat .row{gap:6px;margin-top:6px}
 .world2-combat .btn,.world2-combat .btn2{min-height:44px;font-size:16px}
+
+/* Pet activities use the existing painted atlas at a readable landscape scale. */
+.pet-activity{text-align:center}
+.pet-activity .pet-name{font-size:18px;font-weight:700;color:#d6eec3;margin:4px 0 10px}
+#petActivityCanvas{display:block;width:100%;height:auto;max-width:640px;margin:auto;border:2px solid #c3a36a;border-radius:14px;background:#7dab74}
+.pet-activity-status{margin:10px auto 0;padding:7px 12px;max-width:640px;background:#342d1c;border-radius:9px;font-weight:800;color:#f8dea0}
+.pet-activity-message{min-height:2.4em;margin:10px 0 0;color:#e9e3bb;font-size:18px}
+.pet-activity #petRaceProgress{margin:4px 0;color:#c7e5bd;font-size:15px}
+.pet-activity .pet-primary{background:linear-gradient(#517d38,#284c27);border-color:#9acb73;min-width:156px;min-height:54px}
+.pet-activity button[hidden]{display:none}
+.pet-activity .row{margin-top:8px}
