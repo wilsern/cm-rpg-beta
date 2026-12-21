@@ -1,0 +1,29 @@
+name: Illustrated pet house checks
+on:
+  push:
+    branches: [pet-house-beta]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/render-2d/pet-home-art.js'
+      - 'tests/e2e/pet-house.mjs'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/check-precache.mjs && node tests/pet-care.mjs && node tests/world2-painted.mjs
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/e2e/pet-house.mjs && node tests/e2e/pet-care.mjs && node tests/e2e/world2-painted.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pet-house-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore

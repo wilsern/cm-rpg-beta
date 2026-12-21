@@ -15,6 +15,7 @@ import { openModal, closeModal } from './dialogs.js';
 import { onAct } from './actions.js';
 import { net, partnerHere } from '../net/session.js';
 import { mountPetScene } from '../render-2d/pet-activity.js';
+import { HOME_W, HOME_H, mountPetHome } from '../render-2d/pet-home-art.js';
 
 const VOICES = { zh: 'zh-CN', ms: 'ms-MY', en: 'en-US' };
 const key = id => (id.startsWith('boss-') ? 'boss.' + id.slice(5) : 'mon.' + id);
@@ -182,23 +183,81 @@ onAct('pet-rename',id=>{
 });
 onAct('pet-name-save',id=>{const input=document.getElementById('petNameInput');if(input&&renamePet(P(),id,input.value))save();sanctuary();});
 
-let bath=null;
-function petHome(){
- bath=null;
+// The illustrated house and bath share a guarded animation controller. The existing
+// bed/rug/toy choice indices and bath count remain compatible with earlier saves.
+const homeNames={
+ bed:[['Wooden bed','Katil kayu','木床'],['Woven basket','Bakul anyaman','藤编篮'],['Cloud bed','Katil awan','云朵床']],
+ rug:[['Leaf rug','Permaidani daun','叶子地毯'],['Flower rug','Permaidani bunga','花朵地毯'],['Rainbow rug','Permaidani pelangi','彩虹地毯']],
+ toy:[['Tennis ball','Bola tenis','网球'],['Teddy bear','Beruang mainan','泰迪熊'],['Golden star','Bintang emas','金色星星']]
+};
+let homeScene=null;
+const homeCurrent=q=>homeScene===q&&P()===q.p&&activePet(q.p)?.species.id===q.id&&G.mode==='modal'&&!document.getElementById('modal').hidden&&q.canvas===document.getElementById('petHomeCanvas');
+const homeTitle=(q)=>q.kind==='bath'?local('Bath time','Masa mandi','洗澡时间'):local('My Pet House','Rumah Haiwan Saya','我的宠物之家');
+function petHome(){return openHomeScene('house');}
+function openHomeScene(kind){
  const p=P(),a=activePet(p);if(!a)return sanctuary();
- const h=cleanPetHome(p.sanctuary.home);
- const names={bed:pl('Bed','Katil','床'),rug:pl('Rug','Permaidani','地毯'),toy:pl('Toy','Mainan','玩具')};
- openModal(`<h2>🏡 ${esc(pl('My Pet Home','Rumah Haiwan Saya','我的宠物之家'))}</h2><p>${a.species.emoji} ${esc(a.pet.name||a.species.name[getLang()]||a.species.name.en)}</p><div style="background:#e8d7b8;border-radius:16px;padding:24px;text-align:center;font-size:42px">${HOME_OPTIONS.bed[h.bed]} ${a.species.emoji}<br>${HOME_OPTIONS.rug[h.rug]} ${HOME_OPTIONS.toy[h.toy]}</div><div class="row">${Object.keys(HOME_OPTIONS).map(k=>`<button class="btn2" data-act="pet-decor" data-arg="${k}">${esc(names[k])} ↻</button>`).join('')}</div><p>🛁 ${esc(pl('Baths','Mandian','洗澡次数'))}: ${a.pet.baths||0}</p><div class="row"><button class="btn" data-act="pet-bath">🫧 ${esc(pl('Bath time','Masa mandi','洗澡时间'))}</button><button class="btn2" data-act="sanctuary">${esc(t('btn.close'))}</button></div>`);
+ const q=homeScene={kind,p,id:a.species.id,home:cleanPetHome(p.sanctuary.home),action:'idle',progress:0,step:0,busy:false,done:false};
+ const word={bed:local('Bed','Katil','床'),rug:local('Rug','Permaidani','地毯'),toy:local('Toy','Mainan','玩具')};
+ const furniture=kind==='house'?'<div class="pet-house-decor">'+Object.keys(HOME_OPTIONS).map(key=>`<button type="button" class="btn2" data-act="pet-decor" data-arg="${key}" id="petDecor-${key}"><small>${word[key]}</small><b id="petChoice-${key}"></b></button>`).join('')+'</div>':'';
+ openModal(`<section class="pet-house"><div class="pet-house-heading"><div><h2>${homeTitle(q)}</h2><p class="pet-name">${esc(petLabel(p,q.id))}</p></div><span class="pet-house-count" id="petBathCount"></span></div><canvas id="petHomeCanvas" width="${HOME_W}" height="${HOME_H}" role="img" aria-label="${kind==='bath'?local('Your pet in an illustrated bath','Haiwan dalam tab mandi','宠物在浴缸中'):local('Your pet in its decorated forest cottage','Haiwan di rumah hutan','宠物在装饰好的森林小屋')}"></canvas>${furniture}<p class="pet-house-message" id="petHomeMessage" role="status" aria-live="polite"></p><div class="pet-house-actions">${kind==='house'?'<button class="btn2" data-act="pet-home-rest" id="petRest"></button><button class="btn2" data-act="pet-home-play" id="petToyPlay">'+local('Play with toy','Main dengan mainan','玩玩具')+'</button><button class="btn pet-primary" data-act="pet-bath" id="petBath">'+local('Give a bath','Mandikan haiwan','给宠物洗澡')+'</button>':'<button class="btn pet-primary" data-act="pet-bath-step" id="petBathStep"></button>'}<button class="btn2" data-act="${kind==='house'?'sanctuary':'pet-home'}">${kind==='house'?local('Back to pets','Kembali ke haiwan','返回宠物乐园'):local('Back to room','Kembali ke bilik','返回房间')}</button></div></section>`);
+ q.canvas=document.getElementById('petHomeCanvas');updateHome(q);
+ mountPetHome(q.canvas,()=>q,()=>homeCurrent(q),dt=>{
+  if(!q.busy)return;
+  q.progress=Math.min(1,q.progress+dt/q.duration);
+  if(q.progress<1)return;
+  q.busy=false;
+  if(q.kind==='bath'){
+   if(++q.step===3){
+    q.done=true;
+    if(bathePet(q.p,q.id)){save();fanfare();}
+   }
+   q.progress=0;
+  }else if(q.action==='play'){q.action='idle';q.progress=0;q.played=true;}
+  updateHome(q);
+ });
+}
+function updateHome(q){
+ if(!homeCurrent(q))return;
+ const pet=q.p.sanctuary.pets[q.id],msg=document.getElementById('petHomeMessage');
+ document.getElementById('petBathCount').textContent=pl('Baths: ','Mandian: ','洗澡次数：')+(pet.baths||0);
+ if(q.kind==='house'){
+  for(const key of Object.keys(HOME_OPTIONS)){
+   document.getElementById('petChoice-'+key).textContent=pl(...homeNames[key][q.home[key]])+'  ›';
+   document.getElementById('petDecor-'+key).disabled=q.busy;
+  }
+  const rest=document.getElementById('petRest'),play=document.getElementById('petToyPlay');
+  rest.disabled=q.busy;rest.textContent=q.action==='rest'?pl('Wake up','Bangun','起床'):pl('Rest on bed','Rehat di katil','在床上休息');
+  play.disabled=q.busy||q.action==='rest';document.getElementById('petBath').disabled=q.busy;
+  msg.textContent=q.action==='rest'?pl('Your pet is resting on its bed.','Haiwan sedang berehat di katil.','宠物正在床上休息。'):q.action==='play'?pl('Watch your pet play with its toy!','Lihat haiwan bermain!','看看宠物玩玩具！'):q.played?pl('Your pet enjoyed its toy.','Haiwan seronok bermain.','宠物玩得很开心。'):pl('Tap the furniture controls to decorate your cottage.','Ketik perabot untuk menghias rumah.','点击家具按钮，装饰你的森林小屋。');
+ }else{
+  const b=document.getElementById('petBathStep');b.disabled=q.busy;b.hidden=q.done;
+  const steps=[pl('Add soap','Tambah sabun','涂肥皂'),pl('Rinse with water','Bilas dengan air','用水冲洗'),pl('Dry with towel','Lap dengan tuala','用毛巾擦干')];
+  const feedback=[pl('Making lots of bubbles…','Membuat buih…','好多泡泡…'),pl('Rinsing the bubbles away…','Membilas buih…','把泡泡冲洗干净…'),pl('Drying your pet gently…','Mengeringkan haiwan…','轻轻擦干宠物…')];
+  b.textContent=steps[q.step]||'';
+  msg.textContent=q.done?pl('All clean! Bath complete.','Dah bersih! Mandian selesai.','洗干净啦！完成洗澡。'):q.busy?feedback[q.step]:pl('Step ','Langkah ','步骤 ')+(q.step+1)+'/3 · '+steps[q.step];
+ }
 }
 onAct('pet-home',petHome);
-onAct('pet-decor',key=>{if(decoratePetHome(P(),key))save();petHome();});
-onAct('pet-bath',()=>{const p=P(),a=activePet(p);if(!a)return;bath={p,id:a.species.id,step:0};showBath();});
-function showBath(){
- const q=bath;if(!q)return;
- const steps=[pl('Add soap','Tambah sabun','涂肥皂'),pl('Rinse','Bilas','冲洗'),pl('Dry with towel','Lap dengan tuala','用毛巾擦干')];
- openModal(`<h2>🛁 ${esc(pl('Bath time','Masa mandi','洗澡时间'))} ${q.step+1}/3</h2><p style="font-size:48px;text-align:center">${['🫧','💦','🧺'][q.step]}</p><div class="row"><button class="btn" data-act="pet-bath-step" data-arg="${q.step}">${esc(steps[q.step])}</button><button class="btn2" data-act="pet-home">${esc(t('btn.cancel'))}</button></div>`);
-}
-onAct('pet-bath-step',arg=>{const q=bath;if(!q||q.p!==P()||G.mode!=='modal'||Number(arg)!==q.step)return;if(++q.step===3){bath=null;if(bathePet(q.p,q.id)){save();fanfare();}petHome();}else showBath();});
+onAct('pet-decor',key=>{
+ const q=homeScene;if(!q||q.kind!=='house'||!homeCurrent(q)||q.busy||!Object.hasOwn(HOME_OPTIONS,key))return;
+ if(decoratePetHome(q.p,key)){save();q.home=cleanPetHome(q.p.sanctuary.home);updateHome(q);}
+});
+onAct('pet-home-rest',()=>{
+ const q=homeScene;if(!q||q.kind!=='house'||!homeCurrent(q)||q.busy)return;
+ if(q.action==='rest'){q.action='idle';q.progress=0;q.played=false;updateHome(q);return;}
+ q.action='rest';q.progress=0;q.duration=1700;q.busy=true;updateHome(q);
+});
+onAct('pet-home-play',()=>{
+ const q=homeScene;if(!q||q.kind!=='house'||!homeCurrent(q)||q.busy||q.action==='rest')return;
+ q.action='play';q.progress=0;q.duration=2400;q.busy=true;updateHome(q);
+});
+onAct('pet-bath',()=>{
+ const q=homeScene;if(q&&q.kind==='house'&&homeCurrent(q)&&!q.busy)openHomeScene('bath');
+});
+onAct('pet-bath-step',()=>{
+ const q=homeScene;if(!q||q.kind!=='bath'||!homeCurrent(q)||q.busy||q.done)return;
+ q.progress=0;q.duration=[1500,1600,1600][q.step];q.busy=true;updateHome(q);
+});
 
 function twinRaceStatus(){
  const pt=net.partner;
