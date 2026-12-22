@@ -15,16 +15,16 @@ const t=joinRun(s,'mimi');s.boss.hp=282;cast(s,0);for(let i=0;i<6;i++)step(s,.05
 assert.equal(s.boss.hp,280);assert(s.boss.shielded);assert(s.boss.echo);
 assert.equal(missionGuide(s).kind,'echo');
 const msg=cleanSagaMessage(snapshot(s,'river-test'));assert(msg);assert.deepEqual(msg.state.boss.echo,s.boss.echo);
-assert(!cleanSagaMessage({...snapshot(s,'river-test'),chapter:3}));
+assert(!cleanSagaMessage({...snapshot(s,'river-test'),chapter:4}));
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,280);
 t.x=s.boss.echo.x;t.y=s.boss.echo.y;step(s,.05);assert(!s.boss.shielded);assert.equal(s.boss.echo,null);
 s.boss.hp=140;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.tidePhase,2);t.x=s.boss.echo.x;t.y=s.boss.echo.y;step(s,.05);assert(!s.boss.shielded);
 s.boss.clock=0;step(s,.05);assert(s.hazards.some(a=>a.water&&a.kind==='circle'));assert(s.hazards.some(a=>a.water&&a.kind==='line'));
 assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,2).chapter,2);
-assert(claimChapter(p,2));assert(!claimChapter(p,2));assert(!playableChapter(p,3));
+assert(claimChapter(p,2));assert(!claimChapter(p,2));assert(playableChapter(p,3));assert(!playableChapter(p,4));
 console.log('PASS Chapter 3 river collisions, two shell phases, guide, partner echo collection, wire, water attacks, save and reward');
 
-for(let i=0;i<3;i++){
+for(let i=0;i<4;i++){
  const shop=createRun(i,'luna',{wallet:{gold:100,red:1,blue:1,xp:0}},{chapterOne:true});
  const h=shop.hero,npc=merchants(shop)[0],p2=joinRun(shop,'mimi',{wallet:{gold:100,red:1,blue:1,xp:0}});
  assert(merchantNear(shop,h));assert(buyPotion(shop,'red',h));assert.equal(h.wallet.gold,90);

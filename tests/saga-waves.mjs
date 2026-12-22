@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createRun,step,joinRun,cast} from '../src/saga/engine.js';
 import {currentCamp,TRIAL_SECONDS,expeditionCheckpoint,activeJourneySeconds,WAVE_DELAY} from '../src/saga/expedition.js';
 import {cleanSagaMessage,snapshot} from '../src/saga/wire.js';
-for(const index of [0,1,2]){
+for(const index of [0,1,2,3]){
  const s=createRun(index,'coco',null,{chapterOne:true}),h=s.hero,c=s.expedition.camps[0];
  h.x=c.x;h.y=c.y;step(s,.05);assert.equal(c.foes.length,2);assert.equal(c.spawned,1);
  const e=c.foes[0],before={x:e.x,y:e.y};for(let t=0;t<10;t++)step(s,.05);
