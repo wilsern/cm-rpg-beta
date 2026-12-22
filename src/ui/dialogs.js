@@ -12,10 +12,10 @@ import { stageClear } from './stage-dialogs.js';
 
 export function openModal(html) {
   resetQuiz(); G.mode = 'modal'; G.hero.tx = null; G.keys = {};
-  $('modal').classList.remove('world2-combat','world2-room'); $('card').innerHTML = html; $('modal').hidden = false; $('card').scrollTop = 0;
+  $('modal').classList.remove('world2-combat','world2-room','world2-map'); $('card').innerHTML = html; $('modal').hidden = false; $('card').scrollTop = 0;
 }
 export function closeModal() {
-  resetQuiz(); $('modal').classList.remove('world2-combat','world2-room'); $('modal').hidden = true; G.mode = 'play'; G.foe = null; G.menu = false;
+  resetQuiz(); $('modal').classList.remove('world2-combat','world2-room','world2-map'); $('modal').hidden = true; G.mode = 'play'; G.foe = null; G.menu = false;
   G.hero.inv = Math.max(G.hero.inv, 1.2); hush(); hud(); questHud();
   if (G.pendingClear && G.playing) { G.pendingClear = false; setTimeout(stageClear, 60); }
   else if (G.pendingPet && G.playing) { G.pendingPet = false; import('./cards.js').then(m => setTimeout(m.openPetNew, 60)); }

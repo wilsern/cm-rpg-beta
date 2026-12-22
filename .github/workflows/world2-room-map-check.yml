@@ -1,0 +1,30 @@
+name: World 2 room map checks
+on:
+  push:
+    branches: [world2-room-map-beta]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/ui/world2-journal-map.js'
+      - 'src/world/world2-play.js'
+      - 'tests/e2e/world2-room-map.mjs'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/check-precache.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/e2e/world2-room-map.mjs && node tests/e2e/world2-expedition.mjs && node tests/e2e/world2-twin-room.mjs && node tests/e2e/world2-rooms.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-room-map-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore

@@ -95,6 +95,7 @@ self.CM_PRECACHE = [
   "src/ui/smith.js",
   "src/ui/stage-dialogs.js",
   "src/ui/styles.css",
+  "src/ui/world2-journal-map.js",
   "src/world/areas.js",
   "src/world/companions.js",
   "src/world/island-mons.js",

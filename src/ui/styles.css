@@ -306,3 +306,74 @@ canvas.pv{touch-action:none;cursor:grab}
 .w2-journal-tabs .btn2{flex:1;min-height:44px;font-size:clamp(13px,2.6vw,17px);padding:5px 9px}
 .w2-journal-tabs .selected{background:linear-gradient(#557b54,#344f36);border-color:#bacba1}
 .w2-object:disabled{opacity:.8;cursor:default}
+
+/* World 2 map: the same map/checklist layout as Paradise Island, using the painted forest. */
+.world2-map .card{width:min(1140px,100%);padding:16px clamp(10px,2.1vw,24px);max-height:95vh}
+.world2-map .card h2{margin:0 0 6px;font-size:clamp(25px,3.7vw,40px)}
+.w2-map-layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(235px,1fr);gap:16px;align-items:start}
+.w2-map-main{min-width:0}
+.w2-map-wrap{position:relative;overflow:hidden;aspect-ratio:13/9;border:2px solid #b8aa78;border-radius:12px;background:#325a38;touch-action:none;user-select:none}
+.w2-map-in{position:absolute;inset:0;transform-origin:0 0;--map-inv:1}
+.w2-map-in canvas{display:block;width:100%;height:100%}
+.w2-marker{position:absolute;transform:translate(-50%,-50%) scale(var(--map-inv));width:clamp(72px,10.6vw,126px);max-width:24%;min-height:68px;padding:4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2px solid #e1eccc;border-radius:12px;color:#fff5d7;background:#244b35ed;box-shadow:0 3px 9px #102a23a0;font:700 clamp(10px,1.25vw,15px)/1.08 system-ui,sans-serif;text-align:center;cursor:pointer}
+.w2-marker i{display:block;flex:none;width:33px;height:33px;background-image:url('../../assets/world2/scenery.webp');background-size:400% 300%;background-position:var(--icon-x) var(--icon-y);background-repeat:no-repeat;filter:drop-shadow(0 1px 2px #0007)}
+.w2-marker small{font-size:10px;line-height:1.1;color:#c3e3ab;font-weight:800}
+.w2-marker.current{border-color:#ffe394;background:#74501deb;box-shadow:0 0 14px #ffdf7088}
+.w2-marker.current small{color:#ffe5a2}
+.w2-marker.locked{border-color:#a7ada1;background:#28352ef0;color:#d7dcd1}
+.w2-marker.locked i{filter:grayscale(.8) brightness(.8)}
+.w2-marker.locked small{color:#d1d6c9}
+.w2-marker[aria-pressed="true"]{outline:3px solid #ffe6a5;z-index:2}
+.w2-map-dot{position:absolute;width:16px;height:16px;transform:translate(-50%,-50%) scale(var(--map-inv));border:2.5px solid #fff7db;border-radius:50%;box-shadow:0 0 0 3px #121b177a;z-index:3;pointer-events:none}
+.w2-map-dot.me,.w2-map-legend i.me{background:#f35b48}
+.w2-map-dot.friend,.w2-map-legend i.friend{background:#59a9ff}
+.w2-map-zoom{position:absolute;z-index:4;right:7px;bottom:7px;display:grid;gap:5px}
+.w2-map-zoom button{width:44px;height:44px;border:2px solid #bca775;border-radius:9px;color:#fff5db;background:#232e28ee;font:700 27px/1 system-ui;cursor:pointer}
+.w2-map-legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;margin:8px 0;font-size:12px;color:#d9dfcc}
+.w2-map-legend span{display:inline-flex;align-items:center;gap:5px}
+.w2-map-legend i{width:10px;height:10px;border:1px solid #fff;border-radius:50%}
+.w2-map-legend .done{color:#b3e99b}.w2-map-legend .current{color:#ffe49b}
+.w2-map-region{border:1px solid #84967d75;background:#1c3028;border-radius:10px;padding:9px 10px}
+.w2-region-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.w2-region-heading h3,.w2-map-side h3{margin:0;color:#f9e0a2;font-size:clamp(16px,1.7vw,21px)}
+.w2-travel{font-size:13px;min-height:38px;padding:5px 10px}
+.w2-region-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.w2-region-room{display:flex;align-items:center;gap:6px;min-height:57px;text-align:left;padding:6px;border:1px solid #79936f;border-radius:8px;background:#2f4b35;color:#f9f1d8;font:inherit;font-size:13px;cursor:pointer}
+.w2-region-room span:last-child{min-width:0;overflow-wrap:anywhere}
+.w2-region-room small{display:block;color:#bdd7ab;margin-top:2px;font-size:11px;line-height:1.15}
+.w2-status-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;color:#c7e9a3;background:#1f382b;font-weight:800}
+.w2-region-room.current{background:#4c4024;border-color:#b09b54}
+.w2-region-room.current small,.w2-region-room.current .w2-status-mark{color:#ffe4a2}
+.w2-region-room.locked{background:#27332e;border-color:#596f60;color:#bac2b5}
+.w2-region-room.locked small{color:#a8b4a6}
+.w2-region-room:disabled{cursor:default;opacity:1}
+.w2-map-hint,.w2-map-foot{font-size:12px;color:#cbd8c3;line-height:1.35;margin:7px 0 0}
+.w2-map-side{min-width:0}
+.w2-map-leaves{color:#bfe2a6;font-size:14px;margin:4px 0 9px}
+.w2-map-checklist{display:flex;flex-direction:column;gap:5px;max-height:min(55vh,480px);overflow:auto;padding-right:4px;scrollbar-color:#6c896a #17291f}
+.w2-map-check{display:grid;grid-template-columns:21px minmax(0,1fr);gap:5px;border-bottom:1px solid #7c8e6e38;padding:4px 0 6px;color:#c8d0be}
+.w2-map-check .w2-check-icon{font-weight:900;color:#a9b69d;text-align:center;padding-top:4px}
+.w2-map-check.done,.w2-map-check.done .w2-check-icon{color:#b8e9a1}
+.w2-map-check.current,.w2-map-check.current .w2-check-icon{color:#ffe290}
+.w2-map-check.current{background:#ffd96e10;border-radius:6px}
+.w2-check-name{display:block;text-align:left;font:700 14px/1.2 system-ui;color:inherit;background:none;border:none;padding:4px 0;cursor:pointer;min-height:30px}
+.w2-map-check small{display:block;font-size:12px;line-height:1.3;color:inherit;font-weight:400}
+.w2-map-room-action{display:block;margin:5px 0 0;padding:5px 10px;min-height:34px;border-radius:7px;border:1px solid #7d956d;background:#364b31;font:700 12px system-ui;color:#f4edd8;cursor:pointer}
+.w2-map-region button:focus-visible,.w2-marker:focus-visible,.w2-map-side button:focus-visible{outline:2px solid #ffe29b;outline-offset:2px}
+@media(max-width:780px){.w2-map-layout{grid-template-columns:minmax(0,1fr);gap:12px}.w2-map-checklist{max-height:unset}.w2-map-side{padding-top:3px}.w2-marker{width:clamp(63px,15vw,120px);font-size:clamp(9px,2.1vw,14px);min-height:54px;padding:3px 4px}.w2-marker i{width:25px;height:25px}.w2-marker small{font-size:9px}.w2-map-zoom button{width:36px;height:36px;font-size:21px}}
+@media(max-width:430px){.w2-map-region{padding:7px}.w2-region-rooms{grid-template-columns:1fr}.w2-marker{width:65px;min-height:46px;border-radius:8px;font-size:9px}.w2-marker i{width:18px;height:18px}.w2-map-legend{font-size:11px;gap:5px 9px}.w2-map-zoom button{width:30px;height:30px}}
+/* Compact the checklist and keep the map, selected rooms and return button within a landscape tablet. */
+.world2-map .card{width:min(1080px,100%);padding:12px clamp(10px,2vw,20px)}
+.world2-map .card h2{font-size:clamp(25px,3.2vw,36px);margin-bottom:0}
+.world2-map #w2Journal{margin:3px 0;gap:4px}
+.world2-map .w2-journal-tabs{margin:5px 0}
+.w2-map-layout{grid-template-columns:minmax(0,1.65fr) minmax(245px,1fr);gap:13px}
+.w2-map-check>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px}
+.w2-map-check .w2-check-name{grid-column:1;grid-row:1;min-height:24px;padding:2px 0}
+.w2-map-check small{grid-column:1/-1;grid-row:2;line-height:1.2}
+.w2-map-check:has(.w2-map-room-action) small{grid-column:1}
+.w2-map-check .w2-map-room-action{grid-column:2;grid-row:1/3;margin:0;min-height:36px;padding:4px 8px;white-space:nowrap}
+.w2-map-checklist{gap:2px;max-height:min(64vh,540px)}
+.w2-map-check{padding:3px 0 4px}
+.world2-map #w2Journal>.row{margin-top:5px;padding:3px 0}
+@media(max-width:780px){.w2-map-layout{grid-template-columns:minmax(0,1fr)}.w2-map-checklist{max-height:unset}}

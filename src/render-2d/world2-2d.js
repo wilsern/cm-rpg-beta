@@ -125,3 +125,16 @@ export function drawWorld2(ctx,cw,ch,dpr,scale){
  if(!artReady()){ctx.fillStyle='#153d33db';ctx.fillRect(0,0,cw,37);label(ctx,lang==='zh'?'正在加载魔法森林…':lang==='ms'?'Memuatkan hutan ajaib…':'Loading painted forest…',cw/2,25,'#fff4cc',17);}
 }
 export const world2GroundCanvas=makeGround;
+
+// A true overview of the same painted geography, without moving enemies or the camera.
+// Render once per atlas revision; the room journal overlays interactive HTML markers.
+export function drawWorld2Overview(canvas){
+ loadWorld2Art();
+ const c=canvas.getContext('2d');c.setTransform(canvas.width/W2W,0,0,canvas.height/W2H,0,0);
+ c.drawImage(makeGround(),0,0);
+ const land=new Set(landmarks);
+ // Thin out tiny decoration so trails remain clear at map scale.
+ const mapScenery=scenery.filter((a,i)=>land.has(a)||(a.h>110&&i%2===0)).sort((a,b)=>a.y-b.y);
+ for(const a of mapScenery)sprite(c,'scenery',a.id,a.x,a.y,land.has(a)?a.h*1.18:a.h*.83);
+ c.setTransform(1,0,0,1,0,0);
+}
