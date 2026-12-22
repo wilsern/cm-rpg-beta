@@ -1,0 +1,70 @@
+// Original adventure maps: three curving trails, three distinct camps and a guardian sanctuary.
+// Logical world is 3x the original arena in each direction; rendered view stays 1280x720.
+export const WORLD_W=3840,WORLD_H=2160,VIEW_W=1280,VIEW_H=720;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const pt=(x,y)=>({x,y});
+const spec=[
+ // Camp coordinates, safe meeting point, guardian sanctuary, route style
+ {c:[[1110,480],[1660,1110],[2300,1690]],hub:[2910,1060],boss:[3450,1020]},
+ {c:[[1460,1660],[1840,460],[2530,1110]],hub:[2900,1350],boss:[3440,1460]},
+ {c:[[1060,470],[1910,1670],[2590,1080]],hub:[2900,880],boss:[3440,600]},
+ {c:[[1470,1710],[1820,490],[2500,1110]],hub:[2910,790],boss:[3450,650]},
+ {c:[[1160,540],[1630,1710],[2450,1050]],hub:[2900,1200],boss:[3440,1500]},
+ {c:[[1090,1670],[1810,420],[2530,1040]],hub:[2890,850],boss:[3440,590]},
+ {c:[[1340,460],[1910,1120],[2460,1760]],hub:[2920,1280],boss:[3440,1450]},
+ {c:[[1210,1700],[1850,440],[2600,1040]],hub:[2920,870],boss:[3440,610]},
+ {c:[[1180,430],[1830,1700],[2510,1050]],hub:[2890,1330],boss:[3440,1510]},
+ {c:[[1140,510],[1820,1080],[2440,1690]],hub:[2910,1070],boss:[3440,1070]}
+];
+export const MAP_NAMES=[
+ ['Fern Glade','Lantern Wood','Moss Hollow'],
+ ['Dreamcap Village','Moonspore Meadow','Bellwood'],
+ ['Reedbank','Echo Crossing','Shellwater'],
+ ['Prism Grotto','Glitter Pass','Crystal Vault'],
+ ['Cinder Pines','Ember Basin','Sunstone Ridge'],
+ ['Snowberry Wood','Icewind Pass','Warmstone Vale'],
+ ['Rune Court','Sunken Archive','Pillar Garden'],
+ ['Starseed Grove','Cloud Bridge','Moonspire'],
+ ['Twilight Gate','Shadow Maze','Dream Lanterns'],
+ ['Sunrise Glade','Heartwood','Dawn Sanctuary']
+];
+function pointSeg(x,y,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?clamp(((x-a.x)*dx+(y-a.y)*dy)/l,0,1):0;return Math.hypot(x-a.x-t*dx,y-a.y-t*dy);}
+export function realmMap(index){
+ const cfg=spec[index],spawn=pt(300,1080),fork=pt(650,1080),hub=pt(...cfg.hub),boss=pt(...cfg.boss),camps=cfg.c.map((p,i)=>({...pt(...p),id:i,name:MAP_NAMES[index][i]}));
+ // Curved routes to/from each camp, with a connector lane in the middle.
+ const paths=camps.map((c,i)=>[spawn,fork,pt(Math.max(825,c.x-400),c.y),pt(c.x-180,c.y),c,pt(Math.min(2740,c.x+350),c.y),pt(2710,(c.y+hub.y)/2),hub,boss]);
+ paths.push([camps[0],pt(1600,camps[0].y),pt(1600,camps[1].y),camps[1]], [camps[1],pt(2210,camps[1].y),pt(2210,camps[2].y),camps[2]]);
+ const springs=[{...spawn,id:0},{...hub,id:1}];
+ const blocks=[];
+ const channel=index===2?{x:2150,width:148,crossings:[470,1080,1670],gap:240}:index===4?{x:2030,width:122,crossings:[540,1050,1710],gap:250}:null;
+ const clear=(x,y,w,h)=> {
+  const r=Math.hypot(w,h)/2;
+  if(channel&&Math.abs(x-channel.x)<channel.width/2+r+100)return false;
+  if([...camps,spawn,hub,boss].some(a=>Math.hypot(a.x-x,a.y-y)<r+(a===boss?455:245)))return false;
+  if(paths.some(path=>path.slice(1).some((b,i)=>pointSeg(x,y,path[i],b)<r+120)))return false;
+  if(blocks.some(([bx,by,bw,bh])=>Math.abs(x-bx)<(w+bw)/2+28&&Math.abs(y-by)<(h+bh)/2+28))return false;
+  return true;
+ };
+ // Terrain blocks live between trails, not on them, so each marked route is navigable.
+ // Seeded, chapter-specific placement means every map looks and plays differently.
+ let seed=(index+1)*5197;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let k=0;k<390&&blocks.length<44;k++){const x=200+rand()*3440,y=190+rand()*1780,w=78+rand()*170,h=58+rand()*110;if(clear(x,y,w,h))blocks.push([Math.round(x),Math.round(y),Math.round(w),Math.round(h),k%3]);}
+ // The river and ember stream are solid except on the three broad crossings.
+ return {width:WORLD_W,height:WORLD_H,spawn,camps,hub,boss,arenaRadius:370,blocks,paths,springs,channel};
+}
+export function cameraFor(hero){
+ return {x:clamp(hero.x-VIEW_W/2,0,WORLD_W-VIEW_W),y:clamp(hero.y-VIEW_H/2,0,WORLD_H-VIEW_H)};
+}
+export function nextObjective(s){
+ if(s.phase==='approach'||s.phase==='boss')return s.boss;
+ const pending=s.stones.filter((a,i)=>!a.taken||s.foes.some(e=>e.camp===i&&e.hp>0));
+ return pending.sort((a,b)=>distance(a,s.hero)-distance(b,s.hero))[0]||s.boss;
+}
+export function isBlocked(s,x,y,r=18,hero=false){
+ const m=s.map;
+ if(x<65+r||x>m.width-65-r||y<100+r||y>m.height-95-r)return true;
+ if(m.channel&&Math.abs(x-m.channel.x)<m.channel.width/2+r&&!m.channel.crossings.some(v=>Math.abs(y-v)<m.channel.gap/2-r))return true;
+ if(hero&&s.phase==='explore'&&Math.hypot(x-m.boss.x,y-m.boss.y)<m.arenaRadius-30)return true;
+ return m.blocks.some(([bx,by,bw,bh])=>Math.abs(x-bx)<bw/2+r&&Math.abs(y-by)<bh/2+r);
+}
