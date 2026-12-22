@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {startServer} from '../../tools/serve.mjs';
+const server=await startServer(8763);
+const peer=spawn(process.execPath,['--input-type=module','-e',"import {PeerServer} from 'peer'; PeerServer({port:9108,host:'127.0.0.1',path:'/'},()=>console.log('PEER_READY'));"],{stdio:['ignore','pipe','inherit']});
+const peerExit=once(peer,'exit');
+let browser;
+const errors=[];
+try{
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('PeerServer start timeout')),10000);let buf='';peer.stdout.on('data',d=>{buf+=d;if(buf.includes('PEER_READY')){clearTimeout(timeout);resolve();}});peer.once('error',e=>{clearTimeout(timeout);reject(e);});peer.once('exit',code=>{clearTimeout(timeout);reject(new Error('PeerServer exited '+code));});});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
+ async function tablet(char,role){
+  const ctx=await browser.newContext({viewport:{width:1200,height:800},hasTouch:true});await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
+  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:8763/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
+  await page.evaluate(({char,role})=>{const {G,menu,i18n,saveMgr,session}=window.__cmrpg;const p=G.store.players[0];p.char=char;p.w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas',family:'CMRPGTWN',peer:'localhost:9108/'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();session.startNet(role);},{char,role});
+  return page;
+ }
+ async function enter(page){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="0"]');await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');}
+ const a=await tablet('luna','host');await a.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting');await enter(a);
+ await a.keyboard.down('d');await a.waitForTimeout(350);await a.keyboard.up('d');
+ const b=await tablet('coco','guest');await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});await enter(b);
+ for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
+ assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
+ await b.locator('[data-skill="1"]').tap();await b.waitForFunction(()=>document.querySelector('.saga-meter.mp span').textContent==='MP 112/130');
+ assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);
+ await b.locator('[data-potion="blue"]').tap();await b.waitForFunction(()=>document.querySelector('.saga-meter.mp span').textContent==='MP 130/130');
+ assert.equal(await b.locator('[data-potion="blue"] b').innerText(),'0');assert.equal(await a.locator('[data-potion="blue"] b').innerText(),'1');
+ await a.locator('#sagaVault').tap();await a.locator('[data-offer="red"]').tap();await b.waitForSelector('[data-response="yes"]');await b.locator('[data-response="yes"]').tap();
+ await a.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='1');
+ await b.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
+ // Simulate a Wi-Fi outage after the confirmed vault transfer. Host pauses,
+ // then resumes the same run when the guest reconnects, without duplicating supplies.
+ await b.evaluate(()=>window.__cmrpg.session.net.pm.muteForTest(7000));
+ await a.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Waiting for twin',null,{timeout:10000});
+ for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:35000});
+ assert.equal(await a.locator('[data-potion="red"] b').innerText(),'1');
+ assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');
+ await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
+ assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, reconnect without duplicate supplies, guest exits, host continues');
+}finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}

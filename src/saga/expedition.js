@@ -1,3 +1,4 @@
+import {earn} from './economy.js';
 // A chapter has three camps and five journal pages per camp. Each page requires 60
 // seconds of active participation and four staged encounters. Pausing, sleeping,
 // being outside the camp and idle time do not advance a page.
@@ -14,7 +15,7 @@ export const PAGE_NAMES=[
 ];
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false})),active:-1,credit:0,revision:0};}
-export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done)};}
+export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
 export function completedPages(s){return s.expedition.camps.reduce((n,c)=>n+c.done,0);}
 export function activeJourneySeconds(s){return s.expedition.camps.reduce((n,c)=>n+c.done*TRIAL_SECONDS+c.elapsed,0);}
 export function journeyComplete(s){return s.expedition.camps.every(c=>c.done===TRIALS_PER_CAMP);}
@@ -46,12 +47,12 @@ export function updateExpedition(s,dt,{moved=false,acted=false,spawn,effect}){
  while(c.spawned<EVENTS.length&&c.elapsed>=EVENTS[c.spawned].at){
   eventSpawn(s,c,c.spawned,spawn);c.spawned++;
  }
- for(const a of c.runes){if(!a.taken&&d(a,h)<48){a.taken=true;h.hp=Math.min(h.maxHp,h.hp+12);h.mp=Math.min(h.maxMp,h.mp+18);j.credit=6;effect(s,a.x,a.y,'heal',75);}}
+ for(const a of c.runes){if(!a.taken&&d(a,h)<48){a.taken=true;if(s.chapterOne){earn(h,2,2);}else{h.hp=Math.min(h.maxHp,h.hp+12);h.mp=Math.min(h.maxMp,h.mp+18);}j.credit=6;effect(s,a.x,a.y,'heal',75);}}
  if(c.elapsed>=TRIAL_SECONDS-1e-7&&c.spawned===EVENTS.length&&c.foes.every(e=>e.hp<=0)&&c.runes.length===2&&c.runes.every(a=>a.taken)){
   c.done++;j.revision++;c.elapsed=0;c.spawned=0;c.runes=[];c.foes=[];c.started=false;
   // Remove defeated entities so memory and per-frame cost remain bounded.
   s.foes=s.foes.filter(e=>e.hp>0);
-  h.hp=h.maxHp;h.mp=h.maxMp;effect(s,c.x,c.y,'heal',125);
+  if(s.chapterOne){earn(h,10,12);if(h.hp<h.maxHp*.45&&h.wallet.red===0)h.wallet.red=1;if(h.mp<25&&h.wallet.blue===0)h.wallet.blue=1;}else{h.hp=h.maxHp;h.mp=h.maxMp;}effect(s,c.x,c.y,'heal',125);
   if(c.done===TRIALS_PER_CAMP){s.stones[c.id].taken=true;effect(s,c.x,c.y,'ultimate',165);}
  }
 }

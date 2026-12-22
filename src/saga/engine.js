@@ -1,31 +1,33 @@
 import {CHAPTERS,HEROES,MANA_COST,COOLDOWN} from './chapters.js';
 import {realmMap,VIEW_W,VIEW_H,isBlocked} from './realm-map.js';
 import {makeExpedition,updateExpedition,journeyComplete} from './expedition.js';
+import {cleanWallet,upgrade,earn,usePotion} from './economy.js';
 export const W=VIEW_W,H=VIEW_H;
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const unit=(x,y)=>{const d=Math.hypot(x,y)||1;return {x:x/d,y:y/d};};
 const hit=(a,b,r)=>dist(a,b)<r;
-function move(s,o,x,y){if(!isBlocked(s,x,o.y,18,o===s.hero))o.x=x;if(!isBlocked(s,o.x,y,18,o===s.hero))o.y=y;}
+function move(s,o,x,y){const hero=o===s.hero||o===s.partner;if(!isBlocked(s,x,o.y,18,hero))o.x=x;if(!isBlocked(s,o.x,y,18,hero))o.y=y;}
 // Find an open point near the desired landmark (important beside real bridge channels).
 function safePoint(s,x,y,center){if(!isBlocked(s,x,y,22))return {x,y};for(let r=20;r<185;r+=20){for(let i=0;i<12;i++){const a=i*Math.PI/6,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!isBlocked(s,xx,yy,22)&&Math.hypot(xx-center.x,yy-center.y)<330)return {x:xx,y:yy};}}return {x:center.x,y:center.y};}
 function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4;return {...p,hp,max:hp,attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0};}
-export function createRun(index,char,checkpoint=null){
+export function createRun(index,char,checkpoint=null,options={}){
  const chapter=CHAPTERS[index],h=HEROES[char]||HEROES.luna,map=realmMap(index),expedition=makeExpedition(map,checkpoint);
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
+ if(options.chapterOne){hero.wallet=cleanWallet(checkpoint?.wallet);hero.level=1;hero.potionCd=0;upgrade(hero);}
  const stones=map.camps.map((a,i)=>({...a,taken:expedition.camps[i].done===5}));
- return {index,chapter,map,hero,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:210+index*30,max:210+index*30,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
+ return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:210+index*30,max:210+index*30,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
 }
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0?[s.boss]:[])];
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
-function hurt(s,e,d,stun=0){if(e.hp<=0)return;e.hp=Math.max(0,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
-function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0)s.phase='lost';}
+function hurt(s,e,d,stun=0){if(e.hp<=0)return;e.hp=Math.max(0,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.elite?5:3,e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,3,6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
+function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0&&!s.partner)s.phase='lost';}
 function nearest(s,range){return targetList(s).filter(e=>dist(e,s.hero)<=range).sort((a,b)=>dist(a,s.hero)-dist(b,s.hero))[0];}
 function aimHero(h,v){h.aim=v;h.face=v.x<-0.1?-1:v.x>0.1?1:h.face;h.dir=Math.abs(v.x)>Math.abs(v.y)*1.4?'side':Math.abs(v.x)>.3?(v.y<0?'back45':'front45'):v.y<0?'back':'front';}
-function projectile(s,e,d,kind='bolt',v=null,offset=0){const h=s.hero;v=v||unit(e.x-h.x,e.y-h.y);const perp={x:-v.y,y:v.x};s.bolts.push({x:h.x+v.x*26+perp.x*offset,y:h.y+v.y*26+perp.y*offset,vx:v.x*640,vy:v.y*640,t:.77,d,target:e,kind});}
+function projectile(s,e,d,kind='bolt',v=null,offset=0){const h=s.hero;v=v||unit(e.x-h.x,e.y-h.y);const perp={x:-v.y,y:v.x};s.bolts.push({x:h.x+v.x*26+perp.x*offset,y:h.y+v.y*26+perp.y*offset,vx:v.x*640,vy:v.y*640,t:.77,d,target:e,kind,owner:h});}
 const durations=[.38,.58,.55,.86],releases=[.13,.23,.10,.42];
 export function cast(s,k){
  if(!['explore','approach','boss'].includes(s.phase)||!Number.isInteger(k)||k<0||k>3)return false;
- const h=s.hero,cls=HEROES[h.char],cost=k?MANA_COST[k-1]:0;if(h.cool[k]>0||h.mp<cost||h.motion&&h.motion.elapsed<h.motion.release)return false;
+ const h=s.hero,cls=HEROES[h.char],cost=k?MANA_COST[k-1]:0;if(h.hp<=0||h.cool[k]>0||h.mp<cost||h.motion&&h.motion.elapsed<h.motion.release)return false;
  const near=nearest(s,k===0?cls.range:k===3?390:cls.range+80);
  h.mp-=cost;h.cool[k]=k?COOLDOWN[k-1]:(h.char==='luna'?.42:.5);
  const aim=near?unit(near.x-h.x,near.y-h.y):{...h.aim};aimHero(h,aim);
@@ -53,37 +55,53 @@ function release(s,a){
  if(k===3){const p=near||{x:h.x+v.x*100,y:h.y+v.y*100};targetList(s).filter(e=>dist(e,p)<240).forEach(e=>hurt(s,e,60,1));effect(s,p.x,p.y,h.char==='luna'?'dawn':h.char==='mimi'?'star-rain':'meteor',240,1.05,angle);}
 }
 function threat(s,b){
- const h=s.hero,pat=s.chapter.pattern==='final'?['pulse','cross','line','dash'][Math.floor(s.time/4)%4]:s.chapter.pattern;
+ const h=s.hero,pat=s.chapterOne?(b.hp<b.max*.3?'cross':'pulse'):s.chapter.pattern==='final'?['pulse','cross','line','dash'][Math.floor(s.time/4)%4]:s.chapter.pattern;
  if(pat==='line'||pat==='dash'){const v=unit(h.x-b.x,h.y-b.y);s.hazards.push({x:b.x,y:b.y,dx:v.x,dy:v.y,kind:'line',t:1.05,r:pat==='dash'?45:32,len:pat==='dash'?420:650});}
  else if(pat==='cross'){for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]])s.hazards.push({x:b.x,y:b.y,dx,dy,kind:'line',t:1.13,r:28,len:480});}
  else s.hazards.push({x:h.x,y:h.y,kind:'circle',t:1.1,r:98});
 }
 function hazardHits(a,h){if(a.kind==='circle')return hit(a,h,a.r+12);const x=h.x-a.x,y=h.y-a.y,d=x*a.dx+y*a.dy;return d>=-12&&d<=a.len+12&&Math.abs(x*a.dy-y*a.dx)<a.r+12;}
-export function step(s,dt,input={x:0,y:0,attack:false}){
- if(!['explore','approach','boss'].includes(s.phase))return;
- dt=clamp(dt,0,.05);s.time+=dt;const h=s.hero,cls=HEROES[h.char],before={x:h.x,y:h.y};
- h.cool=h.cool.map(t=>Math.max(0,t-dt));h.inv=Math.max(0,h.inv-dt);h.shield=Math.max(0,h.shield-dt);h.mp=Math.min(h.maxMp,h.mp+dt*6);
+function stepHero(s,dt,input,hero){
+ const primary=s.hero;s.hero=hero;const h=hero;if(h.hp<=0){h.move=0;s.hero=primary;return false;}const cls=HEROES[h.char],before={x:h.x,y:h.y};
+ h.cool=h.cool.map(t=>Math.max(0,t-dt));h.inv=Math.max(0,h.inv-dt);h.shield=Math.max(0,h.shield-dt);h.potionCd=Math.max(0,(h.potionCd||0)-dt);if(!s.chapterOne)h.mp=Math.min(h.maxMp,h.mp+dt*6);
  let x=Number(input.x)||0,y=Number(input.y)||0;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}
  h.move=l>.12?1:0;if(h.move){if(!h.motion)aimHero(h,unit(x,y));move(s,h,h.x+x*cls.speed*dt,h.y+y*cls.speed*dt);}
  if(h.dash){const a=h.dash,t=Math.min(a.left,dt);move(s,h,h.x+a.x*660*t,h.y+a.y*660*t);a.left-=t;if(s.time% .09<dt)effect(s,h.x,h.y,'wind',42,.28);if(a.left<=0){if(h.char==='luna')targetList(s).filter(e=>dist(e,h)<95).forEach(e=>hurt(s,e,20));h.dash=null;}}
  const moved=dist(before,h)>Math.max(.05,cls.speed*dt*.06);if(moved)h.walk+=dt;else h.move=0;
  if(h.motion){const a=h.motion;a.elapsed+=dt;if(!a.released&&a.elapsed>=a.release){a.released=true;release(s,a);}if(a.elapsed>=a.duration)h.motion=null;}
  if(input.attack)cast(s,0);
+ const active=moved||h.acted;h.acted=false;s.hero=primary;return active;
+}
+export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,{...(checkpoint||{}),wallet:s.twinWallet||checkpoint?.wallet},{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
+export function leaveRun(s){if(s.partner?.wallet)s.twinWallet={...s.partner.wallet};s.partner=null;s.vault={offer:null,notice:'cancelled'};}
+export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
+export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
+ if(!['explore','approach','boss'].includes(s.phase))return;
+ dt=clamp(dt,0,.05);s.time+=dt;const h=s.hero,p=s.partner;s.primary=h;
+ const moved=stepHero(s,dt,input,h),partnerMoved=p?stepHero(s,dt,partnerInput,p):false;
+ const live=[h,p].filter(a=>a&&a.hp>0);
+ if(!live.length){s.phase='lost';return;}
+ if(p){for(const a of [h,p])if(a.hp<=0&&live.some(b=>dist(a,b)<90)){a.revive=(a.revive||0)+dt;if(a.revive>=3){a.hp=Math.ceil(a.maxHp*.4);a.inv=3;a.revive=0;effect(s,a.x,a.y,'heal',100);}}else a.revive=0;}
+ const nearestHero=o=>live.reduce((a,b)=>dist(a,o)<=dist(b,o)?a:b);
+ const activeCamp=hero=>s.expedition.camps.some(c=>c.done<5&&dist(c,hero)<395);
+ const journalHero=(p&&p.hp>0&&activeCamp(p)&&(!activeCamp(h)||!moved&&partnerMoved))?p:h.hp>0?h:live[0];
+ s.hero=journalHero;
  if(s.phase==='explore'){
-  updateExpedition(s,dt,{moved,acted:h.acted,spawn:(x,y,i,elite,camp,page)=>enemy(s,x,y,i,elite,camp,page),effect});
+  updateExpedition(s,dt,{moved:journalHero===p?partnerMoved:moved,acted:false,spawn:(x,y,i,elite,camp,page)=>enemy(s,x,y,i,elite,camp,page),effect});
   // Runes can land close to a channel; relocate once to a demonstrably walkable spot.
   for(const c of s.expedition.camps)for(const a of c.runes)if(!a.safe){Object.assign(a,safePoint(s,a.x,a.y,c));a.safe=true;}
  }
- h.acted=false;
- for(const e of s.foes){if(e.hp<=0)continue;e.hitFlash=Math.max(0,e.hitFlash-dt);e.wind=Math.max(0,e.wind-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;const d=dist(e,h),away=Math.hypot(e.x-e.homeX,e.y-e.homeY);if(away>260||d>450&&away>8){const v=unit(e.homeX-e.x,e.homeY-e.y);move(s,e,e.x+v.x*85*dt,e.y+v.y*85*dt);}else if(d<310&&d>46){const v=unit(h.x-e.x,h.y-e.y);move(s,e,e.x+v.x*(e.elite?88:72)*dt,e.y+v.y*(e.elite?88:72)*dt);}e.clock-=dt;if(d<58&&e.clock<=0){e.wind=.3;heroHurt(s,e.attack);e.clock=1.4;}}
- for(const a of s.springs){if(!a.used&&s.time>1&&hit(a,h,65)&&(h.hp<h.maxHp-12||h.mp<h.maxMp-25)){a.used=true;h.hp=h.maxHp;h.mp=h.maxMp;effect(s,a.x,a.y,'heal',115);}}
+ s.hero=h;
+ for(const e of s.foes){if(e.hp<=0)continue;e.hitFlash=Math.max(0,e.hitFlash-dt);e.wind=Math.max(0,e.wind-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;const target=nearestHero(e),d=dist(e,target),away=Math.hypot(e.x-e.homeX,e.y-e.homeY);if(away>260||d>450&&away>8){const v=unit(e.homeX-e.x,e.homeY-e.y);move(s,e,e.x+v.x*85*dt,e.y+v.y*85*dt);}else if(d<310&&d>46){const v=unit(target.x-e.x,target.y-e.y);move(s,e,e.x+v.x*(e.elite?88:72)*dt,e.y+v.y*(e.elite?88:72)*dt);}e.clock-=dt;if(d<58&&e.clock<=0){e.wind=.3;{s.hero=target;heroHurt(s,e.attack);s.hero=h;}e.clock=1.4;}}
+ for(const a of s.springs){if(!s.chapterOne&&!a.used&&s.time>1&&hit(a,h,65)&&(h.hp<h.maxHp-12||h.mp<h.maxMp-25)){a.used=true;h.hp=h.maxHp;h.mp=h.maxMp;effect(s,a.x,a.y,'heal',115);}}
  if(s.phase==='explore'&&journeyComplete(s)){s.phase='approach';effect(s,s.map.boss.x,s.map.boss.y,'dawn',170,1);}
- if(s.phase==='approach'&&dist(h,s.map.boss)<s.map.arenaRadius){s.phase='boss';s.boss.clock=1.8;effect(s,s.boss.x,s.boss.y,'dawn',170,1);}
- if(s.phase==='boss'){const b=s.boss;b.hitFlash=Math.max(0,b.hitFlash-dt);b.stun=Math.max(0,b.stun-dt);b.clock-=dt;if(b.stun<=0){const d=dist(b,h);if(d>115&&d<800){const v=unit(h.x-b.x,h.y-b.y),nx=b.x+v.x*(62+s.index*4)*dt,ny=b.y+v.y*(62+s.index*4)*dt;if(Math.hypot(nx-s.map.boss.x,ny-s.map.boss.y)<s.map.arenaRadius-55)move(s,b,nx,ny);}if(b.clock<=0&&d<740){threat(s,b);b.clock=Math.max(2.25,3.5-s.index*.12)*(b.hp<b.max/2?.82:1);}}}
- for(const a of s.bolts){a.x+=a.vx*dt;a.y+=a.vy*dt;a.t-=dt;if(a.target&&a.target.hp>0&&hit(a,a.target,a.target===s.boss?55:28)){hurt(s,a.target,a.d);a.t=0;}}
+ if(s.phase==='approach'&&live.some(a=>dist(a,s.map.boss)<s.map.arenaRadius)){s.phase='boss';s.boss.clock=1.8;effect(s,s.boss.x,s.boss.y,'dawn',170,1);}
+ if(s.phase==='boss'){const b=s.boss;if(s.chapterOne&&b.hp<=b.max*.6&&!b.summoned){b.summoned=true;for(let j=0;j<2;j++){const e=enemy(s,b.x+(j?90:-90),b.y+105,0,false,2,1);e.x=b.x+(j?90:-90);e.y=b.y+105;e.homeX=e.x;e.homeY=e.y;s.foes.push(e);}}b.hitFlash=Math.max(0,b.hitFlash-dt);b.stun=Math.max(0,b.stun-dt);b.clock-=dt;if(b.stun<=0){const target=nearestHero(b),d=dist(b,target);if(d>115&&d<800){const v=unit(target.x-b.x,target.y-b.y),nx=b.x+v.x*(62+s.index*4)*dt,ny=b.y+v.y*(62+s.index*4)*dt;if(Math.hypot(nx-s.map.boss.x,ny-s.map.boss.y)<s.map.arenaRadius-55)move(s,b,nx,ny);}if(b.clock<=0&&d<740){s.hero=target;threat(s,b);s.hero=h;b.clock=Math.max(2.25,3.5-s.index*.12)*(b.hp<b.max/2?.82:1);}}}
+ for(const a of s.bolts){a.x+=a.vx*dt;a.y+=a.vy*dt;a.t-=dt;if(a.target&&a.target.hp>0&&hit(a,a.target,a.target===s.boss?55:28)){s.hero=a.owner||h;hurt(s,a.target,a.d);s.hero=h;a.t=0;}}
  s.bolts=s.bolts.filter(a=>a.t>0);
- for(const a of s.hazards){a.t-=dt;if(a.t<=0&&hazardHits(a,h))heroHurt(s,17+s.index*2);}
+ for(const a of s.hazards){a.t-=dt;if(a.t<=0)for(const target of live)if(hazardHits(a,target)){s.hero=target;heroHurt(s,17+s.index*2);s.hero=h;}}
  s.hazards=s.hazards.filter(a=>a.t>0);
  s.fx=s.fx.filter(a=>(a.t-=dt)>0);
+ if(h.hp<=0&&(!p||p.hp<=0)){s.phase='lost';return;}
  if(s.phase==='boss'&&s.boss.hp<=0){s.phase='won';s.hazards=[];s.bolts=[];effect(s,s.boss.x,s.boss.y,'heal',190);}
 }
