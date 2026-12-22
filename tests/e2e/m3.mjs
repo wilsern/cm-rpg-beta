@@ -1,6 +1,6 @@
 // M3 end-to-end checks: the 3D renderer in headless Chrome (software WebGL), switching 2D ⇄ 3D with the same save,
 // the 30 FPS cap and Low draw-call budget, tap-to-walk, battle, quality profiles, joystick/jump/camera, hero turning,
-// the no-WebGL fallback, and GLB loading (with a small TEST model made here, not the real characters).
+// the no-WebGL fallback, and the GLB heroes (the real files, a small TEST model made here, and missing files).
 // Real-tablet items (FPS on the realme Pad X, heat, battery) cannot be accepted from these runs.
 export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
   const tabs = [];
@@ -22,7 +22,7 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
     check('Parent Panel switches to 3D without restarting; same save, still playing', s3.kind === 'three' && s3.gl && s3.same === 'yes' && s3.playing && (await snap()) === before, JSON.stringify({ kind: s3.kind, gl: s3.gl, playing: s3.playing }));
     check('3D shows every monster and the hero', s3.seen.monsters === s3.mons && s3.mons >= 6 && s3.seen.hero?.visible, JSON.stringify({ monsters: s3.seen.monsters, of: s3.mons }));
     check('3D runs at most 30 frames a second, within Low’s budget of 60 draw calls', s3.st.fps <= 31 && s3.st.fps >= 10 && s3.st.calls <= 60 && s3.st.triangles <= 80000, JSON.stringify({ fps: s3.st.fps, calls: s3.st.calls, triangles: s3.st.triangles, scale: s3.st.scale }));
-    check('Without GLB files, Luna, Mimi and Coco are temporary models with a label', s3.seen.hero.temporary && Object.values(s3.st.heroes).every(v => v === 'temporary'), JSON.stringify(s3.st.heroes));
+    check('Luna, Mimi and Coco load as real models with all 8 clips', !s3.seen.hero.temporary && s3.seen.hero.clips.length === 8 && Object.values(s3.st.heroes).every(v => v === 'glb'), JSON.stringify([s3.st.heroes, s3.seen.hero]));
 
     // tap-to-walk on the 3D ground
     const box = await page.locator('#cv').boundingBox();
@@ -30,9 +30,14 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
     await page.mouse.click(box.x + box.width / 2 + 160, box.y + box.height / 2 + 10);
     await page.waitForTimeout(150);
     const tgt = await ev(() => [window.__cmrpg.G.hero.tx, window.__cmrpg.G.hero.ty]);
+    const clip1 = await page.waitForFunction(() => window.__cmrpg.render.active().seen().hero.clip === 'run', null, { timeout: 900 }).then(() => 'run', () => 'never ran');
     await page.waitForTimeout(900);
     const h1 = await ev(() => [window.__cmrpg.G.hero.x, window.__cmrpg.G.hero.y]);
     check('Tap-to-walk works in 3D (the tapped ground point becomes the target)', tgt[0] > h0[0] + 40 && h1[0] > h0[0] + 40, JSON.stringify({ from: h0.map(Math.round), target: tgt.map(Math.round), now: h1.map(Math.round) }));
+
+    await page.waitForFunction(() => window.__cmrpg.G.hero.tx == null, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(400);
+    const clip2 = await ev(() => window.__cmrpg.render.active().seen().hero.clip);
+    check('The hero runs while moving and stands still after arriving', clip1 === 'run' && clip2 === 'idle', JSON.stringify([clip1, clip2]));
 
     // battle from walking into a monster
     await ev(() => { const { G } = window.__cmrpg; G.hero.x = 900; G.hero.y = 700; G.hero.tx = null; G.hero.inv = 0; const m = G.mons.find(x => !x.boss); Object.assign(m, { x: 915, y: 705, rx: 915, ry: 705, hp: 30, max: 30 }); });
@@ -95,6 +100,16 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
     const noGl = await B.page.evaluate(() => [...document.querySelectorAll('.pp .badmsg')].some(e => /WebGL/.test(e.textContent)));
     check('Without WebGL the game stays in 2D and the Parent Panel says why', nb === 'canvas' && noGl && !B.page.errors.length, JSON.stringify({ nb, noGl }));
 
+    // ---- C0: hero files that cannot be read → labelled temporary models, the game keeps working ----
+    const M = await newPage({ serviceWorkers: 'block' }); tabs.push(M);
+    await M.page.route('**/assets/characters/3d/*.glb', r => r.fulfill({ status: 404, body: '' }));
+    await M.page.goto(BASE + '?test=1&renderer=three'); await hook(M.page);
+    await M.page.waitForFunction(() => { const s = window.__cmrpg.render.stats?.(); return s && Object.values(s.heroes).every(v => v === 'temporary'); }, null, { timeout: 15000 }).catch(() => {});
+    await M.page.click('[data-act="play"][data-arg="0"]'); await M.page.waitForTimeout(800);
+    const shown = await M.page.waitForFunction(() => window.__cmrpg.render.active().seen().hero?.visible, null, { timeout: 4000 }).then(() => true, () => false);   // the hero blinks just after starting
+    const miss = await M.page.evaluate(() => ({ st: window.__cmrpg.render.stats().heroes, hero: window.__cmrpg.render.active().seen().hero }));
+    check('If the hero files cannot be read, temporary models are used and the game goes on', miss.hero.temporary && shown && !M.page.errors.length, JSON.stringify(miss));
+
     // ---- C: a GLB placed in assets/characters/3d/ is loaded with its 8 clips (TEST model, not Mimi's real one) ----
     const glbB64 = await page.evaluate(async () => {
       const THREE = await import('three'); const { GLTFExporter } = await import('/node_modules/three/examples/jsm/exporters/GLTFExporter.js');
@@ -111,7 +126,7 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
     await C.page.waitForFunction(() => window.__cmrpg.render.rendererKind() === 'three' && window.__cmrpg.render.stats()?.heroes.mimi === 'glb', null, { timeout: 15000 }).catch(() => {});
     await C.page.click('[data-act="play"][data-arg="0"]'); await C.page.waitForTimeout(1200);
     const gl = await C.page.evaluate(() => ({ st: window.__cmrpg.render.stats().heroes, hero: window.__cmrpg.render.active().seen().hero }));
-    check('A GLB added to assets/characters/3d/ replaces the temporary model and plays its 8 clips (test model)', gl.st.mimi === 'glb' && gl.hero.char === 'mimi' && !gl.hero.temporary && gl.hero.clips.length === 8 && gl.st.luna === 'temporary', JSON.stringify(gl));
+    check('A GLB added to assets/characters/3d/ is used for its hero with its 8 clips (test model)', gl.st.mimi === 'glb' && gl.hero.char === 'mimi' && !gl.hero.temporary && gl.hero.clips.length === 8 && gl.st.luna === 'glb', JSON.stringify(gl));
     check('No page errors with a GLB hero', !C.page.errors.length, C.page.errors.join(' | '));
   } finally { for (const t of tabs) await t.ctx.close().catch(() => {}); }
 }

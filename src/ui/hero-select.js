@@ -37,25 +37,25 @@ export function openMenu() {
 }
 
 // Each hero preview turns 360° with a finger (M3). 2D: the five sprite views; 3D: the hero's model
-// (the GLB when it exists, otherwise the temporary model, which is labelled).
+// (the GLB; if it cannot be read, the temporary model, which is labelled).
 const yaw = [0, 0];
 function drawPreview(cn) {
   const i = +cn.dataset.pv, c = cn.getContext('2d'), p = G.store.players[i], g = c.createRadialGradient(100, 110, 10, 100, 100, 140);
   c.setTransform(1, 0, 0, 1, 0, 0); g.addColorStop(0, '#5a4a6a'); g.addColorStop(1, '#0c0907'); c.fillStyle = g; c.fillRect(0, 0, 200, 200);
   if (rendererKind() === 'three' && active().renderPreview) {
-    const temp = active().renderPreview(c, p.char, yaw[i]);
-    if (temp) { c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffb0a0'; c.fillText(t('r3.temp'), 100, 194); }
-    cn.dataset.view = 'model'; return true;
+    const temp = active().renderPreview(c, p.char, yaw[i]), loading = temp && active().status?.()[p.char] === 'loading';
+    if (temp && !loading) { c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffb0a0'; c.fillText(t('r3.temp'), 100, 194); }
+    cn.dataset.view = 'model'; return !loading;   // draw again once the model has loaded
   }
   const v = viewForYaw(yaw[i]), dir = v.v === 'sideR' || v.v === 'sideL' ? 'side' : v.v, face = v.v === 'sideL' || v.mirror ? -1 : 1;
   drawHero(c, 100, 182, p, 0, face, 1.65, dir);
   cn.dataset.view = v.v + (v.mirror ? '-m' : '');
-  return spritesReady(p.char);
+  return spritesReady(p.char) && !(G.store.settings.renderer === 'three' && rendererKind() !== 'three');   // 3D is still starting: draw again
 }
 function drawPreviews(tries = 0) {
   let missing = false;
   document.querySelectorAll('[data-pv]').forEach(cn => { if (!drawPreview(cn)) missing = true; });
-  if (missing && tries < 20 && G.mode === 'modal') setTimeout(() => drawPreviews(tries + 1), 150);
+  if (missing && tries < 40 && G.mode === 'modal') setTimeout(() => drawPreviews(tries + 1), 150);
 }
 function wireTurning() {
   document.querySelectorAll('[data-pv]').forEach(cn => {

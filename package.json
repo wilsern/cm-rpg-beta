@@ -1,6 +1,6 @@
 {
   "name": "cm-rpg",
-  "version": "2.2.3-netfix",
+  "version": "2.14.0-chapter5-heroes3d-beta.1",
   "private": true,
   "description": "小勇士大冒险 V2 — learning RPG for two tablets (standalone PWA). No build step: plain ES modules.",
   "type": "module",
