@@ -25,7 +25,7 @@ export const net = {
     onStatus: (st, n, reason) => statusChanged(st, n, reason),
     onOpen: () => { if (net.role === 'host') hostOnOpen(); else guestOnOpen(net); },
     onClose: () => { net.partner = null; if (net.role === 'guest') guest.ready = false; },
-    onMsg: m => { if(m.t.startsWith('saga-')){if(!net.clash&&(net.role==='host'?host.ready:guest.ready))sagaWire.receive?.(m,net.role);return;} if (net.role === 'host') hostOnMsg(m, net); else if (net.role === 'guest') guestOnMsg(m, net); }
+    onMsg: m => { if(m.t.startsWith('saga-')){if(!net.clash&&(net.role==='host'?host.ready:guest.ready)){if(sagaWire.receive)sagaWire.receive(m,net.role);else if(net.role==='host'&&m.t==='saga-input')net.pm.send({t:'saga-closed',run:m.run});}return;} if (net.role === 'host') hostOnMsg(m, net); else if (net.role === 'guest') guestOnMsg(m, net); }
   }),
   setPartner(h) { if (!h) return; const o = net.partner; net.partner = Object.assign(o || { rx: h.x, ry: h.y, walk: 0 }, h, { at: performance.now() }); if (!o) render(); },
   myPose() {

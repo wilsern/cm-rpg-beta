@@ -34,9 +34,16 @@ try{
  // then resumes the same run when the guest reconnects, without duplicating supplies.
  await b.evaluate(()=>window.__cmrpg.session.net.pm.muteForTest(7000));
  await a.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Waiting for twin',null,{timeout:10000});
+ await a.locator('[data-skill="1"]').tap();assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);
  for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:35000});
  assert.equal(await a.locator('[data-potion="red"] b').innerText(),'1');
  assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
- assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, reconnect without duplicate supplies, guest exits, host continues');
+ // Rejoin and let the host exit first. The guest returns to the chapter book,
+ // rather than staying forever in an abandoned run.
+ await b.click('[data-act="sagaInfo"][data-arg="0"]');await b.click('[data-act="sagaStart"]');
+ await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
+ await a.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="0"]');
+ assert.equal(await b.locator('#sagaArena').count(),0);
+ assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, reconnect without duplicate supplies, guest exits, host continues, pause blocks skills, host exit safely closes guest run');
 }finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}

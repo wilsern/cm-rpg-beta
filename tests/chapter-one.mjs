@@ -31,3 +31,8 @@ assert(offerVault(v,'guest','swap',5));assert(respondVault(v,'host',v.vault.offe
 const cp=expeditionCheckpoint(v),saved={char:'luna'};assert(saveJourney(saved,cp));const restored=createRun(0,'luna',readJourney(saved,0),{chapterOne:true});assert.deepEqual(joinRun(restored,'mimi').wallet,t.wallet);
 assert(offerVault(v,'host','red',10));assert(!respondVault(v,'guest',v.vault.offer.id,true,21000,()=>true));
 console.log('PASS Friendship Vault: recipient confirmation, rejected duplicate, save rollback, gold gift, potion swap, paired checkpoint restore and expiry');
+
+assert.deepEqual(cleanSagaMessage({t:'saga-closed',run:'test-run'}),{t:'saga-closed',run:'test-run'});
+assert.equal(cleanSagaMessage({t:'saga-leave'}),null);
+assert.equal(cleanSagaMessage({...msg,payload:JSON.stringify({...JSON.parse(msg.payload),chapterOne:false})}),null);
+console.log('PASS closed/leave run identity and snapshot field allowlist');
