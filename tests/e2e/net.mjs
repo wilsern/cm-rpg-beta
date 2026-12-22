@@ -113,7 +113,7 @@ export async function netChecks({ newPage, BASE, check, waitQ, answerRight, hook
     for (const t of [A, B]) await net(t, () => { const { G, dg } = window.__cmrpg; G.store.players[G.store.cur].stage = 2; document.querySelector('[data-act="run"]')?.click(); });
     await A.page.waitForTimeout(400);
     await net(A, () => { const { G } = window.__cmrpg; G.hero.x = 152; G.hero.y = 745; G.hero.atDock = false; G.hero.tx = 92; G.hero.ty = 756; });
-    await A.page.waitForSelector('[data-act="sail"]', { timeout: 5000 }); await A.page.click('[data-act="sail"]');
+    await A.page.waitForSelector('[data-act="sail"][data-arg="island"]', { timeout: 5000 }); await A.page.click('[data-act="sail"][data-arg="island"]');
     const offer = await B.page.waitForSelector('[data-act="sail"][data-arg="island"]', { timeout: 5000 }).then(() => true).catch(() => false);
     const offerTxt = await net(B, () => document.querySelector('.card .lead')?.textContent || '');
     if (offer) await B.page.click('[data-act="sail"][data-arg="island"]');
@@ -142,7 +142,7 @@ export async function netChecks({ newPage, BASE, check, waitQ, answerRight, hook
     check('Two tablets: each child plays only the hero they chose; no other hero follows (host or guest)', fol.every(f => f.length === 0), JSON.stringify(fol));
     // A sails home alone; B stays: they stay connected and no longer see each other's hero
     await net(A, () => { const { G, island } = window.__cmrpg; G.imons = []; G.hero.x = island.IDOCK.x + 40; G.hero.y = island.IDOCK.y - 40; G.hero.atDock = false; G.hero.tx = island.IDOCK.x; G.hero.ty = island.IDOCK.y; });
-    await A.page.waitForSelector('[data-act="sail"]', { timeout: 5000 }); await A.page.click('[data-act="sail"]');
+    await A.page.waitForSelector('[data-act="sail"][data-arg="forest"]', { timeout: 5000 }); await A.page.click('[data-act="sail"][data-arg="forest"]');
     const offer2 = await B.page.waitForSelector('[data-act="sail"][data-arg="forest"]', { timeout: 5000 }).then(() => true).catch(() => false);
     if (offer2) await B.page.click('[data-act="close"]');
     await B.page.waitForTimeout(800);

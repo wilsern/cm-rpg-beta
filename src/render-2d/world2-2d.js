@@ -112,11 +112,12 @@ export function drawWorld2(ctx,cw,ch,dpr,scale){
   const h=G.hero,comp=activePet(p);
   if(comp){const x=h.x-(h.face||1)*48,y=h.y+12,hh=43+petEvolution(comp.pet)*8;add(y,()=>{ell(ctx,x,y,17,5,'rgba(20,40,25,.25)');sprite(ctx,'pets',comp.species.id,x,y-Math.abs(Math.sin(G.T*5))*4,hh,h.face<0,1+Math.sin(G.T*5)*.035);});labels.push(()=>label(ctx,comp.pet.name||comp.species.name[lang],x,y+17,'#eaffce',13));}
   const fx=G.w2Strike,age=fx?G.T-fx.start:10,lunge=age>=0&&age<.4&&fx.char==='luna'?Math.sin(age/.4*Math.PI)*18:0;
-  add(h.y,()=>drawHero(ctx,h.x+lunge,h.y-(h.jz||0),p,h.walk,h.face,1,h.dir||'front'));
+  const motion=age>=0&&age<.5?{kind:0,elapsed:age,duration:.5}:null;   // the strike's own move
+  add(h.y,()=>drawHero(ctx,h.x+lunge,h.y-(h.jz||0),p,h.walk,h.face,1,h.dir||'front',{motion}));
   labels.push(()=>label(ctx,p.name,h.x,h.y-103,'#fff0c0',16));
  }
  const pt=G.partner&&G.partner.p&&G.partner.a==='world2'&&performance.now()-G.partner.at<3000?G.partner:null;
- if(pt&&visible(pt.rx,pt.ry)){add(pt.ry,()=>drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front'));labels.push(()=>label(ctx,pt.n,pt.rx,pt.ry-103,'#c9e9ff',15));}
+ if(pt&&visible(pt.rx,pt.ry)){add(pt.ry,()=>drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front',{}));labels.push(()=>label(ctx,pt.n,pt.rx,pt.ry-103,'#c9e9ff',15));}
  ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.draw();if(G.w2Strike)strike(ctx,G.w2Strike);
  for(const q of G.parts){if(!visible(q.x,q.y))continue;ctx.globalAlpha=Math.max(0,1-q.t/q.l);ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,q.s,q.s);}
  ctx.globalAlpha=1;for(const l of labels)l();

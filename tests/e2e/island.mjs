@@ -12,15 +12,17 @@ export async function islandChecks({ newPage, BASE, check, hook }) {
 
     // 1. locked at stage 1
     await toDock(); await page.waitForTimeout(900);
-    const locked = await ev(() => ({ modal: !document.getElementById('modal').hidden, fx: window.__cmrpg.G.fx.map(f => f.txt), area: window.__cmrpg.G.area }));
+    // In the beta (betaDirectWorld2) the pier already offers World 2, so there the island button must be missing.
+    const locked = await ev(() => ({ beta: self.CM_BUILD.betaDirectWorld2 === true, island: !!document.querySelector('[data-act="sail"][data-arg="island"]'), modal: !document.getElementById('modal').hidden, fx: window.__cmrpg.G.fx.map(f => f.txt), area: window.__cmrpg.G.area }));
     const lockTxt = await ev(() => window.__cmrpg.i18n.t('float.boatLocked'));
-    check('Island: the boat stays locked until the stage 1 boss is beaten', !locked.modal && locked.area === 'forest' && locked.fx.includes(lockTxt), JSON.stringify(locked));
+    check('Island: the boat stays locked until the stage 1 boss is beaten', locked.area === 'forest' && !locked.island && (locked.beta ? locked.modal : !locked.modal && locked.fx.includes(lockTxt)), JSON.stringify(locked));
+    if (locked.modal) { await page.click('#card [data-act="close"]'); await page.waitForTimeout(200); }
 
     // 2. open after stage 1: sail
     await ev(() => { window.__cmrpg.G.store.players[0].stage = 2; window.__cmrpg.G.hero.atDock = false; });
     await page.waitForTimeout(100); await toDock();
     await page.waitForFunction(() => !document.getElementById('modal').hidden && document.querySelector('[data-act="sail"]'), null, { timeout: 5000 });
-    await page.click('[data-act="sail"]'); await page.waitForTimeout(400);
+    await page.click('[data-act="sail"][data-arg="island"]'); await page.waitForTimeout(400);
     const there = await ev(() => { const { G, island } = window.__cmrpg; const s = JSON.parse(localStorage.getItem('cm-beta-rpg-save-v2')); return { area: G.area, x: G.hero.x, y: G.hero.y, saved: s.players[0].area, ax: island.IARRIVE.x, ay: island.IARRIVE.y, mode: G.mode }; });
     check('Island: after stage 1 the boat sails to Paradise Island and the save remembers it', there.area === 'island' && there.saved === 'island' && there.x === there.ax && there.y === there.ay && there.mode === 'play', JSON.stringify(there));
 
@@ -58,7 +60,7 @@ export async function islandChecks({ newPage, BASE, check, hook }) {
     // 8. sail back to the forest (in 3D)
     await toDock();
     await page.waitForFunction(() => !document.getElementById('modal').hidden && document.querySelector('[data-act="sail"]'), null, { timeout: 5000 });
-    await page.click('[data-act="sail"]'); await page.waitForTimeout(1200);
+    await page.click('[data-act="sail"][data-arg="forest"]'); await page.waitForTimeout(1200);
     const back = await ev(() => { const { G } = window.__cmrpg; const s = window.__cmrpg.render.active().seen(); return { area: G.area, saved: JSON.parse(localStorage.getItem('cm-beta-rpg-save-v2')).players[0].area, x: G.hero.x, y: G.hero.y, forest: s.forest, island: s.island, mons: s.monsters }; });
     check('Island: the boat sails back to the forest pier, where the monsters are again', back.area === 'forest' && back.saved === 'forest' && back.forest && !back.island && back.mons > 0 && Math.hypot(back.x - 200, back.y - 740) < 1, JSON.stringify(back));
     await ev(() => window.__cmrpg.render.useRenderer('canvas'));

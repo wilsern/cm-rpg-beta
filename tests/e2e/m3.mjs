@@ -44,7 +44,24 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
     await page.waitForSelector('#fcv', { timeout: 4000 }).catch(() => {});
     const bat = await ev(() => { const c = document.getElementById('fcv'); if (!c) return null; const d = c.getContext('2d').getImageData(125, 120, 1, 1).data; return { foe: !!window.__cmrpg.G.foe, px: d[3] }; });
     check('Walking into a monster in 3D starts the quiz battle', bat && bat.foe && bat.px > 0, JSON.stringify(bat));
-    if (bat) { await waitQ(page); await page.click('[data-act="run"]'); await page.waitForTimeout(400); }
+    // the hero stands beside the monster in the battle picture and acts out the answers
+    if (bat) {
+      await waitQ(page); await ev(() => { window.__heroBefore = JSON.stringify(window.__cmrpg.G.store.players[0]); });   // put back after the test battle, so the later save checks still compare
+      const clipNow = () => ev(() => window.__cmrpg.render.active().seen().battle?.clip);
+      const seesClip = c => page.waitForFunction(c => window.__cmrpg.render.active().seen().battle?.clip === c, c, { timeout: 3000 }).then(() => true, () => false);
+      const reply = right => ev(right => { const q = window.__cmrpg.quiz.currentQ(); [...document.querySelectorAll('.ans .a')].find(b => (q.choices[+b.dataset.i] === q.ans) === right).click(); }, right);
+      const st = await seesClip('idle'), hp0 = await ev(() => window.__cmrpg.G.foe.hp);
+      await reply(true); const at = await seesClip('attack'), hp1 = await ev(() => window.__cmrpg.G.foe.hp), back = await seesClip('idle');
+      check('3D battle: the hero stands by, attacks on a right answer and returns; the damage counts at once', st && at && back && hp1 < hp0, JSON.stringify({ st, at, back, hp: [hp0, hp1] }));
+      await waitQ(page); const life0 = await ev(() => { const p = window.__cmrpg.G.store.players[0]; p.hp = 5; for (const k of ['helm', 'armor', 'shield']) p.eq[k] = null; return p.hp; });
+      await reply(false); const hurt = await seesClip('hit'), life1 = await ev(() => window.__cmrpg.G.store.players[0].hp);
+      check('3D battle: a wrong answer shows the hero being hit, one heart less', hurt && life1 === life0 - 1, JSON.stringify({ hurt, life: [life0, life1] }));
+      await page.waitForTimeout(2300); await waitQ(page); await ev(() => { window.__cmrpg.G.store.players[0].power = 5; window.__cmrpg.battle.bhud(); document.getElementById('spBtn').click(); });
+      await reply(true); const spec = await seesClip('special'); await page.waitForTimeout(1800); await waitQ(page);
+      await ev(() => { window.__cmrpg.G.foe.hp = 1; }); await reply(true); const won = await seesClip('victory'); await page.waitForFunction(() => window.__cmrpg.G.mode === 'play' || document.querySelector('[data-act="close"],[data-act="equip"]'), null, { timeout: 5000 }).catch(() => {});
+      check('3D battle: the armed special plays its own move, and winning shows the hero celebrating', spec && won, JSON.stringify({ spec, won, clip: await clipNow() }));
+      await ev(() => { if (!document.getElementById('modal').hidden) document.querySelector('[data-act="close"]')?.click(); const { G, saveMgr } = window.__cmrpg; G.drops = []; Object.assign(G.store.players[0], JSON.parse(window.__heroBefore)); saveMgr.save(); }); await page.waitForTimeout(300);
+    }
 
     // quality profiles
     await openPanel();

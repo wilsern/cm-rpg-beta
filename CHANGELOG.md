@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.12.3-heroes-world2-beta.1 — 2026-12-22 — The new heroes move in World 2
+
+### New
+
+- Luna, Mimi and Coco in Guardian Saga, the Enchanted Forest and the World 2 rooms are now animated pictures filmed from the approved Blender heroes: standing, running, the basic attack, the three skills and resting when down. Both tablets show them, for the own hero and for the twin. No 3D mode is needed.
+- The painted heroes stay as the fallback: if any picture of a hero cannot be loaded, that hero is drawn as before.
+
+### Notes
+
+- Only the pictures changed. Damage, timing, reach, rewards, saves and the two-tablet messages are the same.
+- The offline download grows by about 2.5 MB (126 files). A tablet loads one hero's pictures when that hero is first drawn.
+- World 1 and the World 2 menus keep their own hero pictures. Sizes, timing and directions: `docs/hero-sheets.md`.
+
+### Tests
+
+- New: `tests/hero-sheets.mjs` and `tests/e2e/hero-sheets.mjs`.
+
+## 2.12.2-fixes-beta.1 — 2026-12-22 — Freeze and display fixes
+
+### Fixed
+
+- **Guardian Saga, tablet B disappears** (flat battery, app closed, asleep): tablet A no longer stays on "Waiting for twin". After 15 seconds it offers "Continue alone"; the chapter goes on from the same moment and the twin's gold and potions are kept. The twin can join again, after a restart or by simply waking the tablet. Short Wi-Fi gaps still pause and resume as before.
+- **Guardian Saga, tablet A disappears:** when reconnecting has failed, tablet B gets the usual "Try again / Play alone" choice instead of waiting for ever.
+- **Cut-off pictures in World 2:** the picture sheets are now cut at exact places instead of by an even grid, which left a slice of the next picture under flowers, mushrooms, crystals and the Thorn Beetle and trimmed the Heart Tree, the cottage, the ruin and the Shadow Thorn King.
+- The "Move · hold attack" hint is no longer hidden behind the potion buttons.
+
+### Tests
+
+- New: `tests/e2e/saga-twin-lost.mjs` (two tablets) and `tests/world2-sheets.mjs`. The island checks now press the island's own boat button, so the main suite also passes with the beta's World 2 shortcut.
+
+## 2.12.1-battle3d-beta.1 — 2026-12-22 — The 3D heroes attack in battle
+
+### New (3D mode)
+
+- The hero now stands beside the monster in the battle picture. **Right answer:** Luna runs in and slashes, Mimi shoots an arrow, Coco casts a bolt; the monster lights up when the blow lands. **Special:** the hero's special move. **Wrong answer:** the monster lunges and the hero is hit; at the last heart the hero sits down tired. **Win:** the monster fades and the hero celebrates.
+- While the battle window is open, the world behind it is drawn 10 times a second instead of 30.
+
+### Not changed
+
+- Questions, damage, rewards, timing and saves. The 2D battle picture, World 2 and Guardian Saga. If a hero file cannot be read, the battle picture shows the monster alone, as before.
+- Speed, heat and battery on the real tablets have not been measured.
+
 ## 2.12.0-heroes3d-beta.1 — 2026-12-22 — 3D models of Luna, Mimi and Coco
 
 ### New

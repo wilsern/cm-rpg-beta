@@ -13,12 +13,12 @@ permissions:
 jobs:
   saga:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
+      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/hero-sheets.mjs && node tests/world2-sheets.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
       - run: node tests/e2e/saga-waves.mjs && node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/chapter-two.mjs && node tests/e2e/chapter-two-coop.mjs && node tests/e2e/chapter-three.mjs && node tests/e2e/chapter-three-coop.mjs && node tests/e2e/chapter-four.mjs && node tests/e2e/chapter-four-coop.mjs && node tests/e2e/chapter-five.mjs && node tests/e2e/chapter-five-coop.mjs && node tests/e2e/world2-room-map.mjs
@@ -48,3 +48,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
       - run: node tests/e2e/world2-expedition.mjs && node tests/e2e/world2-twin-room.mjs && node tests/e2e/world2-rooms.mjs && node tests/e2e/world2-painted.mjs && node tests/e2e/pet-care.mjs && node tests/e2e/pet-house.mjs
+  heroes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/e2e/hero-sheets.mjs && node tests/e2e/saga-twin-lost.mjs

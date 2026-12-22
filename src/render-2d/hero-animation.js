@@ -1,7 +1,12 @@
-// Blender-export adapter. Only approved, packaged assets listed here are loaded.
-// Empty by design until the actual hero exports arrive; no missing-file requests.
-export const HERO_ANIMATION_ATLASES=Object.freeze({});
-const loaded=new Map();
+// Animated picture sheets of Luna, Mimi and Coco for World 2, filmed in Blender from the same models as the GLB files
+// (sources and settings: docs/hero-sheets.md). Only approved, packaged assets listed here are loaded.
+const CELL=160,FOOT=16;                          // square cells; the feet stand 16 px above the bottom edge
+const STAND={luna:128,mimi:115,coco:121};        // height of the standing hero in the cell, in px
+const DIRS=['front','front45','back45','back','sideL','sideR'];
+const STATES={idle:[8,4],run:[8,13.33],attack0:[8,12],attack1:[8,12],attack2:[8,12],attack3:[10,12],down:[1,1]};   // frames, fps
+export const HERO_ANIMATION_ATLASES=Object.freeze(Object.fromEntries(Object.keys(STAND).flatMap(char=>Object.entries(STATES).flatMap(([state,[frames,fps]])=>DIRS.map(dir=>
+ [`${char}/${state}/${dir}`,Object.freeze({path:`assets/characters/animated/${char}-${state}-${dir.toLowerCase()}.webp`,width:CELL,height:CELL,columns:frames,frames,fps})])))));
+const loaded=new Map(),asked=new Set(),ready=new Set();
 export function atlasSpecValid(a){
  return !!a&&typeof a.path==='string'&&/^assets\/characters\/animated\/[a-z0-9-]+\.webp$/.test(a.path)&&
  ['width','height','columns','frames'].every(k=>Number.isInteger(a[k])&&a[k]>0)&&
@@ -14,21 +19,33 @@ export function animationFrame(h,time,a){
  Math.max(0,Number.isFinite(time)?time:0)*a.fps;
  return h.motion&&h.hp>0?Math.floor(t):Math.floor(t)%a.frames;
 }
-export function loadHeroAnimations(){
- for(const [id,a] of Object.entries(HERO_ANIMATION_ATLASES)){
-  if(loaded.has(id)||!atlasSpecValid(a))continue;
-  const img=new Image();loaded.set(id,null);
-  img.onload=()=>{if(img.naturalWidth===a.width*a.columns&&img.naturalHeight===a.height*Math.ceil(a.frames/a.columns))loaded.set(id,img);};
+// Loads one hero's sheets the first time that hero is drawn. The painted hero stays until every sheet of that hero has
+// arrived, so the look never changes in the middle of a move; if a file fails, the painted hero simply stays.
+function ask(char){
+ if(asked.has(char)||!(char in STAND)||typeof Image==='undefined')return;asked.add(char);
+ const ids=Object.keys(HERO_ANIMATION_ATLASES).filter(id=>id.startsWith(char+'/'));let left=ids.length;
+ for(const id of ids){
+  const a=HERO_ANIMATION_ATLASES[id];if(!atlasSpecValid(a))continue;
+  const img=new Image();
+  img.onload=()=>{if(img.naturalWidth===a.width*a.columns&&img.naturalHeight===a.height*Math.ceil(a.frames/a.columns)){loaded.set(id,img);if(--left===0)ready.add(char);}};
   img.src=a.path;
  }
+}
+export function loadHeroAnimations(chars=[]){for(const c of chars)ask(c);}
+export const heroSheetsReady=char=>ready.has(char);
+// Draws one frame with the feet at x, y. height: the standing hero's height. h: {char, dir, face, hp, motion, move}.
+export function drawHeroFrame(c,h,x,y,height,time){
+ if(!ready.has(h.char)){ask(h.char);return false;}
+ const dir=h.dir==='side'?(h.face<0?'sideL':'sideR'):h.dir,id=h.char+'/'+key(h)+'/'+dir,a=HERO_ANIMATION_ATLASES[id],img=loaded.get(id);
+ if(!img)return false;
+ const i=animationFrame(h,time,a),k=height/STAND[h.char],w=a.width*k,hh=a.height*k;
+ c.save();c.translate(x,y);if((dir==='front45'||dir==='back45')&&h.face<0)c.scale(-1,1);
+ c.drawImage(img,i%a.columns*a.width,Math.floor(i/a.columns)*a.height,a.width,a.height,-w/2,-hh+FOOT*k,w,hh);c.restore();return true;
 }
 // Draw at exactly the current hero's foot anchor. Effects and damage are
 // handled separately by the existing simulation, not by the imported frames.
 export function drawImportedHero(c,h,time){
- const dir=h.dir==='side'?(h.face<0?'sideL':'sideR'):h.dir,id=h.char+'/'+key(h)+'/'+dir,a=HERO_ANIMATION_ATLASES[id],img=loaded.get(id);
- if(!img||!atlasSpecValid(a))return false;
- const i=animationFrame(h,time,a),height=105,w=height*a.width/a.height;
- c.save();c.translate(h.x,h.y);if((dir==='front45'||dir==='back45')&&h.face<0)c.scale(-1,1);
- if(h.inv>0)c.globalAlpha*=.76+Math.abs(Math.sin(time*14))*.24;
- c.drawImage(img,i%a.columns*a.width,Math.floor(i/a.columns)*a.height,a.width,a.height,-w/2,-height,w,height);c.restore();return true;
+ if(!ready.has(h.char)){ask(h.char);return false;}
+ c.save();if(h.inv>0)c.globalAlpha*=.76+Math.abs(Math.sin(time*14))*.24;
+ const done=drawHeroFrame(c,h,h.x,h.y,105,time);c.restore();return done;
 }
