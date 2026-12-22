@@ -255,7 +255,7 @@ export default {
   "done.go": "太棒了！",
   "talk.next": "下一句",
   "talk.ok": "好的！",
-  "btn.rooms": "任务房间",
+  "btn.rooms": "房间地图",
   "btn.map": "地图",
   "map.title": "天堂岛地图",
   "map.back": "回到游戏",

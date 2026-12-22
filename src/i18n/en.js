@@ -255,7 +255,7 @@ export default {
   "done.go": "Hooray!",
   "talk.next": "Next",
   "talk.ok": "OK!",
-  "btn.rooms": "Rooms",
+  "btn.rooms": "Room Map",
   "btn.map": "Map",
   "map.title": "Paradise Island map",
   "map.back": "Back to the game",

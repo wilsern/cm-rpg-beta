@@ -22,6 +22,7 @@ import { isSleeping, bedNow } from '../systems/bedtime.js';
 import { EXTRA_ROOMS } from './world2-expedition-data.js';
 import { openExtraRoom, payExtraRoom } from './world2-expedition.js';
 import { openTwinRoom } from './world2-twin-room.js';
+import { mapJournalHtml, mountRoomMap, selectMapRegion, zoomRoomMap, mapDragSuppressed, canMapTravel } from '../ui/world2-journal-map.js';
 
 const ROOM_BY_STAGE = W2_MISSION_ROOMS;
 const STORY_ROOM_ORDER = ['entrance','fairy','leaf1','leaf2','leaf3','ruins','leaf4','shadow-king'];
@@ -328,24 +329,25 @@ const canReplay=id=>STORY_ROOM_ORDER.includes(id)&&P().w2?.claimed?.includes(id)
 function openRoomJournal(tab='story'){
   if(G.area!=='world2'||!G.playing||isSleeping()||bedNow().active)return;
   active=null;puzzle=null;
-  const n=P().w2?.stage||0;
+  const n=world2State(P()).stage;
   const storyRows=STORY_ROOM_ORDER.map((id,i)=>{
-    const room=WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[id]),done=canReplay(id);
-    const status=done?local('Completed','Selesai','已完成'):i===n?local('Current mission — find the room on the forest map','Misi semasa — cari bilik di peta hutan','当前任务 — 在森林地图上寻找房间'):local('Locked','Terkunci','未解锁');
-    return `<div class="w2-journal-row"><span class="w2-journal-num">${i+1}</span><div><b>${esc(txt(room.name))}</b><small>${esc(status)}</small></div>${done?`<button type="button" class="btn2 small" data-act="w2Replay" data-arg="${id}">${esc(local('Replay','Ulang','重玩'))}</button>`:''}</div>`;
+    const room=WORLD2_STORY.rooms.find(r=>r.id===ROOM_BY_STAGE[id]),done=canReplay(id),current=i===n;
+    const status=done?'done':current?'current':'locked';
+    return `<div class="w2-map-check ${status}"><span class="w2-check-icon" aria-hidden="true">${done?'✓':current?'▶':i+1}</span><div><button type="button" class="w2-check-name" data-act="w2MapListPick" data-arg="${room.place}">${esc(txt(world2Chapter(id).title))}</button><small>${esc(txt(world2Chapter(id).goal))}</small>${done?`<button type="button" class="w2-map-room-action" data-act="w2Replay" data-arg="${id}">${esc(local('Replay','Ulang','重玩'))}</button>`:''}</div></div>`;
   }).join('');
   const extras=WORLD2_STORY.rooms.filter(r=>!Object.values(ROOM_BY_STAGE).includes(r.id));
   const doneCount=extras.filter(r=>world2State(P()).extraRooms.includes(r.id)||WORLD2_STORY.sideQuests.some(q=>q.room===r.id&&world2State(P()).sideQuests.includes(q.id))).length;
-  const extraRows=extras.map((r,i)=>{
+  const extraRows=extras.map(r=>{
     const side=WORLD2_STORY.sideQuests.find(s=>s.room===r.id),done=side?world2State(P()).sideQuests.includes(side.id):world2State(P()).extraRooms.includes(r.id);
     const unlocked=side?world2RoomOpen(P(),r.id):extraRoomOpen(P(),r.id);
-    const status=done?local('Completed — replay available','Selesai — boleh diulang','已完成，可以重玩'):unlocked?txt(r.feature):local('Locked','Terkunci','未解锁');
-    return `<div class="w2-journal-row"><span class="w2-journal-num">${i+1}</span><div><b>${esc(txt(r.name))}</b><small>${esc(status)}</small></div>${unlocked?`<button type="button" class="btn2 small" data-act="w2Optional" data-arg="${r.id}">${esc(done?local('Replay','Ulang','重玩'):local('Visit','Lawat','参观'))}</button>`:''}</div>`;
+    const status=done?'done':unlocked?'available':'locked';
+    return `<div class="w2-map-check ${status}"><span class="w2-check-icon" aria-hidden="true">${done?'✓':unlocked?'●':'–'}</span><div><button type="button" class="w2-check-name" data-act="w2MapListPick" data-arg="${r.place}">${esc(txt(r.name))}</button><small>${esc(unlocked?txt(r.feature):local('Locked','Terkunci','未解锁'))}</small>${unlocked?`<button type="button" class="w2-map-room-action" data-act="w2Optional" data-arg="${r.id}">${esc(done?local('Replay','Ulang','重玩'):local('Visit','Lawat','参观'))}</button>`:''}</div></div>`;
   }).join('');
   const twinUnlocked=twinRoomOpen(P());
-  const tabs=`<div class="w2-journal-tabs" role="group"><button class="btn2 ${tab==='story'?'selected':''}" data-act="w2JournalTab" data-arg="story">${local('Story','Cerita','主线')} · ${n}/8</button><button class="btn2 ${tab==='extra'?'selected':''}" data-act="w2JournalTab" data-arg="extra">${local('Explore','Teroka','探索')} · ${doneCount}/16</button><button class="btn2" data-act="w2TwinLaunch" ${twinUnlocked?'':'disabled'}>${local('Twin Trial','Ujian Kembar','姐妹挑战')}</button></div>`;
-  openModal(`<h2>${esc(local('Mission Rooms','Bilik Misi','任务房间'))}</h2>${tabs}<p class="lead">${tab==='story'?n+'/8':doneCount+'/16'} ${esc(local('completed','selesai','已完成'))}</p><div id="w2Journal">${tab==='story'?storyRows:extraRows}</div><p class="tip">${esc(local('Completed rooms can be replayed. Rewards and Spirit Leaves are collected only once.','Bilik selesai boleh diulang. Ganjaran dan Daun Roh hanya dikutip sekali.','已完成房间可以重玩，奖励和灵叶只能领取一次。'))}</p><div class="row"><button type="button" class="btn" data-act="close">${esc(local('Back to forest','Kembali ke hutan','返回森林'))}</button></div>`);
-  document.getElementById('modal')?.classList.add('world2-room');
+  const tabs=`<div class="w2-journal-tabs" role="group"><button class="btn2 ${tab==='story'?'selected':''}" data-act="w2JournalTab" data-arg="story" aria-pressed="${tab==='story'}">${local('Story','Cerita','主线')} · ${n}/8</button><button class="btn2 ${tab==='extra'?'selected':''}" data-act="w2JournalTab" data-arg="extra" aria-pressed="${tab==='extra'}">${local('Explore','Teroka','探索')} · ${doneCount}/16</button><button class="btn2" data-act="w2TwinLaunch" ${twinUnlocked?'':'disabled'}>${local('Twin Trial','Ujian Kembar','姐妹挑战')}${world2State(P()).twinRoom?' ✓':''}</button></div>`;
+  openModal(mapJournalHtml(tab,tabs,storyRows,extraRows,doneCount));
+  document.getElementById('modal')?.classList.add('world2-room','world2-map');
+  mountRoomMap();
 }
 if(typeof document!=='undefined')document.getElementById('brooms')?.addEventListener('click',()=>{if(G.mode==='play')openRoomJournal();});
 onAct('w2Replay',id=>{
@@ -368,6 +370,25 @@ function enterOptionalRoom(id){
 onAct('w2JournalTab',tab=>{if(fromJournal()&&['story','extra'].includes(tab))openRoomJournal(tab);});
 onAct('w2Optional',id=>{if(fromJournal())enterOptionalRoom(id);});
 onAct('w2TwinLaunch',()=>{if(fromJournal()&&twinRoomOpen(P()))openTwinRoom();});
+onAct('w2MapPick',id=>{if(fromJournal()&&!mapDragSuppressed())selectMapRegion(id);});
+onAct('w2MapListPick',id=>{if(fromJournal())selectMapRegion(id);});
+onAct('w2MapZoom',dir=>{if(fromJournal())zoomRoomMap(+dir);});
+onAct('w2RegionRoom',id=>{
+ if(!fromJournal())return;
+ const story=STORY_ROOM_ORDER.find(s=>ROOM_BY_STAGE[s]===id);
+ if(!story)return enterOptionalRoom(id);
+ if(!canReplay(story))return;
+ if(['entrance','fairy','ruins'].includes(story))openChapter(story,true);else startPuzzle(story,null,null,true);
+});
+// Like the Island map, only already visited places allow fast travel. No story or leaf reward is granted.
+onAct('w2MapTravel',id=>{
+ if(!fromJournal()||!canMapTravel(id))return;
+ const target=W2_PLACES.find(p=>p.id===id);if(!target)return;
+ closeModal();Object.assign(G.hero,{x:target.x,y:target.y,tx:null,ty:null,tk:null,inv:1.5,atDock:true});
+ lastPlace=lastLeaf=lastDoor=lastExtraDoor=lastPetStation=null;
+ burst(target.x,target.y-25,25,'#b7ed98',110,.8,3);
+});
+
 let lastExtraDoor=null;
 onAct('w2ExtraDoor',id=>{if(G.area==='world2'&&G.mode==='modal'&&G.playing&&!isSleeping()&&!bedNow().active&&id===lastExtraDoor&&extraRoomOpen(P(),id))enterOptionalRoom(id);});
 let lastPlace=null, lastLeaf=null, lastPetStation=null, lastPlayer=null;
