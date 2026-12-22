@@ -87,3 +87,23 @@ export function step(s,dt,input={x:0,y:0,attack:false}){
  s.fx=s.fx.filter(a=>(a.t-=dt)>0);
  if(s.phase==='boss'&&s.boss.hp<=0){s.phase='won';s.hazards=[];s.bolts=[];effect(s,s.boss.x,s.boss.y,'heal',190);}
 }
+
+// Chapter-one economy primitives. Opt-in until the shop, save and co-op UI are wired.
+export const POTIONS=Object.freeze({red:Object.freeze({price:10,restore:50}),blue:Object.freeze({price:12,restore:40})});
+export function createChapterWallet(saved={}){
+ const count=(v,fallback)=>Number.isSafeInteger(v)&&v>=0?Math.min(v,999999):fallback;
+ return {gold:count(saved.gold,0),red:count(saved.red,2),blue:count(saved.blue,1),xp:count(saved.xp,0),cooldown:0};
+}
+export function buyChapterPotion(wallet,kind,quantity=1){
+ if(!Object.hasOwn(POTIONS,kind)||!Number.isSafeInteger(quantity)||quantity<1||quantity>99)return false;
+ const cost=POTIONS[kind].price*quantity;
+ if(wallet.gold<cost||wallet[kind]+quantity>999999)return false;
+ wallet.gold-=cost;wallet[kind]+=quantity;return true;
+}
+export function useChapterPotion(wallet,hero,kind){
+ if(!Object.hasOwn(POTIONS,kind)||wallet[kind]<1||wallet.cooldown>0||hero.hp<=0)return false;
+ const field=kind==='red'?'hp':'mp',max=kind==='red'?'maxHp':'maxMp';
+ if(hero[field]>=hero[max])return false;
+ hero[field]=Math.min(hero[max],hero[field]+POTIONS[kind].restore);wallet[kind]--;wallet.cooldown=3;return true;
+}
+export function chapterLevel(wallet){return Math.min(5,1+Math.floor(wallet.xp/30));}
