@@ -22,6 +22,7 @@ const words={
  monster:['Go to the monster, then hold Attack','Dekati raksasa dan tahan Serang','靠近怪物，然后长按攻击'],
  attack:['Hold Attack!','Tahan Serang!','长按攻击！'],
  walk:['Keep moving around the camp','Terus bergerak di sekitar kem','继续在营地周围移动'],
+ wave:['More monsters are coming!','Raksasa lain datang!','更多怪物来了！'],
  boss:['Follow the lights to the boss','Ikut cahaya ke penjaga','跟随光点前往守卫'],
  shield:['Defeat the moon guards first!','Kalahkan pengawal bulan dahulu!','先击败月光守卫！'],
  bossAttack:['Attack the boss! Move out of red zones.','Serang penjaga! Elakkan zon merah.','攻击守卫！躲开红色区域。'],
@@ -58,6 +59,7 @@ export function missionGuide(s,ready=true){
  if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
  const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===1?'spore':'rune',rune);
  const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
+ if(c.elapsed<60&&c.started&&s.expedition.credit>0)return g('wave');
  return g('walk',patrol(s,c,h));
 }
 const GRID=48;
