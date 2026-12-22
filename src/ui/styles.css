@@ -448,3 +448,11 @@ canvas.pv{touch-action:none;cursor:grab}
 #sagaCoop{align-self:flex-start;color:#d8f4ff;background:#173843dc;border-radius:7px;padding:4px 6px;font-weight:700;font-size:12px}#sagaCoop:empty{display:none}
 .saga-hud-tools{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:240px}.saga-hud-tools #sagaCoop{flex-basis:100%;text-align:right;order:3}
 #sagaVault[hidden],#sagaVaultPanel[hidden]{display:none}#sagaVault{background:#624d86}#sagaVaultPanel{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);width:230px;background:#162b37f5;color:#fff0ca;border:1px solid #d0b982;padding:12px;border-radius:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;z-index:7}#sagaVaultPanel strong{align-self:center}#sagaVaultPanel p{grid-column:1/-1;font-size:12px;margin:2px}#sagaVaultPanel button{font-size:12px}#sagaVaultPanel button[data-close]{justify-self:end;min-height:28px}
+
+/* One clear instruction, spoken on demand, stays above the playfield. */
+.saga-guide{display:flex;align-items:center;justify-content:center;gap:6px;background:#152b36f0;border:1px solid #f6d68d;border-radius:10px;padding:3px 5px;color:#fff3c9;min-width:0}
+#sagaGuideText{font-size:clamp(12px,1.7vw,18px);line-height:1.2;font-weight:800;flex:1;min-width:0}
+#sagaGuideVoice{flex:none;width:42px;height:42px;border:1px solid #e8d39c;border-radius:9px;color:#fff5d6;background:#385352;padding:9px;touch-action:manipulation}
+#sagaGuideVoice svg{width:100%;height:100%}
+.saga-arena .guide-focus{outline:3px solid #ffe29a;outline-offset:2px;box-shadow:0 0 12px #ffe29a99}
+@media(max-width:700px){.saga-guide{padding:1px 4px;gap:3px}#sagaGuideVoice{width:34px;height:34px;padding:6px}#sagaGuideText{font-size:12px}.saga-objective>span{padding:1px;font-size:10px}}
