@@ -2,7 +2,7 @@
 // consumes supplies, advances a trial, or sends a multiplayer command.
 import {HEROES} from './chapters.js';
 import {isBlocked} from './realm-map.js';
-import {merchantNear,POTIONS} from './economy.js';
+import {merchantNear,merchants,POTIONS} from './economy.js';
 import {CAMP_RADIUS,TRIALS_PER_CAMP} from './expedition.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const nearest=(h,items)=>items.reduce((a,b)=>!a||distance(h,b)<distance(h,a)?b:a,null);
@@ -15,7 +15,7 @@ const words={
  blue:['Tap the blue mana potion','Tekan ramuan mana biru','点击蓝色法力药水'],
  buyRed:['Buy a red life potion','Beli ramuan nyawa merah','购买红色生命药水'],
  buyBlue:['Buy a blue mana potion','Beli ramuan mana biru','购买蓝色法力药水'],
- shop:['Follow the lights to the shop','Ikut cahaya ke kedai','跟随光点前往商店'],
+ shop:['Follow the lights to the potion merchant','Ikut cahaya ke pedagang ramuan','跟随光点寻找药水商人'],
  camp:['Follow the lights to Camp','Ikut cahaya ke Kem','跟随光点前往营地'],
  rune:['Walk onto the glowing rune','Berjalan ke rune bercahaya','走到发光的符文上'],
  water:['Collect the glowing water note','Kumpul nota air bercahaya','收集发光水音'],
@@ -45,7 +45,7 @@ export function missionGuide(s,ready=true){
   if(h.hp<h.maxHp*.45&&h.wallet.red)return g('red',null,'red');
   if(h.mp<18&&h.wallet.blue)return g('blue',null,'blue');
   const need=h.hp<h.maxHp*.5&&!h.wallet.red&&h.wallet.gold>=POTIONS.red.price?'red':h.mp<18&&!h.wallet.blue&&h.wallet.gold>=POTIONS.blue.price?'blue':null;
-  if(need&&s.phase!=='boss')return merchantNear(s,h)?g(need==='red'?'buyRed':'buyBlue',null,'buy-'+need):g('shop',nearest(h,[s.map.spawn,s.map.hub,...s.map.camps]));
+  if(need&&s.phase!=='boss')return merchantNear(s,h)?g(need==='red'?'buyRed':'buyBlue',null,'buy-'+need):g('shop',nearest(h,merchants(s)));
  }
  if(s.phase==='approach')return g('boss',s.map.boss);
  if(s.phase==='boss'){

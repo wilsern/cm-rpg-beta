@@ -10,7 +10,7 @@ try{
  await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://localhost:8765/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
- await page.evaluate(()=>{const {G,menu,i18n,saveMgr}=window.__cmrpg;G.store.players[0].saga={cleared:2};G.store.players[0].w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();});
+ await page.evaluate(()=>{const {G,menu,i18n,saveMgr}=window.__cmrpg;G.store.players[0].saga={cleared:2,journey:{chapter:2,char:'luna',trials:[0,0,0],wallet:{gold:50,red:2,blue:1,xp:0}}};G.store.players[0].w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();});
  await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.waitForSelector('#sagaBook');
  assert.equal(await page.locator('.saga-tile').count(),10);assert.equal(await page.locator('.saga-tile:disabled').count(),7);
@@ -24,6 +24,10 @@ try{
  assert.equal(await page.evaluate(()=>window.__guideUtterance.lang),'en-US');
  const guideBox=await page.locator('.saga-guide').boundingBox(),attackBox=await page.locator('[data-skill="0"]').boundingBox();assert(guideBox.y+guideBox.height<attackBox.y);
 
+ assert(await page.locator('#sagaTalk').isVisible());assert(!(await page.locator('.saga-merchant').isVisible()));
+ await page.locator('#sagaTalk').tap();await page.waitForSelector('.saga-merchant:not([hidden])');
+ await page.locator('[data-buy="red"]').tap();await page.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
+ assert.match(await page.locator('#sagaWallet').innerText(),/40 G/);await page.locator('#sagaShopClose').tap();
  assert.match(await page.locator('.saga-meter.mp span').innerText(),/MP 100\/100/);
  assert.equal(await page.locator('[data-skill]').count(),4);assert.match(await page.locator('#sagaJourneyTime').innerText(),/0:00\/15:00/);
  assert.equal(await page.locator('#sagaMini').count(),1);
@@ -39,6 +43,7 @@ try{
  await page.screenshot({path:'test-artifacts/chapter3-action-skill.png'});
  // A stable camera must actually scroll when the character leaves the first viewport.
  await page.keyboard.down('d');await page.waitForFunction(()=>Number(document.querySelector('#sagaCanvas').dataset.cameraX)>150,{},{timeout:10000});await page.keyboard.up('d');
+ assert(!(await page.locator('#sagaTalk').isVisible()));assert(!(await page.locator('.saga-merchant').isVisible()));
  await page.screenshot({path:'test-artifacts/chapter3-camera-scrolled.png'});
  await page.locator('.saga-minimap').tap();await page.waitForSelector('#sagaMapPanel:not([hidden])');
  assert.equal(await page.locator('#sagaJournalPanel .saga-page').count(),15);assert.match(await page.locator('#sagaJournalPanel').innerText(),/Recover the water notes/);const journey=await page.locator('#sagaCanvas').getAttribute('data-journey');const cam=await page.locator('#sagaCanvas').getAttribute('data-camera-x');await page.keyboard.down('d');await page.waitForTimeout(300);await page.keyboard.up('d');assert.equal(await page.locator('#sagaCanvas').getAttribute('data-camera-x'),cam);assert.equal(await page.locator('#sagaCanvas').getAttribute('data-journey'),journey);

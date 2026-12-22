@@ -5,6 +5,7 @@ import {playableChapter,claimChapter,saveJourney,readJourney} from '../src/saga/
 import {expeditionCheckpoint,pageNames} from '../src/saga/expedition.js';
 import {isBlocked} from '../src/saga/realm-map.js';
 import {missionGuide} from '../src/saga/guide.js';
+import {merchants,merchantNear,buyPotion,usePotion} from '../src/saga/economy.js';
 const p={char:'luna',saga:{cleared:2}};
 assert(playableChapter(p,2));assert(!playableChapter(p,3));assert.notDeepEqual(pageNames(1),pageNames(2));
 const s=createRun(2,'luna',{trials:[5,5,5],wallet:{gold:50,red:6,blue:6,xp:160}},{chapterOne:true});
@@ -22,3 +23,15 @@ s.boss.clock=0;step(s,.05);assert(s.hazards.some(a=>a.water&&a.kind==='circle'))
 assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,2).chapter,2);
 assert(claimChapter(p,2));assert(!claimChapter(p,2));assert(!playableChapter(p,3));
 console.log('PASS Chapter 3 river collisions, two shell phases, guide, partner echo collection, wire, water attacks, save and reward');
+
+for(let i=0;i<3;i++){
+ const shop=createRun(i,'luna',{wallet:{gold:100,red:1,blue:1,xp:0}},{chapterOne:true});
+ const h=shop.hero,npc=merchants(shop)[0],p2=joinRun(shop,'mimi',{wallet:{gold:100,red:1,blue:1,xp:0}});
+ assert(merchantNear(shop,h));assert(buyPotion(shop,'red',h));assert.equal(h.wallet.gold,90);
+ h.x=npc.x+250;h.y=npc.y;assert(!merchantNear(shop,h));assert(!buyPotion(shop,'blue',h));
+ assert.equal(h.wallet.gold,90);assert(merchantNear(shop,p2));assert(buyPotion(shop,'blue',p2));assert.equal(p2.wallet.gold,88);
+ h.hp=50;assert(usePotion(shop,'red',h));assert.equal(h.hp,100);
+ h.wallet.red=0;h.hp=30;h.potionCd=0;assert.equal(missionGuide(shop).kind,'shop');assert.deepEqual(missionGuide(shop).target,npc);
+ for(const a of merchants(shop))assert(!isBlocked(shop,a.x,a.y,22,true));
+}
+console.log('PASS visible merchant coordinates, proximity-only purchases, independent twin wallets, guide navigation, and use from backpack away from NPC');
