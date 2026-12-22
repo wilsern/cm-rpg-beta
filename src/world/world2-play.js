@@ -24,6 +24,9 @@ import { openExtraRoom, payExtraRoom } from './world2-expedition.js';
 import { openTwinRoom } from './world2-twin-room.js';
 import { mapJournalHtml, mountRoomMap, selectMapRegion, zoomRoomMap, mapDragSuppressed, canMapTravel } from '../ui/world2-journal-map.js';
 
+import { openSaga } from '../saga/ui.js';
+import { sagaProgress } from '../saga/chapters.js';
+
 const ROOM_BY_STAGE = W2_MISSION_ROOMS;
 const STORY_ROOM_ORDER = ['entrance','fairy','leaf1','leaf2','leaf3','ruins','leaf4','shadow-king'];
 const PLACE_BY_STAGE = { entrance:'entrance', fairy:'village', ruins:'ruins', 'shadow-king':'heart' };
@@ -344,7 +347,7 @@ function openRoomJournal(tab='story'){
     return `<div class="w2-map-check ${status}"><span class="w2-check-icon" aria-hidden="true">${done?'✓':unlocked?'●':'–'}</span><div><button type="button" class="w2-check-name" data-act="w2MapListPick" data-arg="${r.place}">${esc(txt(r.name))}</button><small>${esc(unlocked?txt(r.feature):local('Locked','Terkunci','未解锁'))}</small>${unlocked?`<button type="button" class="w2-map-room-action" data-act="w2Optional" data-arg="${r.id}">${esc(done?local('Replay','Ulang','重玩'):local('Visit','Lawat','参观'))}</button>`:''}</div></div>`;
   }).join('');
   const twinUnlocked=twinRoomOpen(P());
-  const tabs=`<div class="w2-journal-tabs" role="group"><button class="btn2 ${tab==='story'?'selected':''}" data-act="w2JournalTab" data-arg="story" aria-pressed="${tab==='story'}">${local('Story','Cerita','主线')} · ${n}/8</button><button class="btn2 ${tab==='extra'?'selected':''}" data-act="w2JournalTab" data-arg="extra" aria-pressed="${tab==='extra'}">${local('Explore','Teroka','探索')} · ${doneCount}/16</button><button class="btn2" data-act="w2TwinLaunch" ${twinUnlocked?'':'disabled'}>${local('Twin Trial','Ujian Kembar','姐妹挑战')}${world2State(P()).twinRoom?' ✓':''}</button></div>`;
+  const tabs=`<div class="w2-journal-tabs" role="group"><button class="btn saga-entry" data-act="w2Saga">${local('Guardian Saga','Saga Penjaga','守护者传奇')} · ${sagaProgress(P())}/10</button><button class="btn2 ${tab==='story'?'selected':''}" data-act="w2JournalTab" data-arg="story" aria-pressed="${tab==='story'}">${local('Story','Cerita','主线')} · ${n}/8</button><button class="btn2 ${tab==='extra'?'selected':''}" data-act="w2JournalTab" data-arg="extra" aria-pressed="${tab==='extra'}">${local('Explore','Teroka','探索')} · ${doneCount}/16</button><button class="btn2" data-act="w2TwinLaunch" ${twinUnlocked?'':'disabled'}>${local('Twin Trial','Ujian Kembar','姐妹挑战')}${world2State(P()).twinRoom?' ✓':''}</button></div>`;
   openModal(mapJournalHtml(tab,tabs,storyRows,extraRows,doneCount));
   document.getElementById('modal')?.classList.add('world2-room','world2-map');
   mountRoomMap();
@@ -367,6 +370,7 @@ function enterOptionalRoom(id){
  const cfg=EXTRA_ROOMS[id];
  if(cfg.kind==='battle')startPuzzle(cfg.waves[0],null,null,false,{room:id,wave:0});else openExtraRoom(id);
 }
+onAct('w2Saga',()=>{if(fromJournal())openSaga(openRoomJournal);});
 onAct('w2JournalTab',tab=>{if(fromJournal()&&['story','extra'].includes(tab))openRoomJournal(tab);});
 onAct('w2Optional',id=>{if(fromJournal())enterOptionalRoom(id);});
 onAct('w2TwinLaunch',()=>{if(fromJournal()&&twinRoomOpen(P()))openTwinRoom();});
