@@ -9,18 +9,18 @@ const hit=(a,b,r)=>dist(a,b)<r;
 function move(s,o,x,y){const hero=o===s.hero||o===s.partner;if(!isBlocked(s,x,o.y,18,hero))o.x=x;if(!isBlocked(s,o.x,y,18,hero))o.y=y;}
 // Find an open point near the desired landmark (important beside real bridge channels).
 function safePoint(s,x,y,center){if(!isBlocked(s,x,y,22))return {x,y};for(let r=20;r<185;r+=20){for(let i=0;i<12;i++){const a=i*Math.PI/6,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!isBlocked(s,xx,yy,22)&&Math.hypot(xx-center.x,yy-center.y)<330)return {x:xx,y:yy};}}return {x:center.x,y:center.y};}
-function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:0);return {...p,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
+function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:s.index===4&&s.chapterOne?8:0);return {...p,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
 export function createRun(index,char,checkpoint=null,options={}){
  const chapter=CHAPTERS[index],h=HEROES[char]||HEROES.luna,map=realmMap(index),expedition=makeExpedition(map,checkpoint);
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
  if(options.chapterOne){hero.wallet=cleanWallet(checkpoint?.wallet);hero.level=1;hero.potionCd=0;upgrade(hero);}
  const stones=map.camps.map((a,i)=>({...a,taken:expedition.camps[i].done===5}));
- return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,max:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,moonPhase:0,tidePhase:0,prismPhase:0,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
+ return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,max:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,moonPhase:0,tidePhase:0,prismPhase:0,emberPhase:0,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
 }
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0&&!s.boss.shielded?[s.boss]:[])];
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
 function hurt(s,e,d,stun=0){if(e.hp<=0||e===s.boss&&e.shielded)return;
- const floor=e===s.boss&&s.index===1&&s.chapterOne?(e.moonPhase===0?e.max*.65:e.moonPhase===1?e.max*.30:0):e===s.boss&&s.index===2&&s.chapterOne?(e.tidePhase===0?e.max*.70:e.tidePhase===1?e.max*.35:0):e===s.boss&&s.index===3&&s.chapterOne?(e.prismPhase===0?e.max*.70:e.prismPhase===1?e.max*.35:0):0;
+ const floor=e===s.boss&&s.index===4&&s.chapterOne?(e.emberPhase===0?e.max*.75:e.emberPhase===1?e.max*.40:0):e===s.boss&&s.index===1&&s.chapterOne?(e.moonPhase===0?e.max*.65:e.moonPhase===1?e.max*.30:0):e===s.boss&&s.index===2&&s.chapterOne?(e.tidePhase===0?e.max*.70:e.tidePhase===1?e.max*.35:0):e===s.boss&&s.index===3&&s.chapterOne?(e.prismPhase===0?e.max*.70:e.prismPhase===1?e.max*.35:0):0;
  e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.light?e.bonus||0:e.elite?5:3,e.light?e.bonus?2:0:e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,e.light?e.bonus||0:3,e.light?e.bonus?2:0:6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
 function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0&&!s.partner)s.phase='lost';}
 function nearest(s,range){return targetList(s).filter(e=>dist(e,s.hero)<=range).sort((a,b)=>dist(a,s.hero)-dist(b,s.hero))[0];}
@@ -58,6 +58,14 @@ function release(s,a){
 }
 function threat(s,b){
  const h=s.hero;
+ if(s.index===4&&s.chapterOne){
+  // Telegraph a sweeping flame lane and, in later phases, falling embers.
+  const a=Math.atan2(h.y-b.y,h.x-b.x);
+  for(const o of b.emberPhase===0?[0]:b.emberPhase===1?[-.38,.38]:[-.65,0,.65])
+   s.hazards.push({x:b.x,y:b.y,dx:Math.cos(a+o),dy:Math.sin(a+o),kind:'line',t:1.65,r:34,len:490,ember:true});
+  if(b.emberPhase>0)s.hazards.push({x:h.x,y:h.y,kind:'circle',t:1.8,r:85,ember:true});
+  return;
+ }
  if(s.index===3&&s.chapterOne){
   const a=Math.atan2(h.y-b.y,h.x-b.x),offsets=b.prismPhase===0?[0,Math.PI]:b.prismPhase===1?[-.6,.6]:[0,Math.PI/2,Math.PI,-Math.PI/2];
   for(const o of offsets)s.hazards.push({x:b.x,y:b.y,dx:Math.cos(a+o),dy:Math.sin(a+o),kind:'line',t:1.6,r:27,len:525,prism:true});
@@ -148,6 +156,20 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
   }
   if(b.shielded&&b.echo&&live.some(a=>dist(a,b.echo)<48)){
    effect(s,b.echo.x,b.echo.y,'heal',90,1);b.echo=null;b.shielded=false;b.clock=1.8;
+  }
+ }
+ if(s.index===4&&s.chapterOne){
+  const threshold=b.emberPhase===0?.75:b.emberPhase===1?.40:0;
+  if(!b.shielded&&threshold&&b.hp<=b.max*threshold+1e-7){
+   b.emberPhase++;b.shielded=true;b.clock=2.8;
+   const center=s.map.boss,angles=b.emberPhase===1?[Math.PI/2,Math.PI*1.5]:[0,Math.PI*2/3,Math.PI*4/3];
+   b.prisms=angles.map((a,id)=>({...safePoint(s,center.x+Math.cos(a)*216,center.y+Math.sin(a)*216,center),id,lit:false}));
+   effect(s,b.x,b.y,'shield',145,1);
+  }
+  if(b.shielded){
+   // Unlike the numbered crystal puzzle, cooling vents can be visited in any order.
+   for(const node of b.prisms)if(!node.lit&&live.some(a=>dist(a,node)<52)){node.lit=true;effect(s,node.x,node.y,'frost',90,1);}
+   if(b.prisms.length&&b.prisms.every(a=>a.lit)){b.shielded=false;b.clock=1.8;effect(s,b.x,b.y,'dawn',150,1);}
   }
  }
  if(s.index===3&&s.chapterOne){

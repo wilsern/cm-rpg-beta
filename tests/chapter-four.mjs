@@ -13,7 +13,7 @@ const partner=joinRun(s,'mimi');s.boss.hp=338;cast(s,0);for(let i=0;i<6;i++)step
 assert.equal(s.boss.hp,336);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,2);
 assert.equal(missionGuide(s).kind,'prism');assert.equal(missionGuide(s).target.id,0);
 assert.deepEqual(cleanSagaMessage(snapshot(s,'prism-test')).state.boss.prisms,s.boss.prisms);
-assert(!cleanSagaMessage({...snapshot(s,'prism-test'),chapter:4}));
+assert(!cleanSagaMessage({...snapshot(s,'prism-test'),chapter:5}));
 const touch=a=>{partner.x=a.x;partner.y=a.y;step(s,.05);};
 touch(s.boss.prisms[1]);assert(!s.boss.prisms[1].lit);
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,336);
@@ -21,5 +21,5 @@ for(const a of s.boss.prisms){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);ass
 assert(!s.boss.shielded);s.boss.hp=168;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,3);
 for(const a of s.boss.prisms){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);assert(a.lit);}
 assert(!s.boss.shielded);s.boss.clock=0;step(s,.05);assert(s.hazards.some(a=>a.prism&&a.kind==='circle'));assert(s.hazards.filter(a=>a.prism&&a.kind==='line').length>=4);
-assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,3).chapter,3);assert(claimChapter(p,3));assert(!claimChapter(p,3));assert(!playableChapter(p,4));
+assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,3).chapter,3);assert(claimChapter(p,3));assert(!claimChapter(p,3));assert(playableChapter(p,4));
 console.log('PASS Chapter 4 shield floors, ordered prism activation, twin activation, guide, wire, distinct attack, checkpoint and rewards');

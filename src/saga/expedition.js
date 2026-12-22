@@ -33,7 +33,14 @@ export const PRISM_PAGE_NAMES=[
  ['Clear the crystal mist','Hapuskan kabus kristal','驱散水晶迷雾'],
  ['Light the crystal vault','Nyalakan peti kristal','点亮水晶宝库']
 ];
-export const pageNames=i=>i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const EMBER_PAGE_NAMES=[
+ ['Scout the cinder pines','Tinjau pokok bara','侦察余烬松林'],
+ ['Recover the lost embers','Cari bara hilang','找回遗失余烬'],
+ ['Protect the lava crossing','Lindungi lintasan lava','守护熔岩渡口'],
+ ['Calm the fire spirits','Tenangkan roh api','安抚火焰精灵'],
+ ['Relight the sunstone','Nyalakan batu matahari','点亮太阳石']
+];
+export const pageNames=i=>i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
