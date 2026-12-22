@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
-import {PeerServer} from 'peer';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import {startServer} from '../../tools/serve.mjs';
-const server=await startServer(8763),peer=await new Promise(r=>PeerServer({port:9108,host:'127.0.0.1',path:'/'},r));
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
+const server=await startServer(8763);
+const peer=spawn(process.execPath,['--input-type=module','-e',"import {PeerServer} from 'peer'; PeerServer({port:9108,host:'127.0.0.1',path:'/'},()=>console.log('PEER_READY'));"],{stdio:['ignore','pipe','inherit']});
+const peerExit=once(peer,'exit');
+let browser;
 const errors=[];
 try{
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('PeerServer start timeout')),10000);let buf='';peer.stdout.on('data',d=>{buf+=d;if(buf.includes('PEER_READY')){clearTimeout(timeout);resolve();}});peer.once('error',e=>{clearTimeout(timeout);reject(e);});peer.once('exit',code=>{clearTimeout(timeout);reject(new Error('PeerServer exited '+code));});});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
  async function tablet(char,role){
   const ctx=await browser.newContext({viewport:{width:1200,height:800},hasTouch:true});await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:8763/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
@@ -26,5 +31,5 @@ try{
  await a.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='1');
  await b.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
- assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, guest exits, host continues');
-}finally{await browser.close();server.close();peer.close?.();}
+ assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, guest exits, host continues');
+}finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}
