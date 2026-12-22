@@ -30,6 +30,13 @@ try{
  await a.locator('#sagaVault').tap();await a.locator('[data-offer="red"]').tap();await b.waitForSelector('[data-response="yes"]');await b.locator('[data-response="yes"]').tap();
  await a.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='1');
  await b.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
+ // Simulate a Wi-Fi outage after the confirmed vault transfer. Host pauses,
+ // then resumes the same run when the guest reconnects, without duplicating supplies.
+ await b.evaluate(()=>window.__cmrpg.session.net.pm.muteForTest(7000));
+ await a.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Waiting for twin',null,{timeout:10000});
+ for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:35000});
+ assert.equal(await a.locator('[data-potion="red"] b').innerText(),'1');
+ assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
- assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, guest exits, host continues');
+ assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, reconnect without duplicate supplies, guest exits, host continues');
 }finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}
