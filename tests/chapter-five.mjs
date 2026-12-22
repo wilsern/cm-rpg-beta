@@ -14,14 +14,14 @@ const partner=joinRun(s,'mimi');s.boss.hp=425;cast(s,0);for(let i=0;i<6;i++)step
 assert.equal(s.boss.hp,420);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,2);
 assert.equal(missionGuide(s).kind,'vent');assert(guideText(missionGuide(s),'zh').includes('冷却'));
 assert.deepEqual(cleanSagaMessage(snapshot(s,'ember-test')).state.boss.prisms,s.boss.prisms);
-assert(!cleanSagaMessage({...snapshot(s,'ember-test'),chapter:5}));
+assert(!cleanSagaMessage({...snapshot(s,'ember-test'),chapter:6}));
 const touch=a=>{partner.x=a.x;partner.y=a.y;step(s,.05);};
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,420);
 for(const a of [...s.boss.prisms].reverse()){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);assert(a.lit);}
 assert(!s.boss.shielded);s.boss.hp=224;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,3);
 for(const a of [...s.boss.prisms].reverse()){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);assert(a.lit);}
 assert(!s.boss.shielded);s.boss.clock=0;step(s,.05);assert(s.hazards.some(a=>a.ember&&a.kind==='circle'));assert.equal(s.hazards.filter(a=>a.ember&&a.kind==='line').length,3);
-assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,4).chapter,4);assert(claimChapter(p,4));assert(!claimChapter(p,4));assert(!playableChapter(p,5));
+assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,4).chapter,4);assert(claimChapter(p,4));assert(!claimChapter(p,4));assert(playableChapter(p,5));
 const a={path:'assets/characters/animated/luna-run-front.webp',width:256,height:256,columns:4,frames:8,fps:12};
 assert(atlasSpecValid(a));assert(!atlasSpecValid({...a,path:'https://example.com/x.webp'}));assert(!atlasSpecValid({...a,width:1024}));
 assert.equal(animationFrame({hp:100,motion:{elapsed:.5,duration:1}},0,a),4);
