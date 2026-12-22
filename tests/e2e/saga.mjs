@@ -9,8 +9,8 @@ try{
  await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://localhost:8762/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
- await page.evaluate(()=>{const {G,menu,i18n,saveMgr}=window.__cmrpg;Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();});
- await page.click('[data-act="play-world2"][data-arg="0"]');
+ await page.evaluate(()=>{const {G,menu,i18n,saveMgr}=window.__cmrpg;G.store.players[0].w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();});
+ await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.waitForSelector('#sagaBook');
  assert.equal(await page.locator('.saga-tile').count(),10);assert.equal(await page.locator('.saga-tile:disabled').count(),9);
  await page.screenshot({path:'test-artifacts/saga-chapters.png'});
