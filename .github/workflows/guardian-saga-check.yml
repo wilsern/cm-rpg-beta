@@ -1,7 +1,7 @@
 name: Guardian Saga checks
 on:
   push:
-    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop]
+    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon]
   pull_request:
     branches: [main]
     paths:
@@ -18,10 +18,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/check-precache.mjs && node tests/saga.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
+      - run: node tools/check-precache.mjs && node tests/saga.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
-      - run: node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/world2-room-map.mjs
+      - run: node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/chapter-two.mjs && node tests/e2e/chapter-two-coop.mjs && node tests/e2e/world2-room-map.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
