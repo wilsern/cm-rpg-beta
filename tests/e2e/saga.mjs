@@ -21,6 +21,7 @@ try{
  await page.screenshot({path:'test-artifacts/saga-action.png'});
  const box=await page.locator('.saga-stick').boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.9,box.y+box.height*.5);await page.waitForTimeout(700);await page.mouse.up();
  await page.locator('[data-skill="2"]').tap();
+ await page.waitForFunction(()=>document.querySelector('.saga-key-2 em')?.textContent!=='',{},{timeout:3000});
  assert.match(await page.locator('.saga-key-2 em').innerText(),/^[0-9]/);
  const mana=await page.locator('.saga-meter.mp span').innerText();assert(!mana.includes('100/100'),mana);
  await page.screenshot({path:'test-artifacts/saga-action-skill.png'});
