@@ -164,7 +164,7 @@ export default {
   'pp.sec.gfx': 'Graphics and controls', 'pp.renderer.three': '3D (Three.js)', 'pp.noWebgl': 'This tablet does not support 3D (WebGL); 2D only.',
   'pp.quality': '3D quality', 'pp.q.auto': 'Automatic (starts Low, then follows the measurement)', 'pp.q.low': 'Low (recommended for the realme Pad X)', 'pp.q.medium': 'Medium', 'pp.q.high': 'High',
   'pp.controls': 'Controls', 'pp.ctl.tap': 'Tap the ground to walk', 'pp.ctl.stick': 'Joystick + jump + camera turn',
-  'pp.gfxTip': '2D and 3D can be switched at any time without losing progress. 3D runs at most 30 frames a second and lowers its resolution by itself when too slow. The real 3D models of Luna, Mimi and Coco are not made yet; temporary models are used for now.',
+  'pp.gfxTip': '2D and 3D can be switched at any time without losing progress. 3D runs at most 30 frames a second and lowers its resolution by itself when too slow. Luna, Mimi and Coco now have their own 3D models.',
   'pp.meter2d': 'The game is in 2D now.', 'pp.meter3d': '{fps} fps · {calls} draw calls · {tris} triangles\n{geo} geometries · {tex} textures · scale {scale} · memory {heap} MB · measured recommendation: {rec}',
   'pp.heroGlb': 'real model', 'pp.heroLoading': 'loading', 'pp.heroTemp': 'temporary model',
   // Paradise Island, step I1

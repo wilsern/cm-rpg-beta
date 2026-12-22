@@ -164,7 +164,7 @@ export default {
   'pp.sec.gfx': 'Paparan dan kawalan', 'pp.renderer.three': '3D (Three.js)', 'pp.noWebgl': 'Tablet ini tidak menyokong 3D (WebGL); hanya 2D.',
   'pp.quality': 'Kualiti 3D', 'pp.q.auto': 'Automatik (mula rendah, kemudian ikut ukuran)', 'pp.q.low': 'Rendah (disyorkan untuk realme Pad X)', 'pp.q.medium': 'Sederhana', 'pp.q.high': 'Tinggi',
   'pp.controls': 'Kawalan', 'pp.ctl.tap': 'Ketik tanah untuk berjalan', 'pp.ctl.stick': 'Kayu bedik + lompat + pusing kamera',
-  'pp.gfxTip': '2D dan 3D boleh ditukar bila-bila masa tanpa hilang kemajuan. 3D paling banyak 30 bingkai sesaat dan menurunkan resolusi sendiri jika terlalu perlahan. Model 3D sebenar Luna, Mimi dan Coco belum siap; kini model sementara digunakan.',
+  'pp.gfxTip': '2D dan 3D boleh ditukar bila-bila masa tanpa hilang kemajuan. 3D paling banyak 30 bingkai sesaat dan menurunkan resolusi sendiri jika terlalu perlahan. Luna, Mimi dan Coco kini ada model 3D sendiri.',
   'pp.meter2d': 'Paparan sekarang 2D.', 'pp.meter3d': '{fps} bingkai/saat · {calls} lukisan · {tris} segi tiga\n{geo} geometri · {tex} tekstur · skala {scale} · memori {heap} MB · cadangan: {rec}',
   'pp.heroGlb': 'model sebenar', 'pp.heroLoading': 'memuatkan', 'pp.heroTemp': 'model sementara',
   // Paradise Island, step I1
