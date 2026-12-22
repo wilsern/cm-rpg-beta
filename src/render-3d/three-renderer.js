@@ -6,6 +6,7 @@
 // Heroes: the rigged GLB models of Luna, Mimi and Coco are loaded from assets/characters/3d/<luna|mimi|coco>.glb.
 // While a file loads, or if it cannot be read, that hero is a TEMPORARY stand-in with a "temporary model" label.
 import * as THREE from 'three';
+import { actAt } from '../combat/battle-act.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -366,10 +367,14 @@ export function draw() {
   const now = performance.now(), tick = R.lastTick ? now - R.lastTick : 16; R.lastTick = now;
   const rec = R.bench.tick(tick);
   if (rec && G.store.settings.gfx === 'auto' && G.store.settings.gfxRec !== rec) { G.store.settings.gfxRec = rec; applyQuality(); rebuildLights(); }
-  if (now - R.last < FRAME_MS - 1) return;           // 30 FPS cap (on average: the next slot is one frame time later)
+  // 30 FPS cap (on average: the next slot is one frame time later). Behind the battle window the world is almost hidden,
+  // so it is drawn 10 times a second there and the power goes to the hero in the battle picture.
+  const calm = !!G.foe && battleReady(), step = calm ? 100 : FRAME_MS, steady = !calm && !R.calm;
+  if (now - R.last < step - 1) return;
+  R.calm = calm;
   const since = R.lastDraw ? now - R.lastDraw : FRAME_MS, dt = Math.min(.1, since / 1000); R.lastDraw = now;
-  R.last = Math.max(R.last + FRAME_MS, now - FRAME_MS);
-  if (R.adaptive.frame(since)) setScale();
+  R.last = Math.max(R.last + step, now - step);
+  if (steady && R.adaptive.frame(since)) setScale();
   R.rendered.push(now); while (R.rendered.length && now - R.rendered[0] > 1000) R.rendered.shift();
   resizeIfNeeded();
   syncArea();
@@ -402,13 +407,18 @@ export function stats() {
 
 // Hero select: turn a hero 360° (small separate view, drawn into the 2D preview canvas).
 let pv = null;
-export function renderPreview(ctx, char, yawDeg, w = 200, h = 200) {
+function smallView(w, h) {   // one small WebGL view, shared by the hero picker and the battle picture (never open together)
   if (!pv) {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(w, h, false); r.outputColorSpace = THREE.SRGBColorSpace;
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#4a3a2a', 2.2)); const d = new THREE.DirectionalLight('#ffffff', 1.4); d.position.set(2, 4, 5); sc.add(d);
     const cam = new THREE.PerspectiveCamera(32, w / h, .1, 50); cam.position.set(0, 1.5, 6.2); cam.lookAt(0, 1.15, 0);
-    pv = { r, sc, cam, models: {} };
+    pv = { r, sc, cam, models: {}, w, h, fight: null };
   }
+  if (pv.w !== w || pv.h !== h) { pv.r.setSize(w, h, false); pv.w = w; pv.h = h; }
+  return pv;
+}
+export function renderPreview(ctx, char, yawDeg, w = 200, h = 200) {
+  smallView(w, h);
   if (!pv.models[char] || pv.models[char].userData.temporary !== (glbState[char] !== 'glb')) {
     if (pv.models[char]) pv.sc.remove(pv.models[char]);
     pv.models[char] = heroModel(char); pv.sc.add(pv.models[char]);
@@ -418,6 +428,37 @@ export function renderPreview(ctx, char, yawDeg, w = 200, h = 200) {
   pv.r.render(pv.sc, pv.cam); ctx.drawImage(pv.r.domElement, 0, 0, ctx.canvas.width, ctx.canvas.height);
   return glbState[char] !== 'glb';
 }
+
+// Battle picture: the hero stands on the left, turned towards the monster on the right, and acts out each answer.
+// The view covers the whole 250 × 190 picture (52.8 px per metre), so Mimi's arrow can fly across it.
+const PX = 52.8, FIGHT_W = 500, FIGHT_H = 380, HERO_AT = -1.19, DASH = 1.25, FACE = 62 * Math.PI / 180;
+export const battleReady = () => !!R && glbState[P()?.char] === 'glb';
+export function battleScene() {
+  if (!battleReady() || !G.foe) return null;
+  const char = P().char, now = performance.now(), v = smallView(FIGHT_W, FIGHT_H);
+  if (!v.fight) {
+    const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#5a4a3a', 2.3)); const d = new THREE.DirectionalLight('#fff4e0', 1.6); d.position.set(-1, 4, 6); sc.add(d);
+    const cam = new THREE.PerspectiveCamera(20, 250 / 190, .1, 40), mid = (95 - 30) / PX, dist = 95 / PX / Math.tan(10 * Math.PI / 180); cam.position.set(0, mid, dist); cam.lookAt(0, mid, 0);
+    v.fight = { sc, cam, heroes: {}, last: 0, foe: null };
+  }
+  const f = v.fight, at = actAt(G.heroAct, now, G.foe.hp <= 0);
+  if (!f.heroes[char]) { f.heroes[char] = heroModel(char); f.heroes[char].traverse(o => { o.frustumCulled = false; }); f.sc.add(f.heroes[char]); }   // the arrow flies outside the resting bounds
+  for (const [k, m] of Object.entries(f.heroes)) m.visible = k === char;
+  if (now - f.last >= FRAME_MS - 4) {   // at most 30 pictures a second, like the world
+    const m = f.heroes[char], u = m.userData, want = u.actions[at.clip] ? at.clip : 'idle', start = G.heroAct?.t || 0;
+    if (f.foe !== G.foe) { f.foe = G.foe; u.cur = null; for (const a of Object.values(u.actions)) a.stop(); }   // a new battle starts at rest
+    if (u.cur !== want || (want === G.heroAct?.clip && u.actStart !== start)) {
+      const old = u.actions[u.cur], next = u.actions[want], once = want !== 'idle' && want !== 'victory';
+      next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = once; next.timeScale = at.rate; next.setEffectiveWeight(1);
+      if (old && old !== next) { old.fadeOut(.1); next.fadeIn(.1); } next.play(); u.cur = want; u.actStart = start;
+    }
+    u.mixer.update(Math.min(.1, f.last ? (now - f.last) / 1000 : 0)); f.last = now;
+    m.position.set(HERO_AT + at.dash * DASH, 0, 0); m.rotation.y = FACE;
+    v.r.render(f.sc, f.cam);
+  }
+  return { char, at, draw: c => c.drawImage(v.r.domElement, 0, 0, 250, 190) };
+}
+export const battleSeen = () => { const u = pv?.fight?.heroes[P()?.char]?.userData; return u ? { char: u.char, clip: u.cur } : null; };
 
 export function dispose() {
   if (!R) return;
@@ -434,5 +475,5 @@ export const running = () => !!R;
 export function seen() {
   if (!R) return null;
   const info = h => h ? { char: h.userData.char, temporary: !!h.userData.temporary, visible: h.visible, clips: Object.keys(h.userData.actions || {}), clip: h.userData.cur || null } : null;
-  return { area: G.area, island: !!R.islandG?.visible, forest: !!R.forestG?.visible, hero: info(R.hero), partner: info(R.partner), monsters: R.mons.size, drops: R.drops.size, yaw: R.yawTarget, scale: R.adaptive.scale, shadows: R.renderer.shadowMap.enabled, pixelRatio: R.renderer.getPixelRatio() };
+  return { area: G.area, island: !!R.islandG?.visible, forest: !!R.forestG?.visible, hero: info(R.hero), partner: info(R.partner), battle: battleSeen(), monsters: R.mons.size, drops: R.drops.size, yaw: R.yawTarget, scale: R.adaptive.scale, shadows: R.renderer.shadowMap.enabled, pixelRatio: R.renderer.getPixelRatio() };
 }

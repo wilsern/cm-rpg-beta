@@ -42,6 +42,7 @@ self.CM_PRECACHE = [
   "src/characters/character-data.js",
   "src/characters/classes.js",
   "src/combat/abilities.js",
+  "src/combat/battle-act.js",
   "src/combat/combat-rules.js",
   "src/combat/loot.js",
   "src/combat/rewards.js",

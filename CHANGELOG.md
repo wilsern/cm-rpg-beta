@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.12.1-battle3d-beta.1 — 2026-12-22 — The 3D heroes attack in battle
+
+### New (3D mode)
+
+- The hero now stands beside the monster in the battle picture. **Right answer:** Luna runs in and slashes, Mimi shoots an arrow, Coco casts a bolt; the monster lights up when the blow lands. **Special:** the hero's special move. **Wrong answer:** the monster lunges and the hero is hit; at the last heart the hero sits down tired. **Win:** the monster fades and the hero celebrates.
+- While the battle window is open, the world behind it is drawn 10 times a second instead of 30.
+
+### Not changed
+
+- Questions, damage, rewards, timing and saves. The 2D battle picture, World 2 and Guardian Saga. If a hero file cannot be read, the battle picture shows the monster alone, as before.
+- Speed, heat and battery on the real tablets have not been measured.
+
 ## 2.12.0-heroes3d-beta.1 — 2026-12-22 — 3D models of Luna, Mimi and Coco
 
 ### New
