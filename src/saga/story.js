@@ -1,0 +1,30 @@
+// Story scenes are read-only. They never grant progress or modify an active run.
+import {CHAPTERS,CAMP_STORIES} from './chapters.js';
+export const ENDINGS=[
+ ['The lantern shines again. The guardian lights a path to Mushroom Moon.','Lentera bersinar semula. Penjaga menerangi laluan ke Bulan Cendawan.','灯笼重新发光，守卫照亮通往蘑菇之月的道路。'],
+ ['The dream bell rings. Spore Crown reveals a river whose song has vanished.','Loceng mimpi berbunyi. Mahkota Spora mendedahkan sungai yang hilang lagunya.','梦境之钟响起，孢子王冠指向失去歌声的河流。'],
+ ['Tide Shell restores the song. Its echo reveals a mist-covered crystal cavern.','Cangkerang Pasang memulihkan lagu. Gemanya mendedahkan gua kristal berkabus.','潮汐甲灵恢复歌声，回声揭示了迷雾笼罩的水晶洞窟。'],
+ ['The crystals glow. The Colossus sees a cold forest beyond the ember trail.','Kristal bersinar. Gergasi melihat hutan sejuk di sebalik laluan bara.','晶石重现光芒，巨像看见余烬之径后的寒冷森林。'],
+ ['The campfires burn again. Ember Horn sends warmth toward the frozen mountain.','Api unggun menyala semula. Tanduk Bara menghantar haba ke gunung beku.','篝火重新燃烧，烈焰之角向冰封山道送去温暖。'],
+ ['The birds fly free. Frost Fang uncovers a stone map leading to submerged ruins.','Burung terbang bebas. Taring Ais menemukan peta batu ke runtuhan tenggelam.','鸟儿自由飞翔，冰霜之牙发现指向沉没遗迹的石地图。'],
+ ['Rune Sentinel remembers its promise. The ancient map reveals a path to the stars.','Pengawal Rune ingat janjinya. Peta purba mendedahkan laluan ke bintang.','符文哨兵想起守护约定，古地图揭示通往星空的道路。'],
+ ['Starwing returns the stars to the sky. One dark path remains beneath the canopy.','Penjaga Sayap Bintang mengembalikan bintang. Satu laluan gelap masih tinggal.','星翼守望者将星星送回天空，树冠下仍有一条黑暗小径。'],
+ ['The maze opens. Midnight Weaver reveals the last guardian at the Heart of Dawn.','Labirin terbuka. Penenun Tengah Malam mendedahkan penjaga terakhir di Hati Fajar.','迷宫开启，午夜织影者揭示黎明之心的最后一位守卫。'],
+ ['The Eclipse King is free. All ten guardians share their light, and the forest is safe again.','Raja Gerhana bebas. Kesepuluh penjaga berkongsi cahaya, dan hutan kembali selamat.','蚀月之王获得自由。十位守卫汇聚光芒，森林重归安宁。']
+];
+const BOSS_LINES=[
+ ['My lantern! I cannot find the way home.','Lentera saya! Saya tidak dapat mencari jalan pulang.','我的灯笼！我找不到回家的路。'],
+ ['The dream bell has fallen silent. Can you wake me?','Loceng mimpi telah senyap. Bolehkah kamu bangunkan saya?','梦境之钟沉寂了。你能唤醒我吗？'],
+ ['I have forgotten the river song. Help me hear it again!','Saya lupa lagu sungai. Bantu saya mendengarnya semula!','我忘记了河流的歌声。帮我再次听见它！'],
+ ['The mist has trapped my light. Restore the prisms!','Kabus memerangkap cahaya saya. Pulihkan prisma!','迷雾困住了我的光。恢复棱镜吧！'],
+ ['The fire is too wild to control. Cool my seals!','Api terlalu liar. Sejukkan meterai saya!','火焰失去了控制。冷却我的印记！'],
+ ['The ice is closing in. Bring me the warmth charms!','Ais semakin tebal. Bawa azimat haba kepada saya!','冰霜正在蔓延。带来暖符吧！'],
+ ['My memory is fading. Fill the rune stones with light!','Ingatan saya semakin pudar. Isi batu rune dengan cahaya!','我的记忆正在消失。让符文石充满光芒！'],
+ ['My stars have scattered. Bring them home!','Bintang saya bertaburan. Bawa mereka pulang!','我的星星散落了。带它们回家！'],
+ ['The shadows have tied my paths into knots. Light the way!','Bayang mengikat laluan saya. Terangi jalan!','暗影缠住了我的道路。照亮前路！'],
+ ['The darkness has hidden the dawn. Bring the guardians together!','Kegelapan menyembunyikan fajar. Satukan penjaga!','黑暗遮住了黎明。让守卫们团结起来！']
+];
+export function storyScenes(index,completed=false){
+ const c=CHAPTERS[index];if(!c||index<1)return [];
+ return [{kind:'opening',text:c.story},...CAMP_STORIES[index].map((text,camp)=>({kind:'camp',camp,text})),{kind:'boss',text:BOSS_LINES[index]},...(completed?[{kind:'ending',text:ENDINGS[index]}]:[])];
+}
