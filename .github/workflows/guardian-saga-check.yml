@@ -1,7 +1,7 @@
 name: Guardian Saga checks
 on:
   push:
-    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass]
+    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass, fix/saga-guest-lag]
   pull_request:
     branches: [main]
     paths:
@@ -18,10 +18,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/hero-sheets.mjs && node tests/world2-sheets.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/chapter-six.mjs && node tests/chapter-six-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
+      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/hero-sheets.mjs && node tests/world2-sheets.mjs && node tests/saga-guest-view.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/chapter-six.mjs && node tests/chapter-six-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
-      - run: node tests/e2e/saga-waves.mjs && node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/chapter-two.mjs && node tests/e2e/chapter-two-coop.mjs && node tests/e2e/chapter-three.mjs && node tests/e2e/chapter-three-coop.mjs && node tests/e2e/chapter-four.mjs && node tests/e2e/chapter-four-coop.mjs && node tests/e2e/chapter-five.mjs && node tests/e2e/chapter-five-coop.mjs && node tests/e2e/chapter-six.mjs && node tests/e2e/chapter-six-coop.mjs && node tests/e2e/world2-room-map.mjs
+      - run: node tests/e2e/saga-waves.mjs && node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/chapter-two.mjs && node tests/e2e/chapter-two-coop.mjs && node tests/e2e/chapter-three.mjs && node tests/e2e/chapter-three-coop.mjs && node tests/e2e/chapter-four.mjs && node tests/e2e/chapter-four-coop.mjs && node tests/e2e/chapter-five.mjs && node tests/e2e/chapter-five-coop.mjs && node tests/e2e/chapter-six.mjs && node tests/e2e/world2-room-map.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -58,3 +58,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
       - run: node tests/e2e/hero-sheets.mjs && node tests/e2e/saga-twin-lost.mjs
+  guest-lag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/saga-guest-view.mjs && node tests/e2e/chapter-six-coop.mjs
