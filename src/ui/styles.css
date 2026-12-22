@@ -446,3 +446,4 @@ canvas.pv{touch-action:none;cursor:grab}
 .saga-arena.map-open .saga-supplies{display:none}
 @media(max-width:700px){.saga-supplies{bottom:8px;gap:4px}.saga-supplies button{min-height:36px;padding:4px 7px;font-size:11px}.saga-wallet{font-size:11px;padding:4px}}
 #sagaCoop{align-self:flex-start;color:#d8f4ff;background:#173843dc;border-radius:7px;padding:4px 6px;font-weight:700;font-size:12px}#sagaCoop:empty{display:none}
+.saga-hud-tools{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:240px}.saga-hud-tools #sagaCoop{flex-basis:100%;text-align:right;order:3}

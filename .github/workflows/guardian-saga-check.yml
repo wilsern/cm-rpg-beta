@@ -21,7 +21,7 @@ jobs:
       - run: node tools/check-precache.mjs && node tests/saga.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
-      - run: node tests/e2e/saga.mjs && node tests/e2e/world2-room-map.mjs
+      - run: node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/world2-room-map.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
