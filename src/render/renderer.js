@@ -1,7 +1,7 @@
 // Which renderer draws the world: the 2D Canvas renderer (V1's look) or the Three.js 3D renderer (M3).
 // Both read the same game state (G), so switching keeps the save and the game going. The 3D renderer is loaded
 // only when chosen. If WebGL is not available, the game stays in 2D and says so.
-// The battle picture, hero previews and card pictures stay 2D in both modes.
+// The monster in the battle picture and the card pictures stay 2D in both modes.
 import { G } from '../app/game-state.js';
 import * as r2d from '../render-2d/canvas-renderer.js';
 
@@ -46,7 +46,9 @@ export const draw = () => {
   return impl.draw();
 };
 export const screenToWorld = (x, y) => impl.screenToWorld(x, y);
-export const drawPortrait = () => r2d.drawPortrait();
+// In 3D mode the battle picture shows the hero's model beside the monster; otherwise it is the monster alone.
+export const drawPortrait = () => r2d.drawPortrait(impl.battleScene?.() || null);
+export const battleHeroReady = () => !!impl.battleReady?.();
 // Joystick direction (screen up = -y) to world direction: 2D is the identity; 3D turns it by the camera's angle.
 export const stickToWorld = (sx, sy) => (impl.stickToWorld ? impl.stickToWorld(sx, sy) : { x: sx, y: sy });
 export const rotateCamera = d => impl.rotateCamera?.(d);

@@ -13,6 +13,7 @@ import { RAR_COLORS } from '../combat/loot.js';
 import { stageNeed } from '../combat/combat-rules.js';
 import { SPRITES, spritesReady, loadSprites } from './sprites.js';
 import { drawWorld2 } from './world2-2d.js';
+import { drawHeroFrame } from './hero-animation.js';
 
 // The other tablet's hero, when one is connected and playing (set by the net session).
 const partnerShown = () => { const pt = G.partner; return pt && pt.p && (pt.a || 'forest') === 'forest' && performance.now() - pt.at < 3000 ? pt : null; };
@@ -20,7 +21,8 @@ const partnerShown = () => { const pt = G.partner; return pt && pt.p && (pt.a ||
 export const HERO_H = 96;   // drawn height of a hero sprite in world units (ears included)
 // Draws Luna, Mimi or Coco from their sprites, facing the way they walk (dir: front | front45 | back45 | back | side).
 // Falls back to V1's drawn hero until the sprites have loaded.
-export function drawHero(c,x,y,p,walk,face,s=1,dir='front'){
+// act (World 2 only): {} or { motion } plays the animated sheets once they have loaded.
+export function drawHero(c,x,y,p,walk,face,s=1,dir='front',act=null){
   if(!spritesReady(p.char)) return drawHeroV1(c,x,y,p,walk,face,s);
   const v=dir==='side'?(face>0?'sideR':'sideL'):dir;
   const img=SPRITES[p.char][v];
@@ -31,6 +33,7 @@ export function drawHero(c,x,y,p,walk,face,s=1,dir='front'){
   const wpn=p.eq&&p.eq.weapon;
   const wl=wpn?Math.max(1,wpn.lv|0):1;   // M4: an upgraded weapon glows brighter with each level
   if(wpn&&(wpn.r>0||wl>1)){c.globalCompositeOperation='lighter';const a=Math.min(255,0x55+(wl-1)*0x22).toString(16).padStart(2,'0');ell(c,0,-1,(26+wl*2)*s,(8+wl)*s,(wl>1?'#ffb040':RAR_COLORS[wpn.r])+a);c.globalCompositeOperation='source-over'}
+  if(act&&drawHeroFrame(c,{char:p.char,dir,face,hp:1,move:!!walk,motion:act.motion||null},0,2*s,h,G.T)){c.restore();return}
   const mirror=(dir==='front45'||dir==='back45')&&face<0;
   c.translate(0,-bob*s);c.scale(mirror?-1:1,sq);
   c.drawImage(img,-w/2,-h+2*s,w,h);
@@ -181,7 +184,22 @@ export function draw(){if(G.area==='world2')return drawWorld2(ctx,cw,ch,dpr,scal
   if(inV(OBEL.x,OBEL.y))label(c,t(ost==='ready'?'map.obelReady':ost==='done'?'map.obelDone':'map.obel'),OBEL.x,OBEL.y-96,ost==='ready'?'#9fd0ff':'#cbbf9f',14);
   c.font='900 22px "Noto Serif CJK SC",Georgia,serif';for(const f of G.fx){c.globalAlpha=Math.max(0,1-f.t/1.4);label(c,f.txt,f.x,f.y-f.t*40,f.c,20)}c.globalAlpha=1;
   c.setTransform(dpr,0,0,dpr,0,0);const vg=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.35,cw/2,ch/2,Math.max(cw,ch)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=vg;c.fillRect(0,0,cw,ch)}
-export function drawPortrait(){const c=$('fcv')?.getContext('2d');if(!c||!G.foe)return;c.setTransform(1,0,0,1,0,0);const g=c.createRadialGradient(125,120,10,125,110,170);g.addColorStop(0,G.foe.boss?'#4a2216':'#3e4a26');g.addColorStop(1,'#080604');c.fillStyle=g;c.fillRect(0,0,250,190);ell(c,125,160,90,20,'rgba(0,0,0,.35)');drawMon(c,G.foe,125,160,G.foe.k==='demon'?1.5:G.foe.k==='cguard'?1.3:G.foe.boss?2.1:2.6);drawSpFx(c)}
+// scene (3D mode only): { draw(c), at, beaten } puts the hero on the left and the monster on the right.
+const HERO_X=62,FOE_X=184;
+export function drawPortrait(scene=null){const el=$('fcv'),c=el?.getContext('2d');if(!c||!G.foe)return;const k=el.width/250;c.setTransform(k,0,0,k,0,0);const g=c.createRadialGradient(125,120,10,125,110,170);g.addColorStop(0,G.foe.boss?'#4a2216':'#3e4a26');g.addColorStop(1,'#080604');c.fillStyle=g;c.fillRect(0,0,250,190);const ms=G.foe.k==='demon'?1.5:G.foe.k==='cguard'?1.3:G.foe.boss?2.1:2.6;
+  if(!scene){ell(c,125,160,90,20,'rgba(0,0,0,.35)');drawMon(c,G.foe,125,160,ms);drawSpFx(c);return}
+  const a=scene.at,fx=FOE_X-a.lunge*46;
+  if(a.left>0){c.save();c.globalAlpha=a.left;ell(c,fx,160,52*a.left,12,'rgba(0,0,0,.35)');if(a.flash>0)c.filter=`brightness(${(1+a.flash*2.6).toFixed(2)})`;   // the monster itself lights up when the blow lands
+    drawMon(c,{...G.foe,flash:0},fx,160-(1-a.left)*18,ms*(G.foe.boss?.8:G.foe.k==='rockg'?.56:.68));c.restore()}
+  ell(c,HERO_X+a.dash*66,161,34,8,'rgba(0,0,0,.4)');scene.draw(c);basicFx(c,scene.char,a);
+  const own=G.spFx&&(G.spFx.k==='shield'||G.spFx.k==='heal');c.save();c.translate((own?HERO_X:FOE_X)-125,0);drawSpFx(c);c.restore()}
+// The free attacks in the hero scene: a sword arc, an arrow spark or a magic bolt where the blow lands.
+function basicFx(c,char,a){const s=a.sinceHit;if(a.clip==='special')return;c.save();c.globalCompositeOperation='lighter';
+  if(char==='coco'&&s>-.24&&s<0){const q=(s+.24)/.24,x=104+q*(FOE_X-104),y=92+q*22;ell(c,x,y,13,13,'rgba(180,110,255,.45)');ell(c,x,y,7,7,'rgba(245,225,255,.95)')}
+  if(s>=0&&s<.3){const q=s/.3,al=1-q;
+    if(char==='luna'){c.strokeStyle=`rgba(255,240,200,${al})`;c.lineWidth=7*al+1;c.beginPath();c.arc(FOE_X-6,118,40,-1.9+q*.8,.5+q*.9);c.stroke()}
+    else{const col=char==='coco'?'205,150,255':'255,225,110';for(let i=0;i<8;i++){const g=i/8*6.28,r=8+q*38;ell(c,FOE_X+Math.cos(g)*r,116+Math.sin(g)*r,4*al+1,4*al+1,`rgba(${col},${al})`)}}}
+  c.restore()}
 
 export function initCanvas(el) {
   if (cv) return;
