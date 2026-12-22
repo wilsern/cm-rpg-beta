@@ -1,0 +1,88 @@
+// Read-only, device-local guidance. Nothing here moves a hero, changes a save,
+// consumes supplies, advances a trial, or sends a multiplayer command.
+import {HEROES} from './chapters.js';
+import {isBlocked} from './realm-map.js';
+import {merchantNear,POTIONS} from './economy.js';
+import {CAMP_RADIUS,TRIALS_PER_CAMP} from './expedition.js';
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const nearest=(h,items)=>items.reduce((a,b)=>!a||distance(h,b)<distance(h,a)?b:a,null);
+const words={
+ wait:['Wait for your twin','Tunggu kembar','等待伙伴'],
+ revive:['Go to your twin to help!','Pergi bantu kembar!','去帮助伙伴！'],
+ down:['Wait for your twin to revive you','Tunggu kembar membantu anda','等待伙伴救援'],
+ dodge:['Move out of the warning zone!','Keluar dari zon amaran!','快离开预警区域！'],
+ red:['Tap the red life potion','Tekan ramuan nyawa merah','点击红色生命药水'],
+ blue:['Tap the blue mana potion','Tekan ramuan mana biru','点击蓝色法力药水'],
+ buyRed:['Buy a red life potion','Beli ramuan nyawa merah','购买红色生命药水'],
+ buyBlue:['Buy a blue mana potion','Beli ramuan mana biru','购买蓝色法力药水'],
+ shop:['Follow the lights to the shop','Ikut cahaya ke kedai','跟随光点前往商店'],
+ camp:['Follow the lights to Camp','Ikut cahaya ke Kem','跟随光点前往营地'],
+ rune:['Walk onto the glowing rune','Berjalan ke rune bercahaya','走到发光的符文上'],
+ spore:['Collect the glowing moon spore','Kumpul spora bulan bercahaya','收集发光的月光孢子'],
+ monster:['Go to the monster, then hold Attack','Dekati raksasa dan tahan Serang','靠近怪物，然后长按攻击'],
+ attack:['Hold Attack!','Tahan Serang!','长按攻击！'],
+ walk:['Keep moving around the camp','Terus bergerak di sekitar kem','继续在营地周围移动'],
+ boss:['Follow the lights to the boss','Ikut cahaya ke penjaga','跟随光点前往守卫'],
+ shield:['Defeat the moon guards first!','Kalahkan pengawal bulan dahulu!','先击败月光守卫！'],
+ bossAttack:['Attack the boss! Move out of red zones.','Serang penjaga! Elakkan zon merah.','攻击守卫！躲开红色区域。'],
+ complete:['Great job! Chapter complete!','Bagus! Bab selesai!','太棒了！章节完成！'],
+ retry:['Try again from your saved trial','Cuba lagi dari ujian tersimpan','从已保存的试炼再试一次']
+};
+export const guideText=(g,lang='en')=>words[g.kind][lang==='ms'?1:lang==='zh'?2:0]+(g.kind==='camp'?' '+(g.target.id+1):'');
+function danger(a,h){if(a.kind==='circle')return distance(a,h)<a.r+24;const x=h.x-a.x,y=h.y-a.y,d=x*a.dx+y*a.dy;return d>=-24&&d<=a.len+24&&Math.abs(x*a.dy-y*a.dx)<a.r+24;}
+function patrol(s,c,h){const n=Math.floor(c.elapsed/4)%8;for(let j=0;j<8;j++){const a=(n+j)*Math.PI/4,p={x:c.x+Math.cos(a)*145,y:c.y+Math.sin(a)*145};if(distance(h,p)>65&&!isBlocked(s,p.x,p.y,24,true))return p;}return c;}
+export function missionGuide(s,ready=true){
+ const h=s.hero,g=(kind,target=null,button=null)=>({kind,target,button});
+ if(s.phase==='won')return g('complete');if(s.phase==='lost')return g('retry');
+ if(!ready)return g('wait');
+ if(h.hp<=0)return g('down');
+ if(s.hazards.some(a=>danger(a,h)))return g('dodge');
+ if(s.partner?.hp<=0)return g('revive',s.partner);
+ if(h.wallet&&h.potionCd<=0){
+  if(h.hp<h.maxHp*.45&&h.wallet.red)return g('red',null,'red');
+  if(h.mp<18&&h.wallet.blue)return g('blue',null,'blue');
+  const need=h.hp<h.maxHp*.5&&!h.wallet.red&&h.wallet.gold>=POTIONS.red.price?'red':h.mp<18&&!h.wallet.blue&&h.wallet.gold>=POTIONS.blue.price?'blue':null;
+  if(need&&s.phase!=='boss')return merchantNear(s,h)?g(need==='red'?'buyRed':'buyBlue',null,'buy-'+need):g('shop',nearest(h,[s.map.spawn,s.map.hub,...s.map.camps]));
+ }
+ if(s.phase==='approach')return g('boss',s.map.boss);
+ if(s.phase==='boss'){
+  const e=s.boss.shielded?nearest(h,s.foes.filter(e=>e.moonGuard&&e.hp>0)):s.boss;
+  if(!e)return g('bossAttack',s.boss,'attack');
+  const close=distance(h,e)<HEROES[h.char].range+15;return g(s.boss.shielded?'shield':close?'bossAttack':'boss',e,close?'attack':null);
+ }
+ const camps=s.expedition.camps.filter(c=>c.done<TRIALS_PER_CAMP);
+ const local=nearest(h,camps),shared=s.expedition.camps[s.expedition.active];
+ // Co-op uses the shared active camp when a player is not already in one.
+ const c=local&&distance(h,local)<CAMP_RADIUS?local:shared&&shared.done<TRIALS_PER_CAMP?shared:local;
+ if(!c)return g('boss',s.map.boss);
+ if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
+ const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===1?'spore':'rune',rune);
+ const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
+ return g('walk',patrol(s,c,h));
+}
+const GRID=48;
+const clearLine=(s,a,b)=>{const n=Math.ceil(distance(a,b)/16);for(let i=1;i<=n;i++){const t=i/n;if(isBlocked(s,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,23,true))return false;}return true;};
+// Cache collision grids by map and gate state; work is bounded to the world grid.
+// No route ever bypasses collision or the locked boss sanctuary.
+const grids=new WeakMap();
+function grid(s){
+ const phase=s.phase==='explore'?'locked':'open',prev=grids.get(s.map);if(prev?.phase===phase)return prev;
+ const cols=Math.floor(s.map.width/GRID)+1,rows=Math.floor(s.map.height/GRID)+1,open=new Uint8Array(cols*rows);
+ for(let i=0;i<open.length;i++)open[i]=!isBlocked(s,i%cols*GRID,Math.floor(i/cols)*GRID,23,true);
+ const value={phase,cols,rows,open};grids.set(s.map,value);return value;
+}
+export function guideRoute(s,target){
+ const h=s.hero;if(!target||distance(h,target)<20)return [];
+ if(clearLine(s,h,target))return [{x:target.x,y:target.y}];
+ const {cols,rows,open}=grid(s),pt=i=>({x:i%cols*GRID,y:Math.floor(i/cols)*GRID});
+ const near=(p,from)=>{let best=-1,d=Infinity;const x=Math.round(p.x/GRID),y=Math.round(p.y/GRID);
+  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const u=x+dx,v=y+dy,i=u+v*cols;if(u<0||v<0||u>=cols||v>=rows||!open[i])continue;const a=pt(i),n=distance(a,p);if(n<d&&(!from||clearLine(s,p,a))){d=n;best=i;}}return best;};
+ const start=near(h,true),end=near(target,false);if(start<0||end<0)return [];
+ const prev=new Int32Array(open.length);prev.fill(-2);prev[start]=-1;const queue=new Int32Array(open.length);let head=0,tail=1;queue[0]=start;
+ while(head<tail){const i=queue[head++];if(i===end)break;const x=i%cols,y=Math.floor(i/cols);
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=x+dx,v=y+dy,j=u+v*cols;if(u<0||v<0||u>=cols||v>=rows||prev[j]!==-2||!open[j]||!clearLine(s,pt(i),pt(j)))continue;prev[j]=i;queue[tail++]=j;}}
+ if(prev[end]===-2)return [];
+ const raw=[];for(let i=end;i>=0;i=prev[i])raw.push(pt(i));raw.reverse();if(clearLine(s,raw.at(-1),target))raw.push({x:target.x,y:target.y});
+ // Remove unnecessary corners, keeping each segment collision-safe.
+ const out=[];let a=h,j=0;while(j<raw.length){let k=j;while(k+1<raw.length&&clearLine(s,a,raw[k+1]))k++;out.push(raw[k]);a=raw[k];j=k+1;}return out;
+}

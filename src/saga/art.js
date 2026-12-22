@@ -53,7 +53,12 @@ function drawMarkers(c,s,small=false){
  if(small){const cam=cameraFor(h);c.lineWidth=10;c.strokeStyle='#e3f8f3c0';c.strokeRect(cam.x,cam.y,W,H);}
  c.restore();
 }
-export function drawOverview(c,s,small=false){backdrop(s);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.drawImage(mini,0,0,c.canvas.width,c.canvas.height);drawMarkers(c,s,small);}
+function guideTrail(c,s,g,route,small=false){
+ if(!g?.target||!route?.length)return;
+ c.save();c.strokeStyle='#ffe49a';c.fillStyle='#fff1bf';c.shadowColor='#ffcc68';c.shadowBlur=small?0:10;c.lineWidth=small?11:5;c.lineCap='round';c.setLineDash(small?[18,18]:[9,19]);c.beginPath();c.moveTo(s.hero.x,s.hero.y);for(const p of route)c.lineTo(p.x,p.y);c.stroke();c.setLineDash([]);
+ const a=route.at(-1),r=small?45:24+Math.sin(s.time*4)*5;c.lineWidth=small?9:4;circle(c,a.x,a.y,r,null,'#fff3bd');c.restore();
+}
+export function drawOverview(c,s,small=false,g=null,route=[]){backdrop(s);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.drawImage(mini,0,0,c.canvas.width,c.canvas.height);if(g?.target&&route.length){c.save();c.scale(c.canvas.width/s.map.width,c.canvas.height/s.map.height);guideTrail(c,s,g,route,true);c.restore();}drawMarkers(c,s,small);}
 function bar(c,x,y,w,h,p,col){c.fillStyle='#111b26e6';c.fillRect(x-w/2,y,w,h);c.fillStyle=col;c.fillRect(x-w/2+2,y+2,Math.max(0,(w-4)*p),h-4);}
 function actor(c,e,s,boss=false){const t=s.time,bob=Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:e.elite?105:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
  if(boss){oval(c,e.x,e.y,72,25,col+'35');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,78,29,0,0,7);c.stroke();c.save();c.filter=['none','hue-rotate(20deg)','hue-rotate(120deg)','hue-rotate(185deg)','hue-rotate(300deg)','hue-rotate(160deg)','sepia(.55)','hue-rotate(70deg)','brightness(.72)','hue-rotate(330deg)'][s.index];sprite(c,'monsters',s.chapter.monster,e.x,e.y-bob,size);c.restore();
@@ -67,12 +72,13 @@ function actor(c,e,s,boss=false){const t=s.time,bob=Math.sin(t*(boss?2.7:5)+e.x*
  }else{c.save();if(e.hitFlash>0)c.globalAlpha=.58+e.hitFlash*2;const lunge=e.wind>0?Math.sin(e.wind/.3*Math.PI)*7:0;if(!sprite(c,'monsters',s.chapter.monster,e.x+Math.sign(s.hero.x-e.x)*lunge,e.y-bob,size))oval(c,e.x,e.y-25,22,30,col);c.restore();}
  bar(c,e.x,e.y-size-9,boss?125:56,boss?10:7,e.hp/e.max,boss?'#ffb259':'#a3dc83');
 }
-export function drawRun(c,s){
+export function drawRun(c,s,g=null,route=[]){
  const camera=cameraFor(s.hero),view=backdrop(s);c.drawImage(view,camera.x,camera.y,W,H,0,0,W,H);c.save();c.translate(-camera.x,-camera.y);const h=s.hero,t=s.time,col=s.chapter.colors[2];const visible=a=>a.x>camera.x-220&&a.x<camera.x+W+220&&a.y>camera.y-220&&a.y<camera.y+H+220;
  for(const a of s.springs){if(!visible(a)||a.used)continue;oval(c,a.x,a.y,68,32,'#a8eaf37a');circle(c,a.x,a.y-15,30,'#7bcddd88','#d4fffc');c.strokeStyle='#ddfff1';c.lineWidth=5;c.beginPath();c.moveTo(a.x-14,a.y-15);c.lineTo(a.x+14,a.y-15);c.moveTo(a.x,a.y-29);c.lineTo(a.x,a.y-1);c.stroke();}
  const gate=s.map.boss;if(s.phase==='explore'&&visible(gate)){c.lineWidth=8;circle(c,gate.x,gate.y,s.map.arenaRadius-28,null,'#ffe086a0');}
  for(const a of s.stones){if(a.taken||!visible(a))continue;const camp=s.expedition.camps[a.id];c.save();c.lineWidth=4;c.setLineDash([12,14]);circle(c,a.x,a.y,395,null,'#ffe4a77b');c.restore();c.fillStyle='#182b30dd';c.fillRect(a.x-66,a.y-89,132,27);c.font='bold 19px sans-serif';c.textAlign='center';c.fillStyle='#fff0c1';c.fillText((camp.done+1)+'/5',a.x,a.y-69);const g=c.createRadialGradient(a.x,a.y-18,4,a.x,a.y-18,64);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(a.x-65,a.y-83,130,130);oval(c,a.x,a.y,24,10,'#eef3c750');diamond(c,a.x,a.y-25+Math.sin(t*3)*5,24,col);diamond(c,a.x-3,a.y-27+Math.sin(t*3)*5,11,'#fff9db');}
  for(const camp of s.expedition.camps)for(const a of camp.runes){if(a.taken||!visible(a))continue;oval(c,a.x,a.y,24,10,'#fff6b64f');if(s.index===1){const y=a.y-25+Math.sin(t*4)*5;circle(c,a.x,y,19,'#ead2ff','#fff4ff');circle(c,a.x+8,y-5,14,'#a57cc5');for(let j=0;j<3;j++)diamond(c,a.x+(j-1)*15,y-27,4,'#fff4ce');}else{diamond(c,a.x,a.y-24+Math.sin(t*4)*5,23,'#fff4ad');diamond(c,a.x-3,a.y-25,9,'#fff');}}
+ guideTrail(c,s,g,route);
  for(const a of s.hazards){c.save();c.fillStyle=a.damage?'#d478f66b':'#ed61435c';c.strokeStyle=a.damage?'#f3c8ff':'#ffba80';c.lineWidth=3;c.setLineDash([9,6]);if(a.kind==='circle'){c.beginPath();c.arc(a.x,a.y,a.r,0,7);c.fill();c.stroke();}else{c.translate(a.x,a.y);c.rotate(Math.atan2(a.dy,a.dx));c.fillRect(0,-a.r,a.len,a.r*2);c.strokeRect(0,-a.r,a.len,a.r*2);}c.restore();}
  const objects=[...s.foes.filter(e=>e.hp>0&&visible(e)).map(e=>({y:e.y,draw:()=>actor(c,e,s)})),...(s.phase==='boss'&&visible(s.boss)?[{y:s.boss.y,draw:()=>actor(c,s.boss,s,true)}]:[]),{y:h.y,draw:()=>{drawHeroMotion(c,h,t);
  }},...(s.partner&&visible(s.partner)?[{y:s.partner.y,draw:()=>{c.save();if(s.partner.hp<=0)c.globalAlpha=.45;drawHeroMotion(c,s.partner,t);c.restore();bar(c,s.partner.x,s.partner.y-110,70,8,s.partner.hp/s.partner.maxHp,'#76bfff');}}]:[])];objects.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
@@ -80,5 +86,5 @@ export function drawRun(c,s){
  for(const a of s.fx)if(visible(a))drawCombatFx(c,a);
  c.restore();
  // Compass marker only when an objective lies beyond the current view. No automatic movement.
- const a=nextObjective(s);if(a){const dx=a.x-camera.x-W/2,dy=a.y-camera.y-H/2;const x=a.x-camera.x,y=a.y-camera.y;if(x<95||x>W-95||y<112||y>H-130){const v=Math.max(Math.abs(dx)/(W/2-105),Math.abs(dy)/(H/2-130),1),px=W/2+dx/v,py=H/2+dy/v,angle=Math.atan2(dy,dx);c.save();c.translate(px,py);circle(c,0,0,21,'#18333cd9','#f7d998');c.rotate(angle);c.fillStyle='#ffe6a6';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.closePath();c.fill();c.restore();}}
+ const a=g?(route.find(p=>Math.hypot(p.x-s.hero.x,p.y-s.hero.y)>45)||null):nextObjective(s);if(a){const dx=a.x-camera.x-W/2,dy=a.y-camera.y-H/2;const x=a.x-camera.x,y=a.y-camera.y;if(x<95||x>W-95||y<112||y>H-130){const v=Math.max(Math.abs(dx)/(W/2-105),Math.abs(dy)/(H/2-130),1),px=W/2+dx/v,py=H/2+dy/v,angle=Math.atan2(dy,dx);c.save();c.translate(px,py);circle(c,0,0,21,'#18333cd9','#f7d998');c.rotate(angle);c.fillStyle='#ffe6a6';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.closePath();c.fill();c.restore();}}
 }

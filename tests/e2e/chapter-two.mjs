@@ -6,6 +6,7 @@ const server=await startServer(8765),browser=await chromium.launch({executablePa
 mkdirSync('test-artifacts',{recursive:true});
 try{
  const ctx=await browser.newContext({viewport:{width:1200,height:800},hasTouch:true});
+ await ctx.addInitScript(()=>{window.__guideUtterance=null;Object.defineProperty(window.speechSynthesis,'speak',{configurable:true,value:u=>{window.__guideUtterance={text:u.text,lang:u.lang};}});});
  await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://localhost:8765/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
@@ -16,6 +17,13 @@ try{
  await page.screenshot({path:'test-artifacts/chapter2-chapters.png'});
  await page.click('[data-act="sagaInfo"][data-arg="1"]');await page.waitForSelector('#sagaPreview');assert.match(await page.locator('#sagaIntro').innerText(),/Spore Crown raises two shields/);
  await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');await page.waitForTimeout(600);
+ assert.equal(await page.locator('#sagaCanvas').getAttribute('data-guide'),'camp');
+ assert.match(await page.locator('#sagaGuideText').innerText(),/Follow the lights to Camp/);
+ await page.locator('#sagaGuideVoice').tap();
+ await page.waitForFunction(()=>window.__guideUtterance?.text.includes('Follow the lights to Camp'));
+ assert.equal(await page.evaluate(()=>window.__guideUtterance.lang),'en-US');
+ const guideBox=await page.locator('.saga-guide').boundingBox(),attackBox=await page.locator('[data-skill="0"]').boundingBox();assert(guideBox.y+guideBox.height<attackBox.y);
+
  assert.match(await page.locator('.saga-meter.mp span').innerText(),/MP 100\/100/);
  assert.equal(await page.locator('[data-skill]').count(),4);assert.match(await page.locator('#sagaJourneyTime').innerText(),/0:00\/15:00/);
  assert.equal(await page.locator('#sagaMini').count(),1);
@@ -53,5 +61,5 @@ try{
  await page.click('[data-act="sagaInfo"][data-arg="1"]');await page.click('[data-act="sagaStart"]');
  await page.evaluate(()=>{window.__cmrpg.G.playing=false;window.__cmrpg.bedtime.bedTick(()=>{});});
  await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.__cmrpg.G.store.players[0].saga?.cleared||0),1);
- assert.deepEqual(errors,[]);console.log('PASS Chapter 2 browser: 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused journal overview, restored checkpoints, attack and spell motion, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');
+ assert.deepEqual(errors,[]);console.log('PASS Chapter 2 browser (mission guide, spoken instruction invocation): 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused journal overview, restored checkpoints, attack and spell motion, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close();server.close();}
