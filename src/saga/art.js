@@ -60,7 +60,7 @@ function guideTrail(c,s,g,route,small=false){
 }
 export function drawOverview(c,s,small=false,g=null,route=[]){backdrop(s);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.drawImage(mini,0,0,c.canvas.width,c.canvas.height);if(g?.target&&route.length){c.save();c.scale(c.canvas.width/s.map.width,c.canvas.height/s.map.height);guideTrail(c,s,g,route,true);c.restore();}drawMarkers(c,s,small);}
 function bar(c,x,y,w,h,p,col){c.fillStyle='#111b26e6';c.fillRect(x-w/2,y,w,h);c.fillStyle=col;c.fillRect(x-w/2+2,y+2,Math.max(0,(w-4)*p),h-4);}
-function actor(c,e,s,boss=false){const t=s.time,bob=Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:e.elite?105:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
+function actor(c,e,s,boss=false){const t=s.time,bob=e.moving?Math.abs(Math.sin((e.walk||0)*12))*9:Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:e.elite?105:e.light?57:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
  if(boss){oval(c,e.x,e.y,72,25,col+'35');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,78,29,0,0,7);c.stroke();c.save();c.filter=['none','hue-rotate(20deg)','hue-rotate(120deg)','hue-rotate(185deg)','hue-rotate(300deg)','hue-rotate(160deg)','sepia(.55)','hue-rotate(70deg)','brightness(.72)','hue-rotate(330deg)'][s.index];sprite(c,'monsters',s.chapter.monster,e.x,e.y-bob,size);c.restore();
   if(s.index===1){
    // Crown silhouette, moon jewels and animated shield distinguish this guardian.

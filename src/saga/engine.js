@@ -9,7 +9,7 @@ const hit=(a,b,r)=>dist(a,b)<r;
 function move(s,o,x,y){const hero=o===s.hero||o===s.partner;if(!isBlocked(s,x,o.y,18,hero))o.x=x;if(!isBlocked(s,o.x,y,18,hero))o.y=y;}
 // Find an open point near the desired landmark (important beside real bridge channels).
 function safePoint(s,x,y,center){if(!isBlocked(s,x,y,22))return {x,y};for(let r=20;r<185;r+=20){for(let i=0;i<12;i++){const a=i*Math.PI/6,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!isBlocked(s,xx,yy,22)&&Math.hypot(xx-center.x,yy-center.y)<330)return {x:xx,y:yy};}}return {x:center.x,y:center.y};}
-function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:0);return {...p,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0};}
+function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:0);return {...p,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
 export function createRun(index,char,checkpoint=null,options={}){
  const chapter=CHAPTERS[index],h=HEROES[char]||HEROES.luna,map=realmMap(index),expedition=makeExpedition(map,checkpoint);
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
@@ -21,7 +21,7 @@ const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
 function hurt(s,e,d,stun=0){if(e.hp<=0||e===s.boss&&e.shielded)return;
  const floor=e===s.boss&&s.index===1&&s.chapterOne?(e.moonPhase===0?e.max*.65:e.moonPhase===1?e.max*.30:0):0;
- e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.elite?5:3,e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,3,6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
+ e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.light?e.bonus||0:e.elite?5:3,e.light?e.bonus?2:0:e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,e.light?e.bonus||0:3,e.light?e.bonus?2:0:6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
 function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0&&!s.partner)s.phase='lost';}
 function nearest(s,range){return targetList(s).filter(e=>dist(e,s.hero)<=range).sort((a,b)=>dist(a,s.hero)-dist(b,s.hero))[0];}
 function aimHero(h,v){h.aim=v;h.face=v.x<-0.1?-1:v.x>0.1?1:h.face;h.dir=Math.abs(v.x)>Math.abs(v.y)*1.4?'side':Math.abs(v.x)>.3?(v.y<0?'back45':'front45'):v.y<0?'back':'front';}
@@ -99,8 +99,17 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
   for(const c of s.expedition.camps)for(const a of c.runes)if(!a.safe){Object.assign(a,safePoint(s,a.x,a.y,c));a.safe=true;}
  }
  s.hero=h;
- for(const e of s.foes){if(e.hp<=0)continue;e.hitFlash=Math.max(0,e.hitFlash-dt);e.wind=Math.max(0,e.wind-dt);e.stun=Math.max(0,e.stun-dt);if(e.stun>0)continue;const target=nearestHero(e),d=dist(e,target),away=Math.hypot(e.x-e.homeX,e.y-e.homeY);if(away>260||d>450&&away>8){const v=unit(e.homeX-e.x,e.homeY-e.y);move(s,e,e.x+v.x*85*dt,e.y+v.y*85*dt);}else if(d<310&&d>46){const v=unit(target.x-e.x,target.y-e.y);move(s,e,e.x+v.x*(e.elite?88:72)*dt,e.y+v.y*(e.elite?88:72)*dt);}e.clock-=dt;if(e.spore&&d>=58&&d<245&&e.clock<=0&&s.hazards.length<18){e.wind=.3;s.hazards.push({x:target.x,y:target.y,kind:'circle',t:1.35,r:65,damage:7});e.clock=3.5;}
- if(d<58&&e.clock<=0){e.wind=.3;{s.hero=target;heroHurt(s,e.attack);s.hero=h;}e.clock=1.4;}}
+ for(const e of s.foes){
+  if(e.hp<=0)continue;e.hitFlash=Math.max(0,e.hitFlash-dt);e.wind=Math.max(0,e.wind-dt);e.stun=Math.max(0,e.stun-dt);e.moving=false;if(e.stun>0)continue;
+  const target=nearestHero(e),d=dist(e,target),home={x:e.homeX,y:e.homeY},away=dist(e,home),before={x:e.x,y:e.y};
+  const camp=s.phase==='explore'?s.map.camps[e.camp]:null,canChase=camp?dist(target,camp)<430&&d<520:d<340;
+  if(away>340||!canChase&&away>120){const v=unit(home.x-e.x,home.y-e.y);move(s,e,e.x+v.x*95*dt,e.y+v.y*95*dt);}
+  else if(canChase&&d>46){const v=unit(target.x-e.x,target.y-e.y),speed=e.light?88:e.elite?92:82;move(s,e,e.x+v.x*speed*dt,e.y+v.y*speed*dt);}
+  else if(!canChase&&d>46){const a=s.time*.65+e.homeX*.027+e.homeY*.019,p={x:home.x+Math.cos(a)*72,y:home.y+Math.sin(a)*72};if(dist(e,p)>8){const v=unit(p.x-e.x,p.y-e.y);move(s,e,e.x+v.x*42*dt,e.y+v.y*42*dt);}}
+  e.moving=dist(e,before)>.12;if(e.moving)e.walk=(e.walk||0)+dt;
+  e.clock-=dt;if(e.spore&&d>=58&&d<245&&e.clock<=0&&s.hazards.length<18){e.wind=.3;s.hazards.push({x:target.x,y:target.y,kind:'circle',t:1.35,r:65,damage:7});e.clock=3.5;}
+  if(d<58&&e.clock<=0){e.wind=.3;s.hero=target;heroHurt(s,e.attack);s.hero=h;e.clock=e.light?1.9:1.4;}
+ }
  for(const a of s.springs){if(!s.chapterOne&&!a.used&&s.time>1&&hit(a,h,65)&&(h.hp<h.maxHp-12||h.mp<h.maxMp-25)){a.used=true;h.hp=h.maxHp;h.mp=h.maxMp;effect(s,a.x,a.y,'heal',115);}}
  if(s.phase==='explore'&&journeyComplete(s)){s.phase='approach';effect(s,s.map.boss.x,s.map.boss.y,'dawn',170,1);}
  if(s.phase==='approach'&&live.some(a=>dist(a,s.map.boss)<s.map.arenaRadius)){s.phase='boss';s.boss.clock=1.8;effect(s,s.boss.x,s.boss.y,'dawn',170,1);}
