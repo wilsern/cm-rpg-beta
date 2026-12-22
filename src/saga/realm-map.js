@@ -57,7 +57,7 @@ export function cameraFor(hero){
  return {x:clamp(hero.x-VIEW_W/2,0,WORLD_W-VIEW_W),y:clamp(hero.y-VIEW_H/2,0,WORLD_H-VIEW_H)};
 }
 export function nextObjective(s){
- if(s.phase==='boss'&&s.boss.shielded)return s.boss.prisms?.find(a=>!a.lit)||s.boss.echo||s.foes.filter(e=>e.moonGuard&&e.hp>0).sort((a,b)=>distance(a,s.hero)-distance(b,s.hero))[0]||s.boss;
+ if(s.phase==='boss'&&s.boss.shielded)return s.boss.prisms?.find(a=>!a.lit)||s.boss.echo||s.foes.filter(e=>(e.moonGuard||e.frostGuard)&&e.hp>0).sort((a,b)=>distance(a,s.hero)-distance(b,s.hero))[0]||s.boss;
  if(s.phase==='approach'||s.phase==='boss')return s.boss;
  const current=s.expedition?.camps?.[s.expedition.active];if(current&&current.done<5){const rune=current.runes.find(a=>!a.taken);if(rune)return rune;const foe=current.foes.find(e=>e.hp>0);if(foe)return foe;return current;}
  const pending=s.stones.filter(a=>!a.taken);

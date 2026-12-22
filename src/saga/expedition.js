@@ -40,7 +40,14 @@ export const EMBER_PAGE_NAMES=[
  ['Calm the fire spirits','Tenangkan roh api','安抚火焰精灵'],
  ['Relight the sunstone','Nyalakan batu matahari','点亮太阳石']
 ];
-export const pageNames=i=>i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const FROST_PAGE_NAMES=[
+ ['Scout the snowy woods','Tinjau hutan bersalji','侦察雪林'],
+ ['Recover warmth charms','Cari azimat haba','找回暖符'],
+ ['Protect the mountain pass','Lindungi laluan gunung','守护山道'],
+ ['Clear the ice spirits','Hapuskan roh ais','驱散冰霜精灵'],
+ ['Free the forest birds','Bebaskan burung hutan','解救森林鸟儿']
+];
+export const pageNames=i=>i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
