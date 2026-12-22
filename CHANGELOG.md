@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.12.0-heroes3d-beta.1 — 2026-12-22 — 3D models of Luna, Mimi and Coco
+
+### New
+
+- **Real 3D heroes** made in Blender from the official character sheet: `assets/characters/3d/luna.glb`, `mimi.glb`, `coco.glb` (each under 10,000 triangles and 1 MB, one 1024 px texture, skeleton, 8 clips). They replace the temporary models in the 3D view and in the hero picker, for the player, the companions and the other tablet's hero, and are cached for offline play.
+- **Running:** in 3D the heroes now run when they move (the walk is kept for slow movement) and stand still when they stop.
+- The hero picker draws the 3D heroes as soon as they have loaded. If a file cannot be read, the labelled temporary model is still used.
+
+### Not changed
+
+- 2D stays the default (Parent Panel → Graphics and controls → 3D). World 2 and Guardian Saga stay 2D. Saves, rewards and the two-tablet protocol are unchanged.
+- The battle picture is still 2D and shows only the monster, so `attack`, `special`, `hit`, `victory` and `defeat` are in the files but not played yet.
+- Speed, heat and battery on the real tablets have not been measured.
+
 ## 2.2.3-netfix — 2026-12-21 — Multiplayer and island mission stability
 
 ### Fixed

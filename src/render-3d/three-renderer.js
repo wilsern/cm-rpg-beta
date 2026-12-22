@@ -3,8 +3,8 @@
 // The world is the same map in 3D: the painted 2D ground becomes the ground texture; trees, fence posts and stones
 // are instanced (one draw per kind). A tilted camera follows the hero and can be turned. Names, life bars,
 // floating text and sparks are drawn on the 2D canvas above the 3D view.
-// Heroes: real rigged GLB models are loaded from assets/characters/3d/<luna|mimi|coco>.glb when those files exist.
-// Until then each hero is a TEMPORARY stand-in model with a "temporary model" label.
+// Heroes: the rigged GLB models of Luna, Mimi and Coco are loaded from assets/characters/3d/<luna|mimi|coco>.glb.
+// While a file loads, or if it cannot be read, that hero is a TEMPORARY stand-in with a "temporary model" label.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -59,10 +59,12 @@ function heroModel(char) {
   }
   const m = tempHero(char); m.userData.temporary = true; return m;
 }
-function animateHero(h, dt, walking, jump) {
+const RUN_AT = 2.6, WALK_AT = 1.8;   // metres per second; two limits, so a hero near the line does not flicker between clips
+function animateHero(h, dt, walking, jump, speed = 0) {
   const u = h.userData;
   if (u.mixer) {
-    const want = walking ? 'walk' : 'idle';
+    u.speed = walking ? (u.speed || 0) + (speed - (u.speed || 0)) * Math.min(1, dt * 8) : 0;   // smoothed: starts as a walk, then runs
+    const run = u.actions.run && u.speed > (u.cur === 'run' ? WALK_AT : RUN_AT), want = !walking ? 'idle' : run ? 'run' : 'walk';
     if (u.cur !== want && u.actions[want]) { u.actions[u.cur]?.fadeOut(.2); u.actions[want].reset().fadeIn(.2).play(); u.cur = want; }
     u.mixer.update(dt);
   } else {
@@ -235,8 +237,9 @@ function placeHero(which, x, y, char, walking, jump, dt) {
   if (Math.hypot(dx, dy) > .5) prev.rot = Math.atan2(dx, dy);
   prev.x = x; prev.y = y;
   h.position.set(x * S, 0, y * S);
+  const speed = dt > 0 ? Math.min(8, Math.hypot(dx, dy) * S / dt) : 0;
   let d = prev.rot - h.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); h.rotation.y += d * Math.min(1, dt * 12);
-  animateHero(h, dt, walking, jump);
+  animateHero(h, dt, walking, jump, speed);
   return h;
 }
 
@@ -327,11 +330,11 @@ function drawOverlay() {
     label(c, t((m.boss ? 'boss.' : 'mon.') + m.k) + ' Lv' + m.lvl, s[0], s[1] - 8, m.boss ? '#ffcf6a' : '#f2eadb', m.boss ? 16 : 12);
     c.fillStyle = '#000'; c.fillRect(s[0] - w / 2 - 1, s[1] - 1, w + 2, 6); c.fillStyle = '#b8181c'; c.fillRect(s[0] - w / 2, s[1], w * m.hp / m.max, 4);
   }
-  // heroes: name, and the "temporary model" tag until the GLB exists
+  // heroes: name, and the "temporary model" tag when the GLB could not be read
   const tag = (x, y, name, col, char) => {
     const s = project(x, HERO_M + .5, y); if (!s) return;
     label(c, name, s[0], s[1], col, 14);
-    if (glbState[char] !== 'glb') label(c, t('r3.temp'), s[0], s[1] + 15, '#ffb0a0', 11);
+    if (glbState[char] === 'temporary') label(c, t('r3.temp'), s[0], s[1] + 15, '#ffb0a0', 11);
   };
   if (G.playing && R.hero?.visible !== false) tag(G.hero.x, G.hero.y, P().name, shade(P().color, .5), P().char);
   if (R.partner?.visible) tag(G.partner.rx, G.partner.ry, `${G.partner.n} Lv${G.partner.l}`, shade(G.partner.c, .5), G.partner.ch);
@@ -430,6 +433,6 @@ export const running = () => !!R;
 // What the 3D view shows right now (for the Parent Panel and the automated tests).
 export function seen() {
   if (!R) return null;
-  const info = h => h ? { char: h.userData.char, temporary: !!h.userData.temporary, visible: h.visible, clips: Object.keys(h.userData.actions || {}) } : null;
+  const info = h => h ? { char: h.userData.char, temporary: !!h.userData.temporary, visible: h.visible, clips: Object.keys(h.userData.actions || {}), clip: h.userData.cur || null } : null;
   return { area: G.area, island: !!R.islandG?.visible, forest: !!R.forestG?.visible, hero: info(R.hero), partner: info(R.partner), monsters: R.mons.size, drops: R.drops.size, yaw: R.yawTarget, scale: R.adaptive.scale, shadows: R.renderer.shadowMap.enabled, pixelRatio: R.renderer.getPixelRatio() };
 }

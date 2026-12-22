@@ -164,7 +164,7 @@ export default {
   'pp.sec.gfx': '画面和操作', 'pp.renderer.three': '3D（Three.js）', 'pp.noWebgl': '这台平板不支持 3D（WebGL），只能用 2D。',
   'pp.quality': '3D 画质', 'pp.q.auto': '自动（先用低，再按测量推荐）', 'pp.q.low': '低（推荐 realme Pad X）', 'pp.q.medium': '中', 'pp.q.high': '高',
   'pp.controls': '操作方式', 'pp.ctl.tap': '点地面走路', 'pp.ctl.stick': '摇杆 + 跳 + 转镜头',
-  'pp.gfxTip': '2D 和 3D 可以随时切换，进度不变。3D 最多每秒 30 帧，太慢时会自动降低清晰度。Luna、Mimi、Coco 的正式 3D 模型还没做好，现在是临时模型。',
+  'pp.gfxTip': '2D 和 3D 可以随时切换，进度不变。3D 最多每秒 30 帧，太慢时会自动降低清晰度。Luna、Mimi、Coco 已经有自己的 3D 模型。',
   'pp.meter2d': '现在是 2D 画面。', 'pp.meter3d': '每秒 {fps} 帧 · 绘制 {calls} 次 · 三角形 {tris}\n几何体 {geo} · 贴图 {tex} · 清晰度 {scale} · 内存 {heap} MB · 测量推荐：{rec}',
   'pp.heroGlb': '正式模型', 'pp.heroLoading': '载入中', 'pp.heroTemp': '临时模型',
   // Paradise Island, step I1
