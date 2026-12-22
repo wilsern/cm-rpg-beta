@@ -13,7 +13,7 @@ export const CHAPTERS=[
  chapter(['Shadow Labyrinth','Labirin Bayang','暗影迷宫'],['Midnight Weaver','Penenun Tengah Malam','午夜织影者'],['The forest paths are tangled in shadows. Restore three guiding lights to unravel the maze.','Laluan hutan dipenuhi bayang. Pulihkan tiga cahaya penunjuk.','森林小径被阴影缠绕。恢复三盏指引之光，解开迷宫。'],'shadow',['#302947','#675575','#f2a3ce'],'shadow-sprout','pulse',[[260,180],[630,470],[1040,180]],[[400,315,120,115],[805,315,120,115]]),
  chapter(['Heart of Dawn','Hati Fajar','黎明之心'],['Eclipse King','Raja Gerhana','蚀月之王'],['The ten realms are calling for help. Gather the final dawn seals and free the Eclipse King from his shadow.','Sepuluh alam memanggil bantuan. Kumpulkan meterai fajar dan bebaskan Raja Gerhana.','十个世界在呼唤帮助。集齐最后的黎明印记，解救被暗影束缚的蚀月之王。'],'heart',['#394442','#9b7c59','#fff2b9'],'shadow-thorn-king','final',[[230,420],[620,180],[1060,420]],[[415,200,100,80],[790,425,130,75]])
 ];
-export const RELEASED_CHAPTERS=3;
+export const RELEASED_CHAPTERS=4;
 export const playableChapter=(p,i)=>i<RELEASED_CHAPTERS&&canChapter(p,i);
 export const tr=(v,lang='en')=>v[lang==='ms'?1:lang==='zh'?2:0];
 export function cleanSaga(v){
