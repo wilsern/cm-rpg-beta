@@ -30,6 +30,7 @@ try{
  await b.waitForSelector('#sagaArena');
  for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
  assert.match(await a.locator('.saga-objective b').innerText(),/Frostwind Pass/);assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
+ const hiddenDraws=await b.evaluate(async()=>{let n=0;const proto=CanvasRenderingContext2D.prototype,old=proto.drawImage;proto.drawImage=function(...args){if(this.canvas.id==='cv')n++;return old.apply(this,args);};try{await new Promise(r=>setTimeout(r,120));return n;}finally{proto.drawImage=old;}});assert.equal(hiddenDraws,0,'hidden forest continues rendering in Saga');
  // Drop only replaceable host frames for a short interval. The guest must show
  // immediate local walking before the next snapshot, without simulating combat.
  await a.evaluate(()=>{const pm=window.__cmrpg.session.net.pm,send=pm.sendRealtime.bind(pm);let until=0;pm.sendRealtime=m=>{if(m.t!=='saga-state')return send(m);if(!until){const ok=send(m);until=performance.now()+250;return ok;}return performance.now()<until?false:send(m);};});
