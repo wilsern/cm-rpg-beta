@@ -377,3 +377,35 @@ canvas.pv{touch-action:none;cursor:grab}
 .w2-map-check{padding:3px 0 4px}
 .world2-map #w2Journal>.row{margin-top:5px;padding:3px 0}
 @media(max-width:780px){.w2-map-layout{grid-template-columns:minmax(0,1fr)}.w2-map-checklist{max-height:unset}}
+
+/* Guardian Saga: original tablet-friendly action layout; no external UI assets. */
+.saga-entry{background:linear-gradient(130deg,#dcc477,#a37a31);color:#231b13}
+.saga-journal .card{width:min(980px,100%);background:linear-gradient(155deg,#192b2c,#152124 70%,#0e1721);border-color:#b6a36b}
+.saga-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.saga-heading p{margin:5px 0;color:#c5d7d1}.saga-heading>b{font-size:27px;color:#f3d988;white-space:nowrap}
+.saga-path{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.saga-tile{min-height:66px;display:flex;align-items:center;text-align:left;gap:10px;padding:10px 12px;border-radius:10px;color:#f4f4df;background:linear-gradient(125deg,var(--saga-tone),#192529);border:1px solid #ffffff28}
+.saga-tile.current{border:2px solid #eaca76;box-shadow:0 0 12px #e1bc4a29}.saga-tile.done{border-color:#a9ca88}
+.saga-tile.locked{opacity:.55}.saga-number{background:#0f1b20a0;border:1px solid var(--saga-glow);border-radius:50%;display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;color:var(--saga-glow);font-size:18px;font-weight:bold}
+.saga-tile-copy{flex:1;min-width:0}.saga-tile-copy b,.saga-tile-copy small{display:block}.saga-tile-copy b{font-size:17px}.saga-tile-copy small{margin-top:4px;color:#dce6d3;font-size:13px}.saga-tile-icon{font-size:22px}.saga-note{font-size:14px;color:#c1cecb}
+.saga-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}.saga-intro .row{grid-column:1/-1}.saga-intro canvas{width:100%;border-radius:10px;border:1px solid #b8bc8a55}.saga-intro h3{color:#eccd82}.saga-eyebrow{color:#e4cd91}.saga-intro p{margin:.6em 0;line-height:1.4}.saga-result{text-align:center;padding:30px 10px}
+.saga-arcade.modal{padding:0;background:#111f27;place-items:center}
+.saga-arcade .card{width:100%;height:100%;max-height:100%;padding:0;border:0;border-radius:0;outline:0;overflow:hidden;background:#111f27;box-shadow:none;display:grid;place-items:center}
+.saga-arena{position:relative;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);aspect-ratio:16/9;overflow:hidden;background:#233b38;touch-action:none;user-select:none}
+.saga-arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.saga-hud{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr 1.65fr auto;gap:12px;align-items:start;padding:8px 12px;background:linear-gradient(#101d25e8,#101d2560,transparent);color:#fff;text-shadow:0 1px 2px #000;z-index:2}
+.saga-vitals{width:min(100%,220px)}.saga-vitals strong{font-size:clamp(12px,1.8vw,18px);display:block;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saga-meter{position:relative;height:clamp(13px,2.4vw,21px);border:1px solid #e2e8d8a1;border-radius:7px;background:#17232bdd;overflow:hidden;margin-bottom:3px;font-size:clamp(10px,1.45vw,15px);font-weight:bold;text-align:center;line-height:1.25}
+.saga-meter i{position:absolute;top:0;bottom:0;left:0;border-radius:5px;transition:width .1s linear;background:linear-gradient(#8ed18b,#309754)}.saga-meter.mp i{background:linear-gradient(#70dbfd,#3279bf)}.saga-meter.boss i{background:linear-gradient(#ffc16d,#d16c45)}
+.saga-meter span{position:relative;z-index:1;color:white;white-space:nowrap}.saga-objective{text-align:center;min-width:0}.saga-objective b{display:block;font-size:clamp(12px,2vw,21px);color:#fdedb3}.saga-objective>span{display:block;font-size:clamp(10px,1.5vw,15px);padding:3px}.saga-boss-meter{max-width:420px;margin:auto}
+.saga-exit{background:#172935dd;color:#fff3dd;border:1px solid #c7c0a2;border-radius:8px;font-size:clamp(12px,1.5vw,16px);font-weight:700;min-height:36px;padding:4px 10px}
+.saga-controls{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(7px,1.6vw,19px);pointer-events:none;background:linear-gradient(transparent,#0c172447);gap:8px;z-index:3}
+.saga-stick{pointer-events:auto;width:clamp(88px,15vw,158px);height:clamp(88px,15vw,158px);border:2px solid #cfebed91;background:#15293980;box-shadow:inset 0 0 0 8px #bcdfeb17,0 3px 10px #1018276b;border-radius:50%;display:grid;place-items:center;touch-action:none}
+.saga-stick i{display:block;width:40%;height:40%;border:2px solid #d2e9f4c9;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a9cacd,#4e757d);box-shadow:0 3px 9px #03111e88;pointer-events:none}
+.saga-control-tip{color:#e3edd9;text-shadow:0 1px 3px #000;font-size:clamp(10px,1.6vw,15px);align-self:flex-end;opacity:.85}
+.saga-skills{pointer-events:auto;display:grid;grid-template-columns:repeat(3,clamp(54px,8vw,86px));grid-template-rows:repeat(2,clamp(50px,7.8vw,82px));gap:5px;align-items:center;justify-items:center}
+.saga-key{position:relative;border-radius:18px;width:100%;height:100%;background:linear-gradient(145deg,#2a535b,#173841);color:#d8fffb;border:2px solid #bfdfd1b8;box-shadow:0 3px 6px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:none;overflow:hidden;padding:1px}
+.saga-key svg{width:32%;height:32%;flex-shrink:0}.saga-key span{font-size:clamp(9px,1.05vw,12px);font-weight:bold;line-height:1.05;text-align:center;max-width:100%}.saga-key small{font-size:clamp(8px,1vw,11px);color:#9fdeff}
+.saga-key-0{grid-column:3;grid-row:2;background:linear-gradient(135deg,#e3b969,#8d592a);color:#fff5d3;border-color:#fff0bd;min-height:60px}.saga-key-1{grid-column:1;grid-row:2}.saga-key-2{grid-column:2;grid-row:2}.saga-key-3{grid-column:3;grid-row:1;background:linear-gradient(135deg,#674e91,#403060);color:#f8d4ff;border-color:#d6b0ff}
+.saga-key.unavailable{filter:saturate(.48)}.saga-key:active{transform:scale(.96)}.saga-key em{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:white;text-shadow:0 2px 3px #000;background:transparent;font-style:normal;pointer-events:none}.saga-key em:not(:empty){background:#12223a9b}
+@media(max-width:620px){.saga-path{gap:6px}.saga-tile{min-height:54px;padding:6px;gap:5px}.saga-number{width:28px;height:28px;font-size:13px}.saga-tile-copy b{font-size:13px}.saga-tile-copy small{font-size:11px}.saga-intro{grid-template-columns:1fr}.saga-control-tip{display:none}.saga-hud{gap:4px;padding:4px}}

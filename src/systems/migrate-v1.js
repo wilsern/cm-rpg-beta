@@ -1,3 +1,4 @@
+import { cleanSaga } from '../saga/chapters.js';
 // Repairs and upgrades any save shape we know: V1 (小勇士大冒险 artifact, localStorage key xiaoyongshi-rpg-v1)
 // and V2. Based on V1's fix(): missing fields get defaults, unknown colours reset, only two hero slots kept.
 import { COLORS, newPlayer, CHARACTERS, defaultChar } from '../characters/character-data.js';
@@ -73,6 +74,7 @@ export function fix(d) {
     n.cards = cleanCards(n.cards); n.pet = n.pet === PET_ID && petReady(n) ? PET_ID : null;
     n.isl = cleanIsl(n.isl);   // island mission progress (step I2); old saves start the island at step 1
     n.sanctuary = cleanSanctuary(n.sanctuary);
+    n.saga = cleanSaga(n.saga);
     n.w2 = cleanWorld2(n.w2); // World 2 progress is independent per child and migrates safely from older saves
     n.area = n.area === 'world2' && world2Unlocked(n) ? 'world2' : n.area === 'island' && (n.round > 1 || n.stage >= 2) ? 'island' : 'forest';   // preserve World 2 when the build permits access
     return n;
