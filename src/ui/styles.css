@@ -409,3 +409,15 @@ canvas.pv{touch-action:none;cursor:grab}
 .saga-key-0{grid-column:3;grid-row:2;background:linear-gradient(135deg,#e3b969,#8d592a);color:#fff5d3;border-color:#fff0bd;min-height:60px}.saga-key-1{grid-column:1;grid-row:2}.saga-key-2{grid-column:2;grid-row:2}.saga-key-3{grid-column:3;grid-row:1;background:linear-gradient(135deg,#674e91,#403060);color:#f8d4ff;border-color:#d6b0ff}
 .saga-key.unavailable{filter:saturate(.48)}.saga-key:active{transform:scale(.96)}.saga-key em{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:white;text-shadow:0 2px 3px #000;background:transparent;font-style:normal;pointer-events:none}.saga-key em:not(:empty){background:#12223a9b}
 @media(max-width:620px){.saga-path{gap:6px}.saga-tile{min-height:54px;padding:6px;gap:5px}.saga-number{width:28px;height:28px;font-size:13px}.saga-tile-copy b{font-size:13px}.saga-tile-copy small{font-size:11px}.saga-intro{grid-template-columns:1fr}.saga-control-tip{display:none}.saga-hud{gap:4px;padding:4px}}
+
+/* Large realm map: independent mini map, a paused overview and touch-safe overlay. */
+.saga-arena .saga-minimap{position:absolute;z-index:3;top:clamp(48px,7vw,84px);right:12px;width:clamp(100px,13vw,172px);aspect-ratio:16/9;pointer-events:auto;padding:0;border:2px solid #d2e4c0a6;border-radius:8px;overflow:hidden;background:#142d36;box-shadow:0 3px 8px #0a1519a0;touch-action:manipulation}
+.saga-minimap span{position:absolute;bottom:0;right:0;padding:1px 5px;background:#122430ce;color:#f7eac6;font-size:clamp(10px,1.1vw,13px);border-radius:5px 0 0 0}
+.saga-map-panel{position:absolute;inset:2%;z-index:5;display:flex;flex-direction:column;gap:6px;padding:10px 14px 8px;background:#13262af5;border:2px solid #c2d49c;border-radius:13px;box-shadow:0 5px 30px #030b13;align-items:center;color:#f4ebca}
+.saga-map-panel[hidden]{display:none}
+.saga-map-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}.saga-map-top strong{font-size:clamp(14px,2.2vw,23px)}
+.saga-map-top button{min-height:34px;font-size:clamp(12px,1.6vw,17px);padding:3px 12px}
+.saga-arena #sagaFullMap{position:relative;inset:auto;min-height:0;width:auto;height:auto;max-width:100%;max-height:calc(100% - 73px);aspect-ratio:16/9;object-fit:contain;border-radius:8px;border:1px solid #91a98499}
+.saga-map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:clamp(10px,1.2vw,14px)}
+.saga-map-legend span::before{content:'';display:inline-block;vertical-align:middle;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#fff}.saga-map-legend .camp::before{background:#ffe7a5}.saga-map-legend .spring::before{background:#7be4ed}.saga-map-legend .boss::before{background:#ff805e}
+.saga-arena.map-open .saga-controls{visibility:hidden}
