@@ -12,7 +12,7 @@ const spec=[
  {c:[[1470,1710],[1820,490],[2500,1110]],hub:[2910,790],boss:[3450,650]},
  {c:[[1160,540],[1630,1710],[2450,1050]],hub:[2900,1200],boss:[3440,1500]},
  {c:[[1090,1670],[1810,420],[2530,1040]],hub:[2890,850],boss:[3440,590]},
- {c:[[1340,460],[1910,1120],[2460,1760]],hub:[2920,1280],boss:[3440,1450]},
+ {c:[[1110,390],[1890,1660],[2540,520]],hub:[2900,1120],boss:[3440,1450]},
  {c:[[1210,1700],[1850,440],[2600,1040]],hub:[2920,870],boss:[3440,610]},
  {c:[[1180,430],[1830,1700],[2510,1050]],hub:[2890,1330],boss:[3440,1510]},
  {c:[[1140,510],[1820,1080],[2440,1690]],hub:[2910,1070],boss:[3440,1070]}
@@ -37,7 +37,7 @@ export function realmMap(index){
  paths.push([camps[0],pt(1600,camps[0].y),pt(1600,camps[1].y),camps[1]], [camps[1],pt(2210,camps[1].y),pt(2210,camps[2].y),camps[2]]);
  const springs=[{...spawn,id:0},{...hub,id:1}];
  const blocks=[];
- const channel=index===2?{x:2150,width:148,crossings:[470,1080,1670],gap:240}:index===4?{x:2030,width:122,crossings:[540,1050,1710],gap:250}:null;
+ const channel=index===2?{x:2150,width:148,crossings:[470,1080,1670],gap:240}:index===4?{x:2030,width:122,crossings:[540,1050,1710],gap:250}:index===6?{x:2190,width:180,crossings:[520,1120,1660],gap:280}:null;
  const clear=(x,y,w,h)=> {
   const r=Math.hypot(w,h)/2;
   if(channel&&Math.abs(x-channel.x)<channel.width/2+r+100)return false;

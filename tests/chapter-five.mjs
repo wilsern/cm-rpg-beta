@@ -14,7 +14,7 @@ const partner=joinRun(s,'mimi');s.boss.hp=425;cast(s,0);for(let i=0;i<6;i++)step
 assert.equal(s.boss.hp,420);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,2);
 assert.equal(missionGuide(s).kind,'vent');assert(guideText(missionGuide(s),'zh').includes('冷却'));
 assert.deepEqual(cleanSagaMessage(snapshot(s,'ember-test')).state.boss.prisms,s.boss.prisms);
-assert(!cleanSagaMessage({...snapshot(s,'ember-test'),chapter:6}));
+assert(!cleanSagaMessage({...snapshot(s,'ember-test'),chapter:7}));
 const touch=a=>{partner.x=a.x;partner.y=a.y;step(s,.05);};
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,420);
 for(const a of [...s.boss.prisms].reverse()){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);assert(a.lit);}

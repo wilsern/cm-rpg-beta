@@ -14,7 +14,7 @@ assert.equal(s.boss.hp,480);assert(s.boss.shielded);assert.equal(s.boss.prisms.l
 assert.equal(s.foes.filter(e=>e.frostGuard&&e.hp>0).length,2);
 assert.equal(missionGuide(s).kind,'iceGuard');assert(guideText(missionGuide(s),'zh').includes('冰霜守卫'));
 assert.equal(cleanSagaMessage(snapshot(s,'frost-test')).state.foes.filter(e=>e.frostGuard).length,2);
-assert(!cleanSagaMessage({...snapshot(s,'frost-test'),chapter:6}));
+assert(!cleanSagaMessage({...snapshot(s,'frost-test'),chapter:7}));
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,480);
 for(const e of s.foes.filter(e=>e.frostGuard))e.hp=0;step(s,.05);
 assert(s.boss.shielded);assert.equal(s.boss.prisms.length,1);assert.equal(missionGuide(s).kind,'thaw');
@@ -25,5 +25,5 @@ for(const e of s.foes.filter(e=>e.frostGuard))e.hp=0;step(s,.05);assert.equal(s.
 assert.deepEqual(cleanSagaMessage(snapshot(s,'frost-test')).state.boss.prisms,s.boss.prisms);
 for(const a of [...s.boss.prisms].reverse()){assert(!isBlocked(s,a.x,a.y,22,true));touch(a);assert(a.lit);}
 assert(!s.boss.shielded);s.boss.clock=0;step(s,.05);assert.equal(s.hazards.filter(a=>a.frost&&a.kind==='circle').length,3);assert.equal(s.hazards.filter(a=>a.frost&&a.kind==='line').length,2);
-assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,5).chapter,5);assert(claimChapter(p,5));assert(!claimChapter(p,5));assert(!playableChapter(p,6));
+assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,5).chapter,5);assert(claimChapter(p,5));assert(!claimChapter(p,5));assert(playableChapter(p,6));assert(!playableChapter(p,7));
 console.log('PASS Chapter 6 ice guard phases, protected health floors, co-op warmth collection, localized guide, wire, ice hazards, checkpoints and one-time reward');

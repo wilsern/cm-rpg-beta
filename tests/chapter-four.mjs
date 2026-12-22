@@ -13,7 +13,7 @@ const partner=joinRun(s,'mimi');s.boss.hp=338;cast(s,0);for(let i=0;i<6;i++)step
 assert.equal(s.boss.hp,336);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,2);
 assert.equal(missionGuide(s).kind,'prism');assert.equal(missionGuide(s).target.id,0);
 assert.deepEqual(cleanSagaMessage(snapshot(s,'prism-test')).state.boss.prisms,s.boss.prisms);
-assert(!cleanSagaMessage({...snapshot(s,'prism-test'),chapter:6}));
+assert(!cleanSagaMessage({...snapshot(s,'prism-test'),chapter:7}));
 const touch=a=>{partner.x=a.x;partner.y=a.y;step(s,.05);};
 touch(s.boss.prisms[1]);assert(!s.boss.prisms[1].lit);
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,336);

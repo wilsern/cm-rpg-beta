@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {createRun,step,cast,joinRun} from '../src/saga/engine.js';
+import {cleanSagaMessage,snapshot} from '../src/saga/wire.js';
+import {playableChapter,claimChapter,saveJourney,readJourney,CAMP_STORIES} from '../src/saga/chapters.js';
+import {expeditionCheckpoint,pageNames} from '../src/saga/expedition.js';
+import {isBlocked} from '../src/saga/realm-map.js';
+import {missionGuide,guideText} from '../src/saga/guide.js';
+const p={char:'luna',saga:{cleared:6}};
+assert(playableChapter(p,6));assert(!playableChapter(p,7));assert.notDeepEqual(pageNames(5),pageNames(6));
+assert.equal(CAMP_STORIES.length,10);assert(CAMP_STORIES.every(c=>c.length===3&&c.every(v=>v.length===3&&v.every(Boolean))));
+const s=createRun(6,'luna',{trials:[5,5,5],wallet:{gold:50,red:6,blue:6,xp:160}},{chapterOne:true});
+assert.equal(s.boss.max,720);assert(s.map.channel);assert(isBlocked(s,s.map.channel.x,800));assert(!isBlocked(s,s.map.channel.x,1120));
+const h=s.hero;h.x=s.boss.x-95;h.y=s.boss.y;step(s,.05);assert.equal(s.phase,'boss');
+const partner=joinRun(s,'mimi');s.boss.hp=545;cast(s,0);for(let i=0;i<6;i++)step(s,.05);
+assert.equal(s.boss.hp,540);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,2);
+assert.equal(missionGuide(s).kind,'chargeRune');assert(guideText(missionGuide(s),'zh').includes('符文石'));
+const [a,b]=s.boss.prisms;for(const n of [a,b])assert(!isBlocked(s,n.x,n.y,22,true));
+h.x=a.x;h.y=a.y;partner.x=b.x;partner.y=b.y;step(s,.2);assert(!a.lit&&!b.lit);assert(a.charge>0&&b.charge>0);
+assert.deepEqual(cleanSagaMessage(snapshot(s,'ruin-test')).state.boss.prisms,s.boss.prisms);
+h.x=s.map.boss.x;h.y=s.map.boss.y;partner.x=h.x;partner.y=h.y;const charge=a.charge;step(s,.2);assert.equal(a.charge,charge);
+h.x=a.x;h.y=a.y;partner.x=b.x;partner.y=b.y;for(let i=0;i<20;i++)step(s,.05);assert(a.lit&&b.lit&&!s.boss.shielded);
+s.boss.hp=288;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.prisms.length,3);
+for(const n of [...s.boss.prisms].reverse()){partner.x=n.x;partner.y=n.y;for(let i=0;i<20;i++)step(s,.05);assert(n.lit);}
+assert(!s.boss.shielded);s.hazards=[];s.boss.clock=0;s.boss.stun=0;step(s,.05);
+assert.equal(s.hazards.filter(a=>a.ruin&&a.kind==='circle').length,3);assert.equal(s.hazards.filter(a=>a.ruin&&a.kind==='line').length,2);
+assert(!cleanSagaMessage({...snapshot(s,'ruin-test'),chapter:7}));
+assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,6).chapter,6);assert(claimChapter(p,6));assert(!claimChapter(p,6));assert(!playableChapter(p,7));
+console.log('PASS Chapter 7 rune charge, co-op parallel charge, protected health floors, story, bridges, wire, hazards, checkpoint and reward');

@@ -15,7 +15,7 @@ const t=joinRun(s,'mimi');s.boss.hp=282;cast(s,0);for(let i=0;i<6;i++)step(s,.05
 assert.equal(s.boss.hp,280);assert(s.boss.shielded);assert(s.boss.echo);
 assert.equal(missionGuide(s).kind,'echo');
 const msg=cleanSagaMessage(snapshot(s,'river-test'));assert(msg);assert.deepEqual(msg.state.boss.echo,s.boss.echo);
-assert(!cleanSagaMessage({...snapshot(s,'river-test'),chapter:6}));
+assert(!cleanSagaMessage({...snapshot(s,'river-test'),chapter:7}));
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,280);
 t.x=s.boss.echo.x;t.y=s.boss.echo.y;step(s,.05);assert(!s.boss.shielded);assert.equal(s.boss.echo,null);
 s.boss.hp=140;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.tidePhase,2);t.x=s.boss.echo.x;t.y=s.boss.echo.y;step(s,.05);assert(!s.boss.shielded);

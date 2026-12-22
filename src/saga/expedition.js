@@ -47,7 +47,14 @@ export const FROST_PAGE_NAMES=[
  ['Clear the ice spirits','Hapuskan roh ais','驱散冰霜精灵'],
  ['Free the forest birds','Bebaskan burung hutan','解救森林鸟儿']
 ];
-export const pageNames=i=>i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const RUIN_PAGE_NAMES=[
+ ['Enter the shattered court','Masuk halaman retak','进入破碎庭院'],
+ ['Recover ancient inscriptions','Cari tulisan purba','找回古老铭文'],
+ ['Protect the stone lanterns','Lindungi lentera batu','守护石灯'],
+ ['Dispel the archive shadows','Hapuskan bayang arkib','驱散档案馆暗影'],
+ ['Awaken the memory seal','Bangunkan meterai ingatan','唤醒记忆印记']
+];
+export const pageNames=i=>i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
