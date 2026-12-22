@@ -41,7 +41,7 @@ export function realmMap(index){
  const clear=(x,y,w,h)=> {
   const r=Math.hypot(w,h)/2;
   if(channel&&Math.abs(x-channel.x)<channel.width/2+r+100)return false;
-  if([...camps,spawn,hub,boss].some(a=>Math.hypot(a.x-x,a.y-y)<r+(a===boss?455:245)))return false;
+  if([...camps,spawn,hub,boss].some(a=>Math.hypot(a.x-x,a.y-y)<r+(a===boss?455:285)))return false;
   if(paths.some(path=>path.slice(1).some((b,i)=>pointSeg(x,y,path[i],b)<r+120)))return false;
   if(blocks.some(([bx,by,bw,bh])=>Math.abs(x-bx)<(w+bw)/2+28&&Math.abs(y-by)<(h+bh)/2+28))return false;
   return true;
@@ -58,7 +58,8 @@ export function cameraFor(hero){
 }
 export function nextObjective(s){
  if(s.phase==='approach'||s.phase==='boss')return s.boss;
- const pending=s.stones.filter((a,i)=>!a.taken||s.foes.some(e=>e.camp===i&&e.hp>0));
+ const current=s.expedition?.camps?.[s.expedition.active];if(current&&current.done<5){const rune=current.runes.find(a=>!a.taken);if(rune)return rune;const foe=current.foes.find(e=>e.hp>0);if(foe)return foe;return current;}
+ const pending=s.stones.filter(a=>!a.taken);
  return pending.sort((a,b)=>distance(a,s.hero)-distance(b,s.hero))[0]||s.boss;
 }
 export function isBlocked(s,x,y,r=18,hero=false){

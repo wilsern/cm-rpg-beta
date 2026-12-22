@@ -17,12 +17,14 @@ try{
  await page.click('[data-act="sagaInfo"][data-arg="0"]');await page.waitForSelector('#sagaPreview');
  await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');await page.waitForTimeout(600);
  assert.match(await page.locator('.saga-meter.mp span').innerText(),/MP 100\/100/);
- assert.equal(await page.locator('[data-skill]').count(),4);
+ assert.equal(await page.locator('[data-skill]').count(),4);assert.match(await page.locator('#sagaJourneyTime').innerText(),/0:00\/15:00/);
  assert.equal(await page.locator('#sagaMini').count(),1);
  assert.equal(await page.locator('#sagaCanvas').getAttribute('data-camera-x'),'0');
  await page.screenshot({path:'test-artifacts/saga-action.png'});
+ await page.locator('[data-skill="0"]').tap();await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='0',{},{timeout:3000});await page.screenshot({path:'test-artifacts/saga-attack-motion.png'});await page.waitForTimeout(450);
  const box=await page.locator('.saga-stick').boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.9,box.y+box.height*.5);await page.waitForTimeout(700);await page.mouse.up();
  await page.locator('[data-skill="2"]').tap();
+ await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='2',{},{timeout:3000});
  await page.waitForFunction(()=>document.querySelector('.saga-key-2 em')?.textContent!=='',{},{timeout:3000});
  assert.match(await page.locator('.saga-key-2 em').innerText(),/^[0-9]/);
  const mana=await page.locator('.saga-meter.mp span').innerText();assert(!mana.includes('100/100'),mana);
@@ -31,16 +33,25 @@ try{
  await page.keyboard.down('d');await page.waitForFunction(()=>Number(document.querySelector('#sagaCanvas').dataset.cameraX)>150,{},{timeout:10000});await page.keyboard.up('d');
  await page.screenshot({path:'test-artifacts/saga-camera-scrolled.png'});
  await page.locator('.saga-minimap').tap();await page.waitForSelector('#sagaMapPanel:not([hidden])');
- const cam=await page.locator('#sagaCanvas').getAttribute('data-camera-x');await page.keyboard.down('d');await page.waitForTimeout(300);await page.keyboard.up('d');assert.equal(await page.locator('#sagaCanvas').getAttribute('data-camera-x'),cam);
+ assert.equal(await page.locator('#sagaJournalPanel .saga-page').count(),15);const journey=await page.locator('#sagaCanvas').getAttribute('data-journey');const cam=await page.locator('#sagaCanvas').getAttribute('data-camera-x');await page.keyboard.down('d');await page.waitForTimeout(300);await page.keyboard.up('d');assert.equal(await page.locator('#sagaCanvas').getAttribute('data-camera-x'),cam);assert.equal(await page.locator('#sagaCanvas').getAttribute('data-journey'),journey);
  const unique=await page.locator('#sagaFullMap').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,k=new Set();for(let i=0;i<d.length;i+=128)k.add(d[i]+','+d[i+1]+','+d[i+2]);return k.size;});assert(unique>500);
  await page.screenshot({path:'test-artifacts/saga-overview-map.png'});await page.locator('.saga-map-close').tap();await page.waitForSelector('#sagaMapPanel',{state:'hidden'});
  
  await page.click('[data-act="sagaExit"]');await page.waitForSelector('#sagaBook');
  await page.click('[data-act="sagaBack"]');await page.waitForSelector('#w2Journal');
  await page.click('[data-act="w2Saga"]');
+ // Restore a verified saved checkpoint, including a different selected character.
+ await page.evaluate(()=>{const {G,saveMgr}=window.__cmrpg;G.store.players[0].saga={cleared:0,journey:{chapter:0,char:'luna',trials:[1,2,0]}};G.store.players[0].char='coco';saveMgr.save();});
+ await page.reload();await page.waitForFunction(()=>!!window.__cmrpg);await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
+ await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="0"]');assert.match(await page.locator('[data-act="sagaStart"]').innerText(),/Resume journey/);await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');
+ assert.match(await page.locator('#sagaJourneyTime').innerText(),/3:00\/15:00.*3\/15/);
+ await page.locator('[data-skill="1"]').tap();await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='1',{},{timeout:3000});await page.screenshot({path:'test-artifacts/saga-coco-cast.png'});
+ await page.waitForTimeout(700);await page.locator('[data-skill="3"]').tap();await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='3',{},{timeout:3000});await page.screenshot({path:'test-artifacts/saga-coco-ultimate.png'});
+ await page.locator('.saga-minimap').tap();await page.waitForSelector('#sagaMapPanel:not([hidden])');assert.equal(await page.locator('#sagaJournalPanel .saga-page.done').count(),3);await page.locator('.saga-map-close').tap();
+ await page.click('[data-act="sagaExit"]');
  // Test sleep interrupts the action and does not award chapter progress.
  await page.click('[data-act="sagaInfo"][data-arg="0"]');await page.click('[data-act="sagaStart"]');
  await page.evaluate(()=>{window.__cmrpg.G.playing=false;window.__cmrpg.bedtime.bedTick(()=>{});});
  await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.__cmrpg.G.store.players[0].saga?.cleared||0),0);
- assert.deepEqual(errors,[]);console.log('PASS browser: 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused minimap overview, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');
+ assert.deepEqual(errors,[]);console.log('PASS browser: 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused journal overview, restored checkpoints, attack and spell motion, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close();server.close();}
