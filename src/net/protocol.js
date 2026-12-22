@@ -1,3 +1,4 @@
+import {cleanSagaMessage} from '../saga/wire.js';
 // Two-tablet protocol (plan section 4). Tablet A hosts and owns the world; tablet B joins and controls only its hero.
 // Every message from the other tablet goes through clean() before use: unknown types and bad fields are dropped.
 import { clamp } from '../app/util.js';
@@ -73,6 +74,7 @@ const cleanBed = b => (b && typeof b === 'object' ? { a: !!b.a, ms: num(b.ms, -8
 // Returns a safe copy of the message, or null to drop it.
 export function clean(m) {
   if (!m || typeof m !== 'object' || typeof m.t !== 'string') return null;
+  if(m.t.startsWith('saga-'))return cleanSagaMessage(m);
   switch (m.t) {
     case 'hello': return { t: 'hello', p: int(m.p, 0, 999), v: str(m.v, 40), sid: id(m.sid), n: int(m.n, 0, 1e9), h: cleanPose(m.h) };
     case 'welcome': return { t: 'welcome', p: int(m.p, 0, 999), v: str(m.v, 40), sid: id(m.sid), bed: cleanBed(m.bed) };

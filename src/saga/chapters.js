@@ -1,3 +1,4 @@
+import {cleanWallet} from './economy.js';
 // The original forest quest stays intact. Guardian Saga is a separate, replayable campaign.
 const chapter=(name,boss,story,theme,colors,monster,pattern,stones,blocks)=>({name,boss,story,theme,colors,monster,pattern,stones,blocks});
 export const CHAPTERS=[
@@ -15,7 +16,7 @@ export const CHAPTERS=[
 export const tr=(v,lang='en')=>v[lang==='ms'?1:lang==='zh'?2:0];
 export function cleanSaga(v){
  const cleared=Math.max(0,Math.min(10,Number.isInteger(v?.cleared)?v.cleared:0)),j=v?.journey;
- const journey=j&&Number.isInteger(j.chapter)&&j.chapter===cleared&&cleared<10&&['luna','mimi','coco'].includes(j.char)&&Array.isArray(j.trials)&&j.trials.length===3&&j.trials.every(n=>Number.isInteger(n)&&n>=0&&n<=5)?{chapter:j.chapter,char:j.char,trials:[...j.trials]}:null;
+ const journey=j&&Number.isInteger(j.chapter)&&j.chapter===cleared&&cleared<10&&['luna','mimi','coco'].includes(j.char)&&Array.isArray(j.trials)&&j.trials.length===3&&j.trials.every(n=>Number.isInteger(n)&&n>=0&&n<=5)?{chapter:j.chapter,char:j.char,trials:[...j.trials],...(j.wallet?{wallet:cleanWallet(j.wallet)}:{})}:null;
  return journey?{cleared,journey}:{cleared};
 }
 export function readJourney(p,i){const j=cleanSaga(p.saga).journey;return j&&j.chapter===i?j:null;}

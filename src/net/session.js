@@ -1,3 +1,4 @@
+import {sagaWire} from '../saga/wire.js';
 // Two-tablet session: which role this tablet plays (solo, host or guest), the connection status shown on screen,
 // and the partner's hero. The family code and role are kept in this tablet's settings.
 import { islNet } from '../world/island-mons.js';
@@ -8,7 +9,7 @@ import { save } from '../systems/save-manager.js';
 import { notice } from '../systems/notices.js';
 import { PeerManager } from './peer-manager.js';
 import { validCode } from './protocol.js';
-import { hostBegin, hostOnOpen, hostOnMsg, hostTick, hostWire } from './host-authority.js';
+import { host, hostBegin, hostOnOpen, hostOnMsg, hostTick, hostWire } from './host-authority.js';
 import { guest, guestOnOpen, guestOnMsg, guestTick, guestWire } from './guest-sync.js';
 import { setRemoteBed } from '../systems/bedtime.js';
 import { netLink } from '../combat/combat-rules.js';
@@ -24,7 +25,7 @@ export const net = {
     onStatus: (st, n, reason) => statusChanged(st, n, reason),
     onOpen: () => { if (net.role === 'host') hostOnOpen(); else guestOnOpen(net); },
     onClose: () => { net.partner = null; if (net.role === 'guest') guest.ready = false; },
-    onMsg: m => { if (net.role === 'host') hostOnMsg(m, net); else if (net.role === 'guest') guestOnMsg(m, net); }
+    onMsg: m => { if(m.t.startsWith('saga-')){if(!net.clash&&(net.role==='host'?host.ready:guest.ready))sagaWire.receive?.(m,net.role);return;} if (net.role === 'host') hostOnMsg(m, net); else if (net.role === 'guest') guestOnMsg(m, net); }
   }),
   setPartner(h) { if (!h) return; const o = net.partner; net.partner = Object.assign(o || { rx: h.x, ry: h.y, walk: 0 }, h, { at: performance.now() }); if (!o) render(); },
   myPose() {

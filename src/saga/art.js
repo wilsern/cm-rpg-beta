@@ -43,7 +43,7 @@ function drawMarkers(c,s,small=false){
  for(const a of s.springs){if(!a.used){circle(c,a.x,a.y,r*.73,'#7be4ed','#1d4d5c');}}
  c.lineWidth=small?12:8;circle(c,m.boss.x,m.boss.y,r*1.3,s.phase==='explore'?'#ba9672':'#ff805e','#301b22');
  for(const e of s.foes)if(e.hp>0)circle(c,e.x,e.y,small?14:10,'#fa927a');
- const h=s.hero;circle(c,h.x,h.y,r*.75,'#fff','#1b5369');
+ const h=s.hero;circle(c,h.x,h.y,r*.75,'#fff','#1b5369');if(s.partner)circle(c,s.partner.x,s.partner.y,r*.75,'#a7caff','#1b5369');
  if(small){const cam=cameraFor(h);c.lineWidth=10;c.strokeStyle='#e3f8f3c0';c.strokeRect(cam.x,cam.y,W,H);}
  c.restore();
 }
@@ -64,7 +64,7 @@ export function drawRun(c,s){
  for(const camp of s.expedition.camps)for(const a of camp.runes){if(a.taken||!visible(a))continue;oval(c,a.x,a.y,24,10,'#fff6b64f');diamond(c,a.x,a.y-24+Math.sin(t*4)*5,23,'#fff4ad');diamond(c,a.x-3,a.y-25,9,'#fff');}
  for(const a of s.hazards){c.save();c.fillStyle='#ed61435c';c.strokeStyle='#ffba80';c.lineWidth=3;c.setLineDash([9,6]);if(a.kind==='circle'){c.beginPath();c.arc(a.x,a.y,a.r,0,7);c.fill();c.stroke();}else{c.translate(a.x,a.y);c.rotate(Math.atan2(a.dy,a.dx));c.fillRect(0,-a.r,a.len,a.r*2);c.strokeRect(0,-a.r,a.len,a.r*2);}c.restore();}
  const objects=[...s.foes.filter(e=>e.hp>0&&visible(e)).map(e=>({y:e.y,draw:()=>actor(c,e,s)})),...(s.phase==='boss'&&visible(s.boss)?[{y:s.boss.y,draw:()=>actor(c,s.boss,s,true)}]:[]),{y:h.y,draw:()=>{drawHeroMotion(c,h,t);
- }}];objects.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
+ }},...(s.partner&&visible(s.partner)?[{y:s.partner.y,draw:()=>{c.save();if(s.partner.hp<=0)c.globalAlpha=.45;drawHeroMotion(c,s.partner,t);c.restore();bar(c,s.partner.x,s.partner.y-110,70,8,s.partner.hp/s.partner.maxHp,'#76bfff');}}]:[])];objects.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
  for(const a of s.bolts){c.save();c.translate(a.x,a.y-28);c.rotate(Math.atan2(a.vy,a.vx));c.shadowBlur=12;c.shadowColor=a.kind==='arrow'?'#ffe080':'#a3eaff';c.strokeStyle=c.shadowColor;c.lineWidth=a.kind==='arrow'?5:9;c.beginPath();c.moveTo(-19,0);c.lineTo(10,0);c.stroke();if(a.kind==='arrow'){c.fillStyle='#fff4ce';c.beginPath();c.moveTo(15,0);c.lineTo(4,-5);c.lineTo(4,5);c.closePath();c.fill();}else{oval(c,9,0,8,8,'#d4f5ff');}c.restore();}
  for(const a of s.fx)if(visible(a))drawCombatFx(c,a);
  c.restore();
