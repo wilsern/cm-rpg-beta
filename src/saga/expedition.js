@@ -15,7 +15,7 @@ export const PAGE_NAMES=[
 ];
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false})),active:-1,credit:0,revision:0};}
-export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{})};}
+export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
 export function completedPages(s){return s.expedition.camps.reduce((n,c)=>n+c.done,0);}
 export function activeJourneySeconds(s){return s.expedition.camps.reduce((n,c)=>n+c.done*TRIAL_SECONDS+c.elapsed,0);}
 export function journeyComplete(s){return s.expedition.camps.every(c=>c.done===TRIALS_PER_CAMP);}

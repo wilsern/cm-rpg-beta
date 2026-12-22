@@ -14,7 +14,7 @@ try{
  }
  async function enter(page){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="0"]');await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');}
  const a=await tablet('luna','host');await a.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting');await enter(a);
- await a.keyboard.down('d');await a.waitForTimeout(700);await a.keyboard.up('d');
+ await a.keyboard.down('d');await a.waitForTimeout(350);await a.keyboard.up('d');
  const b=await tablet('coco','guest');await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});await enter(b);
  for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
  assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
@@ -22,6 +22,9 @@ try{
  assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);
  await b.locator('[data-potion="blue"]').tap();await b.waitForFunction(()=>document.querySelector('.saga-meter.mp span').textContent==='MP 130/130');
  assert.equal(await b.locator('[data-potion="blue"] b').innerText(),'0');assert.equal(await a.locator('[data-potion="blue"] b').innerText(),'1');
+ await a.locator('#sagaVault').tap();await a.locator('[data-offer="red"]').tap();await b.waitForSelector('[data-response="yes"]');await b.locator('[data-response="yes"]').tap();
+ await a.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='1');
+ await b.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
  assert.deepEqual(errors,[]);console.log('PASS two real browser profiles via PeerServer: host starts alone, guest drops in, independent mana and potions, guest exits, host continues');
-}finally{await browser.close();server.close();peer.close();}
+}finally{await browser.close();server.close();peer.close?.();}

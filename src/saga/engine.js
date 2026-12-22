@@ -15,7 +15,7 @@ export function createRun(index,char,checkpoint=null,options={}){
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
  if(options.chapterOne){hero.wallet=cleanWallet(checkpoint?.wallet);hero.level=1;hero.potionCd=0;upgrade(hero);}
  const stones=map.camps.map((a,i)=>({...a,taken:expedition.camps[i].done===5}));
- return {index,chapter,map,hero,chapterOne:!!options.chapterOne,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:210+index*30,max:210+index*30,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
+ return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:210+index*30,max:210+index*30,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
 }
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0?[s.boss]:[])];
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
@@ -72,7 +72,8 @@ function stepHero(s,dt,input,hero){
  if(input.attack)cast(s,0);
  const active=moved||h.acted;h.acted=false;s.hero=primary;return active;
 }
-export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,checkpoint,{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
+export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,{...(checkpoint||{}),wallet:s.twinWallet||checkpoint?.wallet},{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
+export function leaveRun(s){if(s.partner?.wallet)s.twinWallet={...s.partner.wallet};s.partner=null;s.vault={offer:null,notice:'cancelled'};}
 export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
 export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
  if(!['explore','approach','boss'].includes(s.phase))return;

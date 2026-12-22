@@ -8,6 +8,7 @@ export function cleanSagaMessage(m){
  if(m.t==='saga-join')return chars.includes(m.char)?{t:m.t,char:m.char}:null;
  if(m.t==='saga-leave')return {t:m.t};
  if(!id(m.run))return null;
+ if(m.t==='saga-vault'){if(['gold','red','blue','swap'].includes(m.offer))return {t:m.t,run:m.run,offer:m.offer};if(id(m.id)&&typeof m.accept==='boolean')return {t:m.t,run:m.run,id:m.id,accept:m.accept};return null;}
  if(m.t==='saga-input')return {t:m.t,run:m.run,x:axis(m.x),y:axis(m.y),attack:m.attack===true,action:actions.includes(m.action)?m.action:null};
  if(m.t==='saga-state'){
   if(typeof m.payload!=='string'||m.payload.length>120000)return null;
@@ -21,6 +22,6 @@ export function cleanSagaMessage(m){
  return null;
 }
 export function snapshot(s,run){
- const {hero,partner,phase,boss,foes,fx,hazards,bolts,stones,springs,expedition,time}=s;
- return {t:'saga-state',run,payload:JSON.stringify({hero,partner,phase,boss,foes,fx,hazards,bolts:bolts.map(({owner,target,...a})=>a),stones,springs,expedition,time})};
+ const {hero,partner,phase,boss,foes,fx,hazards,bolts,stones,springs,expedition,time,vault}=s;
+ return {t:'saga-state',run,payload:JSON.stringify({hero,partner,phase,boss,foes,fx,hazards,bolts:bolts.map(({owner,target,...a})=>a),stones,springs,expedition,time,vault})};
 }

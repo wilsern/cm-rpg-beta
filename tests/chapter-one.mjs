@@ -20,3 +20,14 @@ const data={char:'luna'};assert(saveJourney(data,expeditionCheckpoint(s)));asser
 const b=createRun(0,'luna',{trials:[5,5,5],wallet:{gold:100,red:8,blue:8,xp:320}},{chapterOne:true});joinRun(b,'mimi');b.hero.x=b.boss.x-80;b.hero.y=b.boss.y;step(b,.05);assert.equal(b.phase,'boss');assert(!merchantNear(b));assert(!buyPotion(b,'red'));b.boss.hp=120;step(b,.05);assert(b.boss.summoned);assert.equal(b.foes.length,2);b.boss.hp=50;b.boss.clock=0;step(b,.05);assert(b.hazards.some(a=>a.kind==='line'));
 assert(claimChapter(data,0));assert(!claimChapter(data,0));
 console.log('PASS chapter one economy, level growth, no passive mana, potion cooldown and purchase restrictions, independent twin controls, revive, single journal clock, bounded wire, boss phases, checkpoint and one-time reward');
+
+// All transfers are host-owned, confirmed by the recipient and saved as one pair.
+const v=createRun(0,'luna',null,{chapterOne:true}),t=joinRun(v,'mimi');
+const {offerVault,respondVault,vaultReady}=await import('../src/saga/vault.js');
+earn(v.hero,20,0);assert(vaultReady(v));assert(offerVault(v,'host','gold',0));let id=v.vault.offer.id;
+assert(!respondVault(v,'host',id,true,1,()=>true));assert(!respondVault(v,'guest',id,true,1,()=>false));assert.equal(v.hero.wallet.gold,20);assert.equal(t.wallet.gold,0);
+assert(offerVault(v,'host','gold',2));id=v.vault.offer.id;assert(respondVault(v,'guest',id,true,3,()=>true));assert.equal(v.hero.wallet.gold,15);assert.equal(t.wallet.gold,5);assert(!respondVault(v,'guest',id,true,4,()=>true));
+assert(offerVault(v,'guest','swap',5));assert(respondVault(v,'host',v.vault.offer.id,true,6,()=>true));assert.equal(t.wallet.red,1);assert.equal(v.hero.wallet.red,3);assert.equal(t.wallet.blue,2);assert.equal(v.hero.wallet.blue,0);
+const cp=expeditionCheckpoint(v),saved={char:'luna'};assert(saveJourney(saved,cp));const restored=createRun(0,'luna',readJourney(saved,0),{chapterOne:true});assert.deepEqual(joinRun(restored,'mimi').wallet,t.wallet);
+assert(offerVault(v,'host','red',10));assert(!respondVault(v,'guest',v.vault.offer.id,true,21000,()=>true));
+console.log('PASS Friendship Vault: recipient confirmation, rejected duplicate, save rollback, gold gift, potion swap, paired checkpoint restore and expiry');
