@@ -421,3 +421,18 @@ canvas.pv{touch-action:none;cursor:grab}
 .saga-map-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:clamp(10px,1.2vw,14px)}
 .saga-map-legend span::before{content:'';display:inline-block;vertical-align:middle;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#fff}.saga-map-legend .camp::before{background:#ffe7a5}.saga-map-legend .spring::before{background:#7be4ed}.saga-map-legend .boss::before{background:#ff805e}
 .saga-arena.map-open .saga-controls{visibility:hidden}
+
+/* Journey journal: paused map and checkpoint list, sized for landscape tablets. */
+.saga-journey-meter{height:17px;position:relative;margin:3px auto 2px;border:1px solid #b6cfb19a;background:#162b2bd9;border-radius:6px;overflow:hidden;width:min(100%,330px);font-size:clamp(10px,1.2vw,13px);line-height:15px;text-align:center;color:#fff4c9}
+.saga-journey-meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#557d5a,#98b56d)}.saga-journey-meter span{position:relative;z-index:1}
+.saga-map-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(190px,.85fr);width:100%;min-height:0;flex:1;gap:10px;align-items:stretch}
+.saga-map-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;gap:9px}
+.saga-map-visual #sagaFullMap{width:100%;height:auto;max-height:calc(100% - 55px);object-fit:contain}
+.saga-journey-journal{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 7px 4px;border-left:1px solid #c2d49c50;color:#e7f0d8;font-size:clamp(10px,1.2vw,14px)}
+.saga-journey-journal h3{margin:0 0 3px;color:#f6d999;font-size:clamp(14px,1.7vw,20px)}
+.saga-journal-total{margin:0 0 7px;font-weight:bold;color:#fde3a8}
+.saga-journey-journal section{margin:0 0 7px;padding:6px;border:1px solid #8fba9560;border-radius:7px;background:#1b3637aa}
+.saga-journey-journal section b,.saga-journey-journal section small{display:block}.saga-journey-journal section small{color:#aaccb4;font-size:.86em}
+.saga-page{display:flex;gap:6px;line-height:1.3;padding:2px 0}.saga-page span{min-width:13px;text-align:center}.saga-page.done{color:#b1dfa4}.saga-page.current{color:#ffe3a8;font-weight:600}.saga-page.locked{opacity:.56}
+@media(max-width:680px){.saga-map-content{grid-template-columns:minmax(0,1.3fr) minmax(130px,1fr);gap:4px}.saga-map-panel{padding:5px;gap:3px}.saga-journey-journal section{padding:3px}.saga-journey-meter{height:14px;line-height:12px}}
+.saga-arena.map-open,.saga-arena.map-open .saga-map-panel{touch-action:pan-y}

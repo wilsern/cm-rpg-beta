@@ -1,7 +1,8 @@
 import {W,H} from './engine.js';
 import {cameraFor,nextObjective,WORLD_W,WORLD_H} from './realm-map.js';
 import {loadWorld2Art,sprite,tile,artRevision} from '../render-2d/world2-art.js';
-import {loadSprites,SPRITES} from '../render-2d/sprites.js';
+import {loadSprites} from '../render-2d/sprites.js';
+import {drawHeroMotion,drawCombatFx} from './motion-art.js';
 const props={grove:['oak','flowers','spruce'],mushroom:['mushrooms','flowers','moon-tree'],river:['bridge','rocks','oak'],crystal:['crystals','rocks','crystals'],ember:['rocks','crystals','spruce'],frost:['pines','rocks','crystals'],ruins:['ruin','rocks','oak'],sky:['moon-tree','flowers','bridge'],shadow:['spruce','mushrooms','moon-tree'],heart:['heart','crystals','ruin']};
 const oval=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();};
 const diamond=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.65,y);c.lineTo(x,y+r);c.lineTo(x-r*.65,y);c.closePath();c.fill();};
@@ -48,25 +49,24 @@ function drawMarkers(c,s,small=false){
 }
 export function drawOverview(c,s,small=false){backdrop(s);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.drawImage(mini,0,0,c.canvas.width,c.canvas.height);drawMarkers(c,s,small);}
 function bar(c,x,y,w,h,p,col){c.fillStyle='#111b26e6';c.fillRect(x-w/2,y,w,h);c.fillStyle=col;c.fillRect(x-w/2+2,y+2,Math.max(0,(w-4)*p),h-4);}
-function actor(c,e,s,boss=false){const t=s.time,bob=Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
+function actor(c,e,s,boss=false){const t=s.time,bob=Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:e.elite?105:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
  if(boss){oval(c,e.x,e.y,72,25,col+'35');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,78,29,0,0,7);c.stroke();c.save();c.filter=['none','hue-rotate(20deg)','hue-rotate(120deg)','hue-rotate(185deg)','hue-rotate(300deg)','hue-rotate(160deg)','sepia(.55)','hue-rotate(70deg)','brightness(.72)','hue-rotate(330deg)'][s.index];sprite(c,'monsters',s.chapter.monster,e.x,e.y-bob,size);c.restore();
   // The ten guardians have their own rune/crown motifs and aura.
   for(let j=0;j<3+s.index%3;j++){const a=t*.5+j*Math.PI*2/(3+s.index%3);diamond(c,e.x+Math.cos(a)*68,e.y-77+Math.sin(a)*25,6+s.index%3,col);}
- }else if(!sprite(c,'monsters',s.chapter.monster,e.x,e.y-bob,size))oval(c,e.x,e.y-25,22,30,col);
+ }else{c.save();if(e.hitFlash>0)c.globalAlpha=.58+e.hitFlash*2;const lunge=e.wind>0?Math.sin(e.wind/.3*Math.PI)*7:0;if(!sprite(c,'monsters',s.chapter.monster,e.x+Math.sign(s.hero.x-e.x)*lunge,e.y-bob,size))oval(c,e.x,e.y-25,22,30,col);c.restore();}
  bar(c,e.x,e.y-size-9,boss?125:56,boss?10:7,e.hp/e.max,boss?'#ffb259':'#a3dc83');
 }
 export function drawRun(c,s){
  const camera=cameraFor(s.hero),view=backdrop(s);c.drawImage(view,camera.x,camera.y,W,H,0,0,W,H);c.save();c.translate(-camera.x,-camera.y);const h=s.hero,t=s.time,col=s.chapter.colors[2];const visible=a=>a.x>camera.x-220&&a.x<camera.x+W+220&&a.y>camera.y-220&&a.y<camera.y+H+220;
  for(const a of s.springs){if(!visible(a)||a.used)continue;oval(c,a.x,a.y,68,32,'#a8eaf37a');circle(c,a.x,a.y-15,30,'#7bcddd88','#d4fffc');c.strokeStyle='#ddfff1';c.lineWidth=5;c.beginPath();c.moveTo(a.x-14,a.y-15);c.lineTo(a.x+14,a.y-15);c.moveTo(a.x,a.y-29);c.lineTo(a.x,a.y-1);c.stroke();}
  const gate=s.map.boss;if(s.phase==='explore'&&visible(gate)){c.lineWidth=8;circle(c,gate.x,gate.y,s.map.arenaRadius-28,null,'#ffe086a0');}
- for(const a of s.stones){if(a.taken||!visible(a))continue;const g=c.createRadialGradient(a.x,a.y-18,4,a.x,a.y-18,64);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(a.x-65,a.y-83,130,130);oval(c,a.x,a.y,24,10,'#eef3c750');diamond(c,a.x,a.y-25+Math.sin(t*3)*5,24,col);diamond(c,a.x-3,a.y-27+Math.sin(t*3)*5,11,'#fff9db');}
+ for(const a of s.stones){if(a.taken||!visible(a))continue;const camp=s.expedition.camps[a.id];c.save();c.lineWidth=4;c.setLineDash([12,14]);circle(c,a.x,a.y,395,null,'#ffe4a77b');c.restore();c.fillStyle='#182b30dd';c.fillRect(a.x-66,a.y-89,132,27);c.font='bold 19px sans-serif';c.textAlign='center';c.fillStyle='#fff0c1';c.fillText((camp.done+1)+'/5',a.x,a.y-69);const g=c.createRadialGradient(a.x,a.y-18,4,a.x,a.y-18,64);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(a.x-65,a.y-83,130,130);oval(c,a.x,a.y,24,10,'#eef3c750');diamond(c,a.x,a.y-25+Math.sin(t*3)*5,24,col);diamond(c,a.x-3,a.y-27+Math.sin(t*3)*5,11,'#fff9db');}
+ for(const camp of s.expedition.camps)for(const a of camp.runes){if(a.taken||!visible(a))continue;oval(c,a.x,a.y,24,10,'#fff6b64f');diamond(c,a.x,a.y-24+Math.sin(t*4)*5,23,'#fff4ad');diamond(c,a.x-3,a.y-25,9,'#fff');}
  for(const a of s.hazards){c.save();c.fillStyle='#ed61435c';c.strokeStyle='#ffba80';c.lineWidth=3;c.setLineDash([9,6]);if(a.kind==='circle'){c.beginPath();c.arc(a.x,a.y,a.r,0,7);c.fill();c.stroke();}else{c.translate(a.x,a.y);c.rotate(Math.atan2(a.dy,a.dx));c.fillRect(0,-a.r,a.len,a.r*2);c.strokeRect(0,-a.r,a.len,a.r*2);}c.restore();}
- const objects=[...s.foes.filter(e=>e.hp>0&&visible(e)).map(e=>({y:e.y,draw:()=>actor(c,e,s)})),...(s.phase==='boss'&&visible(s.boss)?[{y:s.boss.y,draw:()=>actor(c,s.boss,s,true)}]:[]),{y:h.y,draw:()=>{
-  const bob=h.move?Math.sin(t*17)*4:Math.sin(t*3)*1.2;oval(c,h.x,h.y+4,30,10,'#02090d77');const img=SPRITES[h.char]?.[h.dir==='side'?(h.face<0?'sideL':'sideR'):h.dir]||SPRITES[h.char]?.front;
-  c.save();if(h.inv>0)c.globalAlpha=.72+Math.abs(Math.sin(t*13))*.28;if(img){const height=105,w=height*img.width/img.height;c.drawImage(img,h.x-w/2,h.y-height-bob,w,height);}else oval(c,h.x,h.y-29,24,30,'#dce8f2');c.restore();if(h.shield>0){c.strokeStyle='#a0ebffbb';c.lineWidth=3;c.beginPath();c.arc(h.x,h.y-43,48,0,7);c.stroke();}
+ const objects=[...s.foes.filter(e=>e.hp>0&&visible(e)).map(e=>({y:e.y,draw:()=>actor(c,e,s)})),...(s.phase==='boss'&&visible(s.boss)?[{y:s.boss.y,draw:()=>actor(c,s.boss,s,true)}]:[]),{y:h.y,draw:()=>{drawHeroMotion(c,h,t);
  }}];objects.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());
- for(const a of s.bolts){c.save();c.translate(a.x,a.y-28);c.rotate(Math.atan2(a.vy,a.vx));c.shadowBlur=12;c.shadowColor=a.kind==='arrow'?'#ffe080':'#a3eaff';c.strokeStyle=c.shadowColor;c.lineWidth=a.kind==='arrow'?5:9;c.beginPath();c.moveTo(-19,0);c.lineTo(10,0);c.stroke();c.restore();}
- for(const a of s.fx){const p=a.t/a.max;const colors={strike:'#fff3bb',clear:'#bcffd8',slash:'#ffdf9e',frost:'#a5eaff',heal:'#8affbe',hurt:'#ff8069',ultimate:'#ffd470'};c.save();c.globalAlpha=p;c.strokeStyle=colors[a.kind]||'#fff';c.lineWidth=a.kind==='ultimate'?9:4;c.beginPath();c.ellipse(a.x,a.y-15,a.r*(1-p*.5),a.r*(1-p*.5)*.62,0,a.kind==='slash'?-.7:0,a.kind==='slash'?4:7);c.stroke();c.restore();}
+ for(const a of s.bolts){c.save();c.translate(a.x,a.y-28);c.rotate(Math.atan2(a.vy,a.vx));c.shadowBlur=12;c.shadowColor=a.kind==='arrow'?'#ffe080':'#a3eaff';c.strokeStyle=c.shadowColor;c.lineWidth=a.kind==='arrow'?5:9;c.beginPath();c.moveTo(-19,0);c.lineTo(10,0);c.stroke();if(a.kind==='arrow'){c.fillStyle='#fff4ce';c.beginPath();c.moveTo(15,0);c.lineTo(4,-5);c.lineTo(4,5);c.closePath();c.fill();}else{oval(c,9,0,8,8,'#d4f5ff');}c.restore();}
+ for(const a of s.fx)if(visible(a))drawCombatFx(c,a);
  c.restore();
  // Compass marker only when an objective lies beyond the current view. No automatic movement.
  const a=nextObjective(s);if(a){const dx=a.x-camera.x-W/2,dy=a.y-camera.y-H/2;const x=a.x-camera.x,y=a.y-camera.y;if(x<95||x>W-95||y<112||y>H-130){const v=Math.max(Math.abs(dx)/(W/2-105),Math.abs(dy)/(H/2-130),1),px=W/2+dx/v,py=H/2+dy/v,angle=Math.atan2(dy,dx);c.save();c.translate(px,py);circle(c,0,0,21,'#18333cd9','#f7d998');c.rotate(angle);c.fillStyle='#ffe6a6';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-8);c.lineTo(-5,0);c.lineTo(-8,8);c.closePath();c.fill();c.restore();}}

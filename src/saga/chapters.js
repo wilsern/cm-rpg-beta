@@ -13,7 +13,13 @@ export const CHAPTERS=[
  chapter(['Heart of Dawn','Hati Fajar','黎明之心'],['Eclipse King','Raja Gerhana','蚀月之王'],['The ten realms are calling for help. Gather the final dawn seals and free the Eclipse King from his shadow.','Sepuluh alam memanggil bantuan. Kumpulkan meterai fajar dan bebaskan Raja Gerhana.','十个世界在呼唤帮助。集齐最后的黎明印记，解救被暗影束缚的蚀月之王。'],'heart',['#394442','#9b7c59','#fff2b9'],'shadow-thorn-king','final',[[230,420],[620,180],[1060,420]],[[415,200,100,80],[790,425,130,75]])
 ];
 export const tr=(v,lang='en')=>v[lang==='ms'?1:lang==='zh'?2:0];
-export function cleanSaga(v){return {cleared:Math.max(0,Math.min(10,Number.isInteger(v?.cleared)?v.cleared:0))};}
+export function cleanSaga(v){
+ const cleared=Math.max(0,Math.min(10,Number.isInteger(v?.cleared)?v.cleared:0)),j=v?.journey;
+ const journey=j&&Number.isInteger(j.chapter)&&j.chapter===cleared&&cleared<10&&['luna','mimi','coco'].includes(j.char)&&Array.isArray(j.trials)&&j.trials.length===3&&j.trials.every(n=>Number.isInteger(n)&&n>=0&&n<=5)?{chapter:j.chapter,char:j.char,trials:[...j.trials]}:null;
+ return journey?{cleared,journey}:{cleared};
+}
+export function readJourney(p,i){const j=cleanSaga(p.saga).journey;return j&&j.chapter===i?j:null;}
+export function saveJourney(p,checkpoint){const n=sagaProgress(p);if(checkpoint.chapter!==n||n>=10||checkpoint.char!==p.char)return false;const v=cleanSaga({cleared:n,journey:checkpoint});if(!v.journey)return false;p.saga=v;return true;}
 export function sagaProgress(p){return cleanSaga(p.saga).cleared;}
 export function canChapter(p,i){return Number.isInteger(i)&&i>=0&&i<CHAPTERS.length&&i<=sagaProgress(p);}
 export const rewardFor=i=>({gold:35+15*i,xp:25+15*i});

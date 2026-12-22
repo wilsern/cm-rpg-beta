@@ -1,7 +1,7 @@
 name: Guardian Saga checks
 on:
   push:
-    branches: [guardian-saga-beta, guardian-realms-beta]
+    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta]
   pull_request:
     branches: [main]
     paths:
