@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.12.2-fixes-beta.1 — 2026-12-22 — Freeze and display fixes
+
+### Fixed
+
+- **Guardian Saga, tablet B disappears** (flat battery, app closed, asleep): tablet A no longer stays on "Waiting for twin". After 15 seconds it offers "Continue alone"; the chapter goes on from the same moment and the twin's gold and potions are kept. The twin can join again, after a restart or by simply waking the tablet. Short Wi-Fi gaps still pause and resume as before.
+- **Guardian Saga, tablet A disappears:** when reconnecting has failed, tablet B gets the usual "Try again / Play alone" choice instead of waiting for ever.
+- **Cut-off pictures in World 2:** the picture sheets are now cut at exact places instead of by an even grid, which left a slice of the next picture under flowers, mushrooms, crystals and the Thorn Beetle and trimmed the Heart Tree, the cottage, the ruin and the Shadow Thorn King.
+- The "Move · hold attack" hint is no longer hidden behind the potion buttons.
+
+### Tests
+
+- New: `tests/e2e/saga-twin-lost.mjs` (two tablets) and `tests/world2-sheets.mjs`. The island checks now press the island's own boat button, so the main suite also passes with the beta's World 2 shortcut.
+
 ## 2.12.1-battle3d-beta.1 — 2026-12-22 — The 3D heroes attack in battle
 
 ### New (3D mode)

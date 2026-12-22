@@ -32,7 +32,7 @@ function cottage(c,id){c.fillStyle=grad(c,0,0,0,185,['#456756','#91aa79']);c.fil
  rect(c,0,0,W,23,0,'#704d37');rect(c,0,175,W,12,0,'#805c3d');
  for(const x of [23,737])rect(c,x-12,0,24,193,2,'#745136','#a4774f');
  windowForest(c,380,23,186,135,id==='fairy');
- for(const x of [75,685]){rect(c,x-34,80,68,10,3,'#64492e');lantern(c,x,66);sprite(c,'scenery','flowers',x,200,46);}
+ for(const x of [75,685]){rect(c,x-34,80,68,10,3,'#64492e');lantern(c,x,66);sprite(c,'scenery','flowers',x,188,46);}
  floor(c,['#ac8d5d','#d3b181']);oval(c,380,268,265,52,'#667c60');oval(c,380,268,250,43,'#a0ab73');
  if(id==='entrance'){rect(c,254,109,251,89,7,'#835e3b','#b28d57');rect(c,263,115,233,71,5,'#eacb8e');line(c,[[275,163],[319,144],[362,160],[412,126],[480,146]],'#67875e',5);for(const [x,y] of [[275,163],[362,160],[480,146]]){oval(c,x,y,8,8,'#af7a3c');oval(c,x,y,4,4,'#f9e497');}}
  else{for(const x of [160,600]){rect(c,x-24,30,48,95,7,'#5b4935','#c49a61');symbol(c,x,78,16,1,'#e8d184');}rect(c,298,162,164,15,5,'#976843');}
@@ -56,7 +56,7 @@ function stone(c,kind){const boss=kind==='heart',ruin=kind==='ruins';c.fillStyle
  else if(ruin){rect(c,326,47,108,88,13,'#3e5757','#8caa92');}
  else{sprite(c,'scenery','crystals',380,184,137);glow(c,380,120,125,'#94ccff55');}
  for(const x of [40,720])pillar(c,x,3,55,203,boss?'#8d6e8d':'#859b9f','#4a4e5d');
- for(const x of [117,643])sprite(c,'scenery',ruin?'ruin':'crystals',x,225,ruin?110:123);
+ for(const x of [117,643])sprite(c,'scenery',ruin?'ruin':'crystals',x,ruin?225:193,ruin?110:123);
  floor(c,boss?['#4e4864','#77708a']:['#536e72','#8296a0']);oval(c,380,260,260,68,boss?'#362f50':'#445d67');oval(c,380,260,244,59,boss?'#6c567e':'#718f91');
 }
 function canopy(c){c.fillStyle=grad(c,0,0,0,H,['#202b52','#4e6683','#a4b7a1']);c.fillRect(0,0,W,H);
