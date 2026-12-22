@@ -205,6 +205,7 @@ self.CM_PRECACHE = [
   "src/saga/economy.js",
   "src/saga/engine.js",
   "src/saga/expedition.js",
+  "src/saga/guest-view.js",
   "src/saga/guide.js",
   "src/saga/motion-art.js",
   "src/saga/realm-map.js",

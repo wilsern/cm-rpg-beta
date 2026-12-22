@@ -50,6 +50,11 @@ export class PeerManager {
     if (!this.conn?.open || performance.now() < this.muteUntil) return false;
     try { this.conn.send(m); return true; } catch (e) { return false; }
   }
+  // Movement/snapshot updates are replaceable; never pile stale ones behind reliable actions.
+  sendRealtime(m) {
+    if ((this.conn?.bufferSize || 0) > 0 || (this.conn?.dataChannel?.bufferedAmount || 0) > 65536) return false;
+    return this.send(m);
+  }
   // Test hook: behave as if the router were off for ms (nothing in or out), so the heartbeat notices.
   muteForTest(ms) { this.muteUntil = performance.now() + ms; }
 
