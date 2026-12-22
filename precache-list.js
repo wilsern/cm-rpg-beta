@@ -57,6 +57,7 @@ self.CM_PRECACHE = [
   "src/net/reconnect.js",
   "src/net/session.js",
   "src/render-2d/canvas-renderer.js",
+  "src/render-2d/hero-animation.js",
   "src/render-2d/island-2d.js",
   "src/render-2d/pet-activity.js",
   "src/render-2d/pet-home-art.js",
