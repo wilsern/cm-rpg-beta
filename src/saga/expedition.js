@@ -19,7 +19,14 @@ export const MOON_PAGE_NAMES=[
  ['Dispel the sleepy mist','Hapuskan kabus mengantuk','驱散沉睡迷雾'],
  ['Ring the dream bell','Bunyikan loceng mimpi','敲响梦境之钟']
 ];
-export const pageNames=i=>i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const RIVER_PAGE_NAMES=[
+ ['Scout the reedbank','Tinjau tebing buluh','侦察芦苇河岸'],
+ ['Recover the water notes','Cari nota air','找回水音'],
+ ['Protect the river crossing','Lindungi lintasan sungai','守护渡河桥梁'],
+ ['Quiet the rushing waters','Tenangkan arus deras','平息湍急水流'],
+ ['Restore the river song','Pulihkan lagu sungai','恢复河流之歌']
+];
+export const pageNames=i=>i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
