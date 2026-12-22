@@ -18,6 +18,8 @@ const words={
  shop:['Follow the lights to the shop','Ikut cahaya ke kedai','跟随光点前往商店'],
  camp:['Follow the lights to Camp','Ikut cahaya ke Kem','跟随光点前往营地'],
  rune:['Walk onto the glowing rune','Berjalan ke rune bercahaya','走到发光的符文上'],
+ water:['Collect the glowing water note','Kumpul nota air bercahaya','收集发光水音'],
+ echo:['Collect the shining echo to open the shell!','Kumpul gema bercahaya untuk membuka cangkerang!','收集发光回声，打开巨贝护盾！'],
  spore:['Collect the glowing moon spore','Kumpul spora bulan bercahaya','收集发光的月光孢子'],
  monster:['Go to the monster, then hold Attack','Dekati raksasa dan tahan Serang','靠近怪物，然后长按攻击'],
  attack:['Hold Attack!','Tahan Serang!','长按攻击！'],
@@ -47,6 +49,7 @@ export function missionGuide(s,ready=true){
  }
  if(s.phase==='approach')return g('boss',s.map.boss);
  if(s.phase==='boss'){
+  if(s.boss.shielded&&s.boss.echo)return g('echo',s.boss.echo);
   const e=s.boss.shielded?nearest(h,s.foes.filter(e=>e.moonGuard&&e.hp>0)):s.boss;
   if(!e)return g('bossAttack',s.boss,'attack');
   const close=distance(h,e)<HEROES[h.char].range+15;return g(s.boss.shielded?'shield':close?'bossAttack':'boss',e,close?'attack':null);
@@ -57,7 +60,7 @@ export function missionGuide(s,ready=true){
  const c=local&&distance(h,local)<CAMP_RADIUS?local:shared&&shared.done<TRIALS_PER_CAMP?shared:local;
  if(!c)return g('boss',s.map.boss);
  if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
- const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===1?'spore':'rune',rune);
+ const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===2?'water':s.index===1?'spore':'rune',rune);
  const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
  if(c.elapsed<60&&c.started&&s.expedition.credit>0)return g('wave');
  return g('walk',patrol(s,c,h));
