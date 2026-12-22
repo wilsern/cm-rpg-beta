@@ -13,6 +13,14 @@ export const PAGE_NAMES=[
  ['Break the enchantment','Pecahkan sihir','破除魔咒'],
  ['Camp guardian trial','Ujian penjaga kem','营地守卫试炼']
 ];
+export const MOON_PAGE_NAMES=[
+ ['Wake the dreamcaps','Bangunkan cendawan mimpi','唤醒梦菇'],
+ ['Gather moon spores','Kumpul spora bulan','收集月光孢子'],
+ ['Protect the bell keepers','Lindungi penjaga loceng','保护守钟精灵'],
+ ['Dispel the sleepy mist','Hapuskan kabus mengantuk','驱散沉睡迷雾'],
+ ['Ring the dream bell','Bunyikan loceng mimpi','敲响梦境之钟']
+];
+export const pageNames=i=>i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}
@@ -27,7 +35,7 @@ function eventSpawn(s,c,number,spawn){
  const r=number===0?115:145; const x=c.x+Math.cos(angle)*r,y=c.y+Math.sin(angle)*r;
  const elite=number===3&&page===4;
  const enemy=spawn(x,y,s.index,elite,c.id,page);c.foes.push(enemy);s.foes.push(enemy);
- if((page===2&&number===2)||(page===4&&number===1)){
+ if((page===2&&number===2)||(page===4&&number===1)||(s.index===1&&s.chapterOne&&page===3&&number===3)){
   const f=spawn(c.x-Math.cos(angle)*r,c.y-Math.sin(angle)*r,s.index,false,c.id,page);c.foes.push(f);s.foes.push(f);
  }
  // A crystal or rune appears on moving between stages, not as a timed idle wait.
