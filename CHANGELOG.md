@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.12.3-heroes-world2-beta.1 — 2026-12-22 — The new heroes move in World 2
+
+### New
+
+- Luna, Mimi and Coco in Guardian Saga, the Enchanted Forest and the World 2 rooms are now animated pictures filmed from the approved Blender heroes: standing, running, the basic attack, the three skills and resting when down. Both tablets show them, for the own hero and for the twin. No 3D mode is needed.
+- The painted heroes stay as the fallback: if any picture of a hero cannot be loaded, that hero is drawn as before.
+
+### Notes
+
+- Only the pictures changed. Damage, timing, reach, rewards, saves and the two-tablet messages are the same.
+- The offline download grows by about 2.5 MB (126 files). A tablet loads one hero's pictures when that hero is first drawn.
+- World 1 and the World 2 menus keep their own hero pictures. Sizes, timing and directions: `docs/hero-sheets.md`.
+
+### Tests
+
+- New: `tests/hero-sheets.mjs` and `tests/e2e/hero-sheets.mjs`.
+
 ## 2.12.2-fixes-beta.1 — 2026-12-22 — Freeze and display fixes
 
 ### Fixed

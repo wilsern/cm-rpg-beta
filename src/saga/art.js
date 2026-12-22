@@ -1,6 +1,7 @@
 import {W,H} from './engine.js';
 import {cameraFor,nextObjective,WORLD_W,WORLD_H} from './realm-map.js';
 import {loadWorld2Art,sprite,tile,artRevision} from '../render-2d/world2-art.js';
+import {loadHeroAnimations} from '../render-2d/hero-animation.js';
 import {loadSprites} from '../render-2d/sprites.js';
 import {merchants} from './economy.js';
 import {drawHeroMotion,drawCombatFx} from './motion-art.js';
@@ -9,7 +10,7 @@ const oval=(c,x,y,rx,ry,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,r
 const diamond=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.65,y);c.lineTo(x,y+r);c.lineTo(x-r*.65,y);c.closePath();c.fill();};
 function line(c,points,width,col){c.strokeStyle=col;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
 let bg=null,last='',mini=null;
-export function prepareArt(){loadWorld2Art();loadSprites();}
+export function prepareArt(){loadWorld2Art();loadSprites();loadHeroAnimations();}
 const circle=(c,x,y,r,fill,stroke)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}};
 function waterNote(c,x,y,t,r=23){
  c.save();c.translate(x,y-Math.sin(t*4)*5);c.shadowColor='#63eaff';c.shadowBlur=16;

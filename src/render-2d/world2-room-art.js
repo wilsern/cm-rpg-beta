@@ -111,9 +111,9 @@ function extraActor(c,q,t){
  const moving=q.roomMoveAt!=null?Math.min(1,Math.max(0,(performance.now()-q.roomMoveAt)/400)):1;
  const from=q.roomFrom??100,to=q.roomX??100,x=from+(to-from)*(1-(1-moving)**2);
  const y=(q.theme==='canopy'?254-Math.sin(x/W*pi)*27:293)-(q.theme==='canopy'?Math.sin(moving*pi)*39:0);
- if(q.player)drawHero(c,x,y,q.player,moving<1?t:0,1,1.03,moving<1?'front45':'front');
+ if(q.player)drawHero(c,x,y,q.player,moving<1?t:0,1,1.03,moving<1?'front45':'front',{});
  if(q.player){const a=activePet(q.player);if(a){oval(c,x-49,y+2,16,5,'#243c3155');sprite(c,'pets',a.species.id,x-49,y-Math.sin(t*4)*2,43);}}
- if(q.peerPlayer)drawHero(c,660,293,q.peerPlayer,0,-1,1.03,'front');
+ if(q.peerPlayer)drawHero(c,660,293,q.peerPlayer,0,-1,1.03,'front',{});
 }
 function drawExtraScene(c,q,t){
  const v=q.view||{},slots=roomSlots(q.kind==='restore'?4:3),seq=v.sequence||[];
@@ -155,7 +155,7 @@ function drawScene(c,q,t){
  const target=q.roomX??baseX,from=q.roomFrom??baseX,x=from+(target-from)*(1-Math.pow(1-moving,2));
  const jump=id==='leaf4'?Math.sin(moving*pi)*40:0,attack=q.enemy&&q.roomHitAt!=null?Math.max(0,1-(performance.now()-q.roomHitAt)/700):0;
  const hx=x+(attack&&q.player?.char==='luna'?Math.sin(attack*pi)*110:0),hy=(id==='leaf4'?254-Math.sin(x/W*pi)*27:293)-jump;
- if(q.player){drawHero(c,hx,hy,q.player,moving<1?t:0,1,1.05,moving<1||attack?'front45':'front');
+ if(q.player){drawHero(c,hx,hy,q.player,moving<1?t:0,1,1.05,moving<1||attack||q.enemy?'front45':'front',{motion:attack?{kind:0,elapsed:1-attack,duration:1}:null});
  const a=activePet(q.player);if(a){oval(c,hx-49,hy+2,18,5,'#203d3055');sprite(c,'pets',a.species.id,hx-49,hy-Math.sin(t*4)*2,46);}}
  if(attack&&q.player?.char!=='luna'){
  const f=1-attack,px=202+343*Math.min(1,f*1.7),py=224-Math.sin(f*pi)*55,coco=q.player?.char==='coco';

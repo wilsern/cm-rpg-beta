@@ -1,6 +1,7 @@
 // Pose animation uses the original six-direction painted heroes. Separate foot
 // slices, weighted torso motion and class-specific anticipation/release/recovery
 // keep character identity while using no extra large sprite downloads.
+import {drawImportedHero} from '../render-2d/hero-animation.js';
 import {SPRITES} from '../render-2d/sprites.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const tau=Math.PI*2;
@@ -24,6 +25,8 @@ export function drawHeroMotion(c,h,time){
  oval(c,h.x,h.y+4,32-pose.bob*.25,10,'#02090d77');
  if(pose.walk){for(let i=0;i<2;i++){const phase=(pose.phase+i*Math.PI)%(tau),alpha=Math.max(0,Math.sin(phase));if(alpha>.2)oval(c,h.x+(i?13:-13)-h.aim.x*12,h.y+4-h.aim.y*12,4+alpha*4,2,'#e9e6cd'+Math.floor(alpha*95).toString(16).padStart(2,'0'));}}
  if(a&&a.kind===3){c.save();c.globalAlpha=.35+.25*Math.sin(pose.p*Math.PI);stroke(c,h.char==='coco'?'#b8c0ff':h.char==='mimi'?'#c7f3aa':'#ffe0a0',3);for(let i=0;i<2;i++){c.beginPath();c.ellipse(h.x,h.y,45+i*13,17+i*5,0,time*3+i,time*3+i+4.6);c.stroke();}c.restore();}
+ const imported=drawImportedHero(c,h,time);
+ if(!imported){
  c.save();c.translate(h.x+pose.dx,h.y+pose.dy-pose.bob);c.rotate(pose.lean);c.scale(mirror?-1:1,pose.stretch);
  if(h.inv>0)c.globalAlpha=.76+Math.abs(Math.sin(time*14))*.24;
  if(img){const height=105,w=height*img.width/img.height;
@@ -35,8 +38,9 @@ export function drawHeroMotion(c,h,time){
   }else c.drawImage(img,-w/2,-height,w,height);
  }else oval(c,0,-29,24,30,'#dce8f2');
  c.restore();
+ }
  // Anticipation: a directional weapon/charge trace follows the painted character.
- if(a){const v=a.aim,angle=Math.atan2(v.y,v.x),p=pose.p,build=Math.min(1,a.elapsed/a.release);c.save();c.translate(h.x+pose.dx,h.y-40+pose.dy-pose.bob);c.rotate(angle);
+ if(a&&!imported){const v=a.aim,angle=Math.atan2(v.y,v.x),p=pose.p,build=Math.min(1,a.elapsed/a.release);c.save();c.translate(h.x+pose.dx,h.y-40+pose.dy-pose.bob);c.rotate(angle);
   if(h.char==='luna'){const swing=a.kind===1?Math.PI*2*p:-1.1+2.8*p;const r=a.kind===3?76:56;c.rotate(swing);segment(c,12,0,r,0,'#f7dd8d',6);segment(c,21,0,r,0,'#fff3c9',2);segment(c,16,-8,16,8,'#c69c55',5);}
   else if(h.char==='mimi'){const draw=build*(a.released?Math.max(0,1-p):1);stroke(c,'#f6d991',4);c.beginPath();c.arc(14,0,27,-1.05,1.05);c.stroke();c.beginPath();c.moveTo(27,-23);c.lineTo(15-18*draw,0);c.lineTo(27,23);c.stroke();segment(c,-2-12*draw,0,48,0,'#fff6c3',2);}
   else{const r=8+9*build;oval(c,44,0,r,r,'#b7abff85');oval(c,44,0,r*.52,r*.52,'#fff2ff');for(let i=0;i<3;i++){const z=time*8+i*tau/3;spark(c,44+Math.cos(z)*22,Math.sin(z)*22,4,'#d9d0ff');}}

@@ -13,6 +13,7 @@ import { RAR_COLORS } from '../combat/loot.js';
 import { stageNeed } from '../combat/combat-rules.js';
 import { SPRITES, spritesReady, loadSprites } from './sprites.js';
 import { drawWorld2 } from './world2-2d.js';
+import { drawHeroFrame } from './hero-animation.js';
 
 // The other tablet's hero, when one is connected and playing (set by the net session).
 const partnerShown = () => { const pt = G.partner; return pt && pt.p && (pt.a || 'forest') === 'forest' && performance.now() - pt.at < 3000 ? pt : null; };
@@ -20,7 +21,8 @@ const partnerShown = () => { const pt = G.partner; return pt && pt.p && (pt.a ||
 export const HERO_H = 96;   // drawn height of a hero sprite in world units (ears included)
 // Draws Luna, Mimi or Coco from their sprites, facing the way they walk (dir: front | front45 | back45 | back | side).
 // Falls back to V1's drawn hero until the sprites have loaded.
-export function drawHero(c,x,y,p,walk,face,s=1,dir='front'){
+// act (World 2 only): {} or { motion } plays the animated sheets once they have loaded.
+export function drawHero(c,x,y,p,walk,face,s=1,dir='front',act=null){
   if(!spritesReady(p.char)) return drawHeroV1(c,x,y,p,walk,face,s);
   const v=dir==='side'?(face>0?'sideR':'sideL'):dir;
   const img=SPRITES[p.char][v];
@@ -31,6 +33,7 @@ export function drawHero(c,x,y,p,walk,face,s=1,dir='front'){
   const wpn=p.eq&&p.eq.weapon;
   const wl=wpn?Math.max(1,wpn.lv|0):1;   // M4: an upgraded weapon glows brighter with each level
   if(wpn&&(wpn.r>0||wl>1)){c.globalCompositeOperation='lighter';const a=Math.min(255,0x55+(wl-1)*0x22).toString(16).padStart(2,'0');ell(c,0,-1,(26+wl*2)*s,(8+wl)*s,(wl>1?'#ffb040':RAR_COLORS[wpn.r])+a);c.globalCompositeOperation='source-over'}
+  if(act&&drawHeroFrame(c,{char:p.char,dir,face,hp:1,move:!!walk,motion:act.motion||null},0,2*s,h,G.T)){c.restore();return}
   const mirror=(dir==='front45'||dir==='back45')&&face<0;
   c.translate(0,-bob*s);c.scale(mirror?-1:1,sq);
   c.drawImage(img,-w/2,-h+2*s,w,h);
