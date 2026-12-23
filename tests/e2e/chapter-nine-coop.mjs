@@ -47,11 +47,11 @@ try{
  assert.equal(await a.locator('[data-potion="red"] b').innerText(),'1');
  assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
- // Rejoin and let the host exit first. The guest returns to the chapter book,
- // rather than staying forever in an abandoned run.
+ // Rejoin and let the host exit first. The guest is offered to go on alone at once (saga-host-lost.mjs),
+ // or goes back to the chapter book.
  await b.click('[data-act="sagaInfo"][data-arg="8"]');await enterRealm(b);
  await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
- await a.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="8"]');
+ await a.click('[data-act="sagaExit"]');await b.waitForSelector('#sagaWait:not([hidden])',{timeout:4000});assert.equal(await b.locator('#sagaArena').count(),1,'the guest keeps its place and may go on alone');await b.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="8"]');
  assert.equal(await b.locator('#sagaArena').count(),0);
  // Finding the real weaver on two tablets: the guest sees the golden thread and touches her with real key presses. The
  // host's engine starts at the guardian so the test does not need 15 minutes; she stands to the left of both heroes.

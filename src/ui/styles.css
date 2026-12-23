@@ -468,6 +468,10 @@ canvas.pv{touch-action:none;cursor:grab}
 .saga-story-dialogue strong{color:#ffe9a7}.saga-story-dialogue p{line-height:1.5;font-size:18px;margin:8px 0 12px}
 .saga-story .row{justify-content:center;flex-wrap:wrap}.saga-ending{display:block;width:auto;max-width:min(560px,100%);max-height:38vh;margin:8px auto 0;border:1px solid #b8bc8a55;border-radius:12px}.saga-say{position:absolute;z-index:3;left:50%;bottom:17%;transform:translateX(-50%);width:min(520px,50%);padding:8px 14px;pointer-events:none;text-align:center;background:#143039eb;border:1px solid #f6d68d;border-radius:14px;color:#fff7dc}.saga-say[hidden],.saga-arena.map-open .saga-say{display:none}.saga-say b{color:#ffdf94;font-size:clamp(11px,1.4vw,15px)}.saga-say p{margin:2px 0 0;font-size:clamp(12px,1.7vw,18px);line-height:1.35}
 .saga-story-ending{max-width:560px;margin:12px auto;line-height:1.5;color:#f9e0ab}
+/* Tablets held sideways are not tall: the story picture goes beside the text, so every button is on the screen. */
+@media(max-height:780px) and (min-width:700px){.saga-story{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);max-width:none;gap:10px 14px;align-items:start}.saga-story header{grid-column:1/-1}.saga-story h2{font-size:26px}.saga-story canvas{grid-row:2/4;width:100%;height:auto;max-height:calc(95vh - 110px);object-fit:contain}.saga-story-dialogue{padding:10px 12px}.saga-story-dialogue p{margin:6px 0 8px}.saga-story .row{margin:0}
+.saga-result{padding:4px 10px}.saga-result h2{font-size:28px}.saga-result p{margin:6px auto}.saga-ending{max-height:calc(95vh - 330px)}}
+@media(max-height:600px) and (min-width:700px){.saga-story-dialogue p{font-size:16px;line-height:1.4}.saga-story .btn,.saga-story .btn2{min-height:44px;font-size:16px;padding:4px 12px}}
 
 /* Diagnostics stay under the vitals, never in the Exit/minimap control column. */
 #sagaPerf{display:block;pointer-events:none;white-space:nowrap;font-size:clamp(9px,1.05vw,12px);line-height:1.3;color:#d8f4ff;font-variant-numeric:tabular-nums;}

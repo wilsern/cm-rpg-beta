@@ -160,6 +160,17 @@ function carryLights(s,b,h,p){
 }
 export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,{...(checkpoint||{}),wallet:s.twinWallet||checkpoint?.wallet},{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
 export function leaveRun(s){if(s.partner?.wallet)s.twinWallet={...s.partner.wallet};s.partner=null;s.vault={offer:null,notice:'cancelled'};}
+// The first tablet is gone and the joining one goes on by itself: it takes the last picture it received and becomes the one
+// that decides. Same place, same trial, same supplies; only what belonged to the other tablet is dropped.
+export function takeOver(s){
+ const h=s.hero;s.partner=null;s.primary=h;s.twinWallet=null;s.vault={offer:null,notice:null};s.bolts=[];s.hazards=[];s.pending=[];
+ h.motion=null;h.dash=null;h.acted=false;h.revive=0;h.inv=Math.max(h.inv||0,3);if(h.hp<=0)h.hp=Math.ceil(h.maxHp*.5);
+ // Snapshots carry the camp's monsters twice; from now on both lists must be the same monsters again.
+ for(const c of s.expedition.camps)c.foes=s.foes.filter(e=>e.camp===c.id);
+ s.enemySeq=Math.max(s.enemySeq||0,...s.foes.map(e=>e.viewId||0));
+ for(const a of s.boss.prisms||[])if('by' in a)a.by=a.by==='twin'?'host':null;
+ return s;
+}
 export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
 export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
  if(!['explore','approach','boss'].includes(s.phase))return;

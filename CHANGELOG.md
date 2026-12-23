@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.24.1-host-lost-fix-beta.1 (2026-12-23)
+- Fix: when the first tablet suddenly closes, sleeps, leaves the chapter or is somewhere else, the joining tablet is no
+  longer stuck. After about 6 seconds (at once when the first child leaves the chapter) it offers "Continue alone": same
+  place, life, potions and trial. Trials finished alone are saved on that tablet. If the first tablet comes back before
+  that, both simply go on together; later, leave and enter the chapter to play together again.
+- Fix: if the connection gives up while a window is open, the question "try again or play alone" now appears when the
+  child is back on the map.
+- Fix: on tablets held sideways the story pages and endings fit the screen; the buttons no longer slip below the edge.
+
 ## 2.24.0-heart-of-dawn-beta.1 (2026-12-23)
 - Guardian Saga Chapter 10, Heart of Dawn, the last chapter: a sunrise meadow with the Heart Tree. The nine rescued
   guardians sleep beside the camps; every finished camp wakes three of them, opens the flowers and brightens the sky.

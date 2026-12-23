@@ -55,9 +55,7 @@ try{
  await sleep(b,false);await coop(a,'Twin connected',40000);await coop(b,'Twin connected',40000);
  assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');assert.match(await b.locator('.saga-vitals strong').innerText(),/Coco/);
 
- // 4. Tablet A disappears for good: B is asked to try again or play alone instead of waiting for ever.
- await a.context().close();await b.waitForSelector('[data-act="net-solo"]',{timeout:60000});assert(await b.locator('[data-act="net-retry"]').isVisible());
- await b.click('[data-act="net-solo"]');await b.waitForFunction(()=>window.__cmrpg.G.mode==='play');
- await b.click('#brooms');await b.click('[data-act="w2Saga"]');await b.click('[data-act="sagaInfo"][data-arg="3"]');await enterRealm(b);await b.waitForSelector('#sagaArena');await walk(b);assert(await camX(b)>150,'tablet B can play alone');
- assert.deepEqual(errors,[]);console.log('PASS twin lost: 15 s wait then Continue alone, tablet A plays on, twin rejoins after a restart and after sleep with the same potions, tablet B is freed when tablet A is gone, control hint readable');
+ // 4. Tablet A disappears for good: B may go on alone in the same place, soon and not after a minute.
+ const t0=Date.now();await a.context().close();await b.waitForSelector('#sagaWait:not([hidden])',{timeout:15000});assert(Date.now()-t0<12000);await b.locator('#sagaAlone').tap();await coop(b,'Playing alone');assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');const x4=await camX(b);await walk(b);assert(await camX(b)>x4+100,'tablet B plays on alone');
+ assert.deepEqual(errors,[]);console.log('PASS twin lost: 15 s wait then Continue alone, tablet A plays on, twin rejoins after a restart and after sleep with the same potions, tablet B goes on alone when tablet A is gone, control hint readable');
 }finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}

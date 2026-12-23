@@ -105,6 +105,8 @@ export function netTick(dt) {
     const k = Math.min(1, dt * 10), mv = Math.hypot(pt.x - pt.rx, pt.y - pt.ry);
     pt.rx += (pt.x - pt.rx) * k; pt.ry += (pt.y - pt.ry) * k; pt.walk = mv > 3 || pt.w ? pt.walk + dt : 0;
   }
+  // The connection gave up while another window was open: ask as soon as the child is back on the map.
+  if (net.role === 'guest' && net.pm.status === 'failed' && G.playing && G.mode === 'play') failedDialog();
   acc += dt; if (acc > 1) { acc = 0; if (pt && performance.now() - pt.at > PARTNER_STALE * 3) { net.partner = null; render(); } }
 }
 
