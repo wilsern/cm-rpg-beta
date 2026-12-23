@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {mkdirSync} from 'node:fs';
+mkdirSync('test-artifacts',{recursive:true});
+import {enterRealm} from './saga-enter.mjs';
+import {startServer} from '../../tools/serve.mjs';
+const server=await startServer(8791);
+const peer=spawn(process.execPath,['--input-type=module','-e',"import {PeerServer} from 'peer'; PeerServer({port:9122,host:'127.0.0.1',path:'/'},()=>console.log('PEER_READY'));"],{stdio:['ignore','pipe','inherit']});
+const peerExit=once(peer,'exit');
+let browser;
+const errors=[];
+try{
+ await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('PeerServer start timeout')),10000);let buf='';peer.stdout.on('data',d=>{buf+=d;if(buf.includes('PEER_READY')){clearTimeout(timeout);resolve();}});peer.once('error',e=>{clearTimeout(timeout);reject(e);});peer.once('exit',code=>{clearTimeout(timeout);reject(new Error('PeerServer exited '+code));});});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
+ async function tablet(char,role,atBoss=false){
+  const ctx=await browser.newContext({viewport:{width:1200,height:800},hasTouch:true});await ctx.clock.setFixedTime(new Date(2026,11,22,15,0));
+  const page=await ctx.newPage();if(atBoss)await page.route('**/src/saga/engine.js',async r=>{const f=await r.fetch();let t=await f.text();const mark='export function step(s,dt,';assert(t.includes(mark));t=t.replace(mark,'export function step(s,dt,...rest){if(window.__go&&s.phase==="explore"&&s.partner){s.phase="boss";s.boss.hp=s.boss.max*.75;s.boss.clock=99;for(const h of [s.hero,s.partner]){h.x=s.map.boss.x-120;h.y=s.map.boss.y+30;}}realStep(s,dt,...rest);s.boss.clock=99;window.__stars=s.boss.prisms.filter(a=>a.lit).length;}\nfunction realStep(s,dt,');await r.fulfill({response:f,body:t});});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:8791/?test=1');await page.waitForFunction(()=>!!window.__cmrpg);
+  await page.evaluate(({char,role})=>{const {G,menu,i18n,saveMgr,session}=window.__cmrpg;const p=G.store.players[0];p.char=char;p.saga={cleared:7};p.w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas',family:'CMRPGTWN',peer:'localhost:9122/'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();session.startNet(role);},{char,role});
+  return page;
+ }
+ async function enter(page,chapter=7){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');assert.equal(await page.locator('.saga-tile:disabled').count(),2);await page.click('[data-act="sagaInfo"][data-arg="'+chapter+'"]');await enterRealm(page);await page.waitForSelector('#sagaArena');}
+ const a=await tablet('luna','host');await a.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting');await enter(a);
+ await a.keyboard.down('d');await a.waitForTimeout(350);await a.keyboard.up('d');
+ const b=await tablet('coco','guest');await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});await enter(b,0);
+ await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Host is in chapter 8');
+ assert.equal(await a.locator('#sagaCoop').innerText(),'Twin can join');
+ await b.locator('[data-skill="1"]').tap();assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
+ await b.click('[data-act="sagaExit"]');await b.click('[data-act="sagaInfo"][data-arg="7"]');await enterRealm(b);
+ await b.waitForSelector('#sagaArena');
+ for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
+ assert.match(await a.locator('.saga-objective b').innerText(),/Moonlit Heights/);assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
+ await a.screenshot({path:'test-artifacts/chapter8-coop.png'});await b.locator('[data-skill="1"]').tap();await b.waitForFunction(()=>document.querySelector('.saga-meter.mp span').textContent==='MP 112/130');
+ assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);
+ await b.locator('[data-potion="blue"]').tap();await b.waitForFunction(()=>document.querySelector('.saga-meter.mp span').textContent==='MP 130/130');
+ assert.equal(await b.locator('[data-potion="blue"] b').innerText(),'0');assert.equal(await a.locator('[data-potion="blue"] b').innerText(),'1');
+ await a.locator('#sagaVault').tap();await a.locator('[data-offer="red"]').tap();await b.waitForSelector('[data-response="yes"]');await b.locator('[data-response="yes"]').tap();
+ await a.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='1');
+ await b.waitForFunction(()=>document.querySelector('[data-potion="red"] b').textContent==='3');
+ // Simulate a Wi-Fi outage after the confirmed vault transfer. Host pauses,
+ // then resumes the same run when the guest reconnects, without duplicating supplies.
+ await b.evaluate(()=>window.__cmrpg.session.net.pm.muteForTest(7000));
+ await a.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Waiting for twin',null,{timeout:10000});
+ await a.locator('[data-skill="1"]').tap();assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);
+ for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:35000});
+ assert.equal(await a.locator('[data-potion="red"] b').innerText(),'1');
+ assert.equal(await b.locator('[data-potion="red"] b').innerText(),'3');
+ await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
+ // Rejoin and let the host exit first. The guest returns to the chapter book,
+ // rather than staying forever in an abandoned run.
+ await b.click('[data-act="sagaInfo"][data-arg="7"]');await enterRealm(b);
+ await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
+ await a.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="7"]');
+ assert.equal(await b.locator('#sagaArena').count(),0);
+ // The guardian's stars, on two tablets: the guest picks one up with real key presses, both tablets show it above the
+ // hero, and it is put in the moon bowl. The host's engine starts at the guardian so the test does not need 15 minutes.
+ await a.context().close();
+ const a2=await tablet('luna','host',true);await a2.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting',null,{timeout:20000});await enter(a2);
+ await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:40000});await b.click('[data-act="sagaInfo"][data-arg="7"]');await enterRealm(b);
+ for(const q of [a2,b])await q.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:20000});
+ const says=(q,t)=>q.waitForFunction(t=>document.getElementById('sagaGuideText').textContent.includes(t),t,{timeout:15000});
+ await a2.evaluate(()=>{window.__go=true;});await says(b,'Pick up a fallen star');
+ await b.keyboard.down('a');await says(b,'Carry the star');await b.keyboard.up('a');await b.waitForTimeout(250);await b.screenshot({path:'test-artifacts/chapter8-carry-guest.png'});await a2.screenshot({path:'test-artifacts/chapter8-carry-host.png'});
+ await b.keyboard.down('d');await b.waitForTimeout(950);await b.keyboard.up('d');await b.keyboard.down('s');await a2.waitForFunction(()=>window.__stars===1,null,{timeout:8000});await b.keyboard.up('s');
+ await says(b,'Pick up a fallen star');
+ assert.deepEqual(errors,[]);console.log('PASS Chapter 8 two real browser profiles via PeerServer: wrong chapter rejected, host starts alone, guest drops in, independent mana and potions, confirmed vault transfer, reconnect without duplicate supplies, star carried to the moon bowl by the guest, guest exits, host continues, pause blocks skills, host exit safely closes guest run');
+}finally{try{await browser?.close();}finally{peer.kill('SIGKILL');await peerExit;server.closeAllConnections?.();await new Promise(r=>server.close(r));}}

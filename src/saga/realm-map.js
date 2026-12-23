@@ -13,7 +13,7 @@ const spec=[
  {c:[[1160,540],[1630,1710],[2450,1050]],hub:[2900,1200],boss:[3440,1500]},
  {c:[[1090,1670],[1810,420],[2530,1040]],hub:[2890,850],boss:[3440,590]},
  {c:[[1110,390],[1890,1660],[2540,520]],hub:[2900,1120],boss:[3440,1450]},
- {c:[[1210,1700],[1850,440],[2600,1040]],hub:[2920,870],boss:[3440,610]},
+ {c:[[1210,1700],[1850,440],[2500,1260]],hub:[3020,1010],boss:[3440,610]},
  {c:[[1180,430],[1830,1700],[2510,1050]],hub:[2890,1330],boss:[3440,1510]},
  {c:[[1140,510],[1820,1080],[2440,1690]],hub:[2910,1070],boss:[3440,1070]}
 ];
@@ -29,9 +29,19 @@ export const MAP_NAMES=[
  ['Twilight Gate','Shadow Maze','Dream Lanterns'],
  ['Sunrise Glade','Heartwood','Dawn Sanctuary']
 ];
+// Chapter 8: islands in the sky. Only islands and moonlight bridges can be walked on; the open sky is solid, so nobody
+// can fall. Star lifts are shortcuts: step on one and you are at its twin. Every island is also reached by a bridge.
+const SKY={
+ islands:[{x:300,y:1080,rx:232,ry:188},{x:800,y:1100,rx:186,ry:140},{x:1210,y:1700,rx:415,ry:300},{x:1500,y:1040,rx:236,ry:176},{x:1850,y:440,rx:415,ry:300},{x:2500,y:1260,rx:405,ry:308},{x:3020,y:1010,rx:186,ry:146},{x:3440,y:610,rx:370,ry:370},
+  {x:960,y:360,rx:205,ry:150},{x:2070,y:1830,rx:212,ry:150}],
+ bridges:[[300,1080,800,1100],[800,1100,1500,1040],[800,1100,1210,1700],[1210,1700,1500,1040],[1500,1040,1850,440],[1500,1040,2500,1260],[1850,440,2500,1260],[2500,1260,3020,1010],[3020,1010,3440,610],[960,360,1850,440],[2070,1830,2500,1260]].map(([ax,ay,bx,by])=>({a:{x:ax,y:ay},b:{x:bx,y:by},half:78})),
+ lifts:[[{x:300,y:958},{x:868,y:352}],[{x:1492,y:1762},{x:1978,y:1838}]],
+ blocks:[[960,1600,96,60,0],[1450,1560,88,56,1],[1600,330,96,60,1],[2098,330,88,56,0],[2640,1050,92,58,1],[2700,1420,92,58,0]]
+};
 function pointSeg(x,y,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?clamp(((x-a.x)*dx+(y-a.y)*dy)/l,0,1):0;return Math.hypot(x-a.x-t*dx,y-a.y-t*dy);}
 export function realmMap(index){
  const cfg=spec[index],spawn=pt(300,1080),fork=pt(650,1080),hub=pt(...cfg.hub),boss=pt(...cfg.boss),camps=cfg.c.map((p,i)=>({...pt(...p),id:i,name:MAP_NAMES[index][i]}));
+ if(index===7)return {width:WORLD_W,height:WORLD_H,spawn,camps,hub,boss,arenaRadius:370,blocks:SKY.blocks,paths:SKY.bridges.map(v=>[v.a,v.b]),springs:[{...spawn,id:0},{...hub,id:1}],channel:null,islands:SKY.islands,bridges:SKY.bridges,lifts:SKY.lifts};
  // Curved routes to/from each camp, with a connector lane in the middle.
  const paths=camps.map((c,i)=>[spawn,fork,pt(Math.max(825,c.x-400),c.y),pt(c.x-180,c.y),c,pt(Math.min(2740,c.x+350),c.y),pt(2710,(c.y+hub.y)/2),hub,boss]);
  const link=index===6?2420:2210;   // Chapter 7: keep this road off the deep canal
@@ -54,6 +64,10 @@ export function realmMap(index){
  // The river and ember stream are solid except on the three broad crossings.
  return {width:WORLD_W,height:WORLD_H,spawn,camps,hub,boss,arenaRadius:370,blocks,paths,springs,channel};
 }
+// Is this spot on an island or a bridge? A negative margin keeps feet away from the edge.
+export function onSky(m,x,y,margin=0){
+ return m.islands.some(a=>((x-a.x)/(a.rx+margin))**2+((y-a.y)/(a.ry+margin))**2<1)||m.bridges.some(v=>pointSeg(x,y,v.a,v.b)<v.half+margin);
+}
 export function cameraFor(hero){
  return {x:clamp(hero.x-VIEW_W/2,0,WORLD_W-VIEW_W),y:clamp(hero.y-VIEW_H/2,0,WORLD_H-VIEW_H)};
 }
@@ -68,6 +82,7 @@ export function isBlocked(s,x,y,r=18,hero=false){
  const m=s.map;
  if(x<65+r||x>m.width-65-r||y<100+r||y>m.height-95-r)return true;
  if(m.channel&&Math.abs(x-m.channel.x)<m.channel.width/2+r&&!m.channel.crossings.some(v=>Math.abs(y-v)<m.channel.gap/2-r))return true;
+ if(m.islands&&!onSky(m,x,y,-r))return true;
  if(hero&&s.phase==='explore'&&Math.hypot(x-m.boss.x,y-m.boss.y)<m.arenaRadius-30)return true;
  return m.blocks.some(([bx,by,bw,bh])=>Math.abs(x-bx)<bw/2+r&&Math.abs(y-by)<bh/2+r);
 }

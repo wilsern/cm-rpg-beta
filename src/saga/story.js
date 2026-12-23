@@ -8,7 +8,7 @@ export const ENDINGS=[
  ['The campfires burn again. Ember Horn sends warmth toward the frozen mountain.','Api unggun menyala semula. Tanduk Bara menghantar haba ke gunung beku.','篝火重新燃烧，烈焰之角向冰封山道送去温暖。'],
  ['The birds fly free. Frost Fang uncovers a stone map leading to submerged ruins.','Burung terbang bebas. Taring Ais menemukan peta batu ke runtuhan tenggelam.','鸟儿自由飞翔，冰霜之牙发现指向沉没遗迹的石地图。'],
  ['Rune Sentinel remembers its promise. The ancient map reveals a path to the stars.','Pengawal Rune ingat janjinya. Peta purba mendedahkan laluan ke bintang.','符文哨兵想起守护约定，古地图揭示通往星空的道路。'],
- ['Starwing returns the stars to the sky. One dark path remains beneath the canopy.','Penjaga Sayap Bintang mengembalikan bintang. Satu laluan gelap masih tinggal.','星翼守望者将星星送回天空，树冠下仍有一条黑暗小径。'],
+ ['The stars shine in the sky again. From high above, Starwing sees one dark path under the trees.','Bintang bersinar semula di langit. Dari atas, Penjaga Sayap Bintang nampak satu laluan gelap di bawah pokok.','星星又在天空中闪耀。星翼守望者从高处看见，树林下面还有一条黑暗的小路。'],
  ['The maze opens. Midnight Weaver reveals the last guardian at the Heart of Dawn.','Labirin terbuka. Penenun Tengah Malam mendedahkan penjaga terakhir di Hati Fajar.','迷宫开启，午夜织影者揭示黎明之心的最后一位守卫。'],
  ['The Eclipse King is free. All ten guardians share their light, and the forest is safe again.','Raja Gerhana bebas. Kesepuluh penjaga berkongsi cahaya, dan hutan kembali selamat.','蚀月之王获得自由。十位守卫汇聚光芒，森林重归安宁。']
 ];
@@ -20,7 +20,7 @@ export const BOSS_LINES=[
  ['The fire is too wild to control. Cool my seals!','Api terlalu liar. Sejukkan meterai saya!','火焰失去了控制。冷却我的印记！'],
  ['The ice is closing in. Bring me the warmth charms!','Ais semakin tebal. Bawa azimat haba kepada saya!','冰霜正在蔓延。带来暖符吧！'],
  ['My memory is fading. Fill the rune stones with light!','Ingatan saya semakin pudar. Isi batu rune dengan cahaya!','我的记忆正在消失。让符文石充满光芒！'],
- ['My stars have scattered. Bring them home!','Bintang saya bertaburan. Bawa mereka pulang!','我的星星散落了。带它们回家！'],
+ ['My stars are falling and I cannot carry them all! Please put them in the moon bowl.','Bintang saya berjatuhan dan saya tidak dapat membawa semuanya! Tolong letakkan di dalam mangkuk bulan.','我的星星一直掉下来，我拿不完！请帮我把它们放进月亮碗里。'],
  ['The shadows have tied my paths into knots. Light the way!','Bayang mengikat laluan saya. Terangi jalan!','暗影缠住了我的道路。照亮前路！'],
  ['The darkness has hidden the dawn. Bring the guardians together!','Kegelapan menyembunyikan fajar. Satukan penjaga!','黑暗遮住了黎明。让守卫们团结起来！']
 ];

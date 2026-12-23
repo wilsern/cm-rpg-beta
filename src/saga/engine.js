@@ -9,18 +9,18 @@ const hit=(a,b,r)=>dist(a,b)<r;
 function move(s,o,x,y){const hero=o===s.hero||o===s.partner;if(!isBlocked(s,x,o.y,18,hero))o.x=x;if(!isBlocked(s,o.x,y,18,hero))o.y=y;}
 // Find an open point near the desired landmark (important beside real bridge channels).
 function safePoint(s,x,y,center){if(!isBlocked(s,x,y,22))return {x,y};for(let r=20;r<185;r+=20){for(let i=0;i<12;i++){const a=i*Math.PI/6,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!isBlocked(s,xx,yy,22)&&Math.hypot(xx-center.x,yy-center.y)<330)return {x:xx,y:yy};}}return {x:center.x,y:center.y};}
-function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:s.index===4&&s.chapterOne?8:s.index===5&&s.chapterOne?10:s.index===6&&s.chapterOne?12:0);return {...p,viewId:++s.enemySeq,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
+function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:s.index===4&&s.chapterOne?8:s.index===5&&s.chapterOne?10:s.index===6&&s.chapterOne?12:s.index===7&&s.chapterOne?14:0);return {...p,viewId:++s.enemySeq,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
 export function createRun(index,char,checkpoint=null,options={}){
  const chapter=CHAPTERS[index],h=HEROES[char]||HEROES.luna,map=realmMap(index),expedition=makeExpedition(map,checkpoint);
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
  if(options.chapterOne){hero.wallet=cleanWallet(checkpoint?.wallet);hero.level=1;hero.potionCd=0;upgrade(hero);}
  const stones=map.camps.map((a,i)=>({...a,taken:expedition.camps[i].done===5}));
- return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,enemySeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:options.chapterOne&&index===6?720:options.chapterOne&&index===5?640:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,max:options.chapterOne&&index===6?720:options.chapterOne&&index===5?640:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,moonPhase:0,tidePhase:0,prismPhase:0,emberPhase:0,frostPhase:0,runePhase:0,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
+ return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,enemySeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:options.chapterOne&&index===7?800:options.chapterOne&&index===6?720:options.chapterOne&&index===5?640:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,max:options.chapterOne&&index===7?800:options.chapterOne&&index===6?720:options.chapterOne&&index===5?640:options.chapterOne&&index===4?560:options.chapterOne&&index===3?480:options.chapterOne&&index===2?400:index===1&&options.chapterOne?320:210+index*30,moonPhase:0,tidePhase:0,prismPhase:0,emberPhase:0,frostPhase:0,runePhase:0,wingPhase:0,bowl:null,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
 }
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0&&!s.boss.shielded?[s.boss]:[])];
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
 function hurt(s,e,d,stun=0){if(e.hp<=0||e===s.boss&&e.shielded)return;
- const floor=e===s.boss&&s.index===6&&s.chapterOne?(e.runePhase===0?e.max*.75:e.runePhase===1?e.max*.40:0):e===s.boss&&s.index===5&&s.chapterOne?(e.frostPhase===0?e.max*.75:e.frostPhase===1?e.max*.40:0):e===s.boss&&s.index===4&&s.chapterOne?(e.emberPhase===0?e.max*.75:e.emberPhase===1?e.max*.40:0):e===s.boss&&s.index===1&&s.chapterOne?(e.moonPhase===0?e.max*.65:e.moonPhase===1?e.max*.30:0):e===s.boss&&s.index===2&&s.chapterOne?(e.tidePhase===0?e.max*.70:e.tidePhase===1?e.max*.35:0):e===s.boss&&s.index===3&&s.chapterOne?(e.prismPhase===0?e.max*.70:e.prismPhase===1?e.max*.35:0):0;
+ const floor=e===s.boss&&s.index===7&&s.chapterOne?(e.wingPhase===0?e.max*.75:e.wingPhase===1?e.max*.40:0):e===s.boss&&s.index===6&&s.chapterOne?(e.runePhase===0?e.max*.75:e.runePhase===1?e.max*.40:0):e===s.boss&&s.index===5&&s.chapterOne?(e.frostPhase===0?e.max*.75:e.frostPhase===1?e.max*.40:0):e===s.boss&&s.index===4&&s.chapterOne?(e.emberPhase===0?e.max*.75:e.emberPhase===1?e.max*.40:0):e===s.boss&&s.index===1&&s.chapterOne?(e.moonPhase===0?e.max*.65:e.moonPhase===1?e.max*.30:0):e===s.boss&&s.index===2&&s.chapterOne?(e.tidePhase===0?e.max*.70:e.tidePhase===1?e.max*.35:0):e===s.boss&&s.index===3&&s.chapterOne?(e.prismPhase===0?e.max*.70:e.prismPhase===1?e.max*.35:0):0;
  e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.light?e.bonus||0:e.elite?5:3,e.light?e.bonus?2:0:e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,e.light?e.bonus||0:3,e.light?e.bonus?2:0:6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
 function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0&&!s.partner)s.phase='lost';}
 function nearest(s,range){return targetList(s).filter(e=>dist(e,s.hero)<=range).sort((a,b)=>dist(a,s.hero)-dist(b,s.hero))[0];}
@@ -58,6 +58,13 @@ function release(s,a){
 }
 function threat(s,b){
  const h=s.hero;
+ if(s.index===7&&s.chapterOne){
+  const a=Math.atan2(h.y-b.y,h.x-b.x),star=(x,y,t,r=66)=>s.hazards.push({x,y,kind:'circle',t,r,star:true,damage:16});
+  // Falling stars around the hero; then feather gusts with open lanes between them; last a third star.
+  star(h.x,h.y,1.8);for(let j=0;j<b.wingPhase;j++){const q=a+1.4+j*2.3;star(h.x+Math.cos(q)*150,h.y+Math.sin(q)*150,2+j*.12);}
+  if(b.wingPhase>0)for(const o of b.wingPhase===1?[.6]:[-.6,.6])s.hazards.push({x:b.x,y:b.y,dx:Math.cos(a+o),dy:Math.sin(a+o),kind:'line',t:1.85,r:28,len:470,star:true,damage:16});
+  return;
+ }
  if(s.index===6&&s.chapterOne){
   const a=Math.atan2(h.y-b.y,h.x-b.x);
   // Falling stones telegraph their landing; later the sentinel sweeps paired rune beams.
@@ -115,6 +122,12 @@ function stepHero(s,dt,input,hero){
  if(input.attack)cast(s,0);
  const active=moved||h.acted;h.acted=false;s.hero=primary;return active;
 }
+// Star lifts (Chapter 8). A hero is moved once when stepping on; to go back, step off and on again.
+function useLifts(s,h){
+ if(!s.map.lifts||!h||h.hp<=0)return;
+ if(h.onLift){if(!s.map.lifts.flat().some(a=>dist(a,h)<58))h.onLift=false;return;}
+ for(const [a,b] of s.map.lifts)for(const [from,to] of [[a,b],[b,a]])if(dist(from,h)<34){effect(s,from.x,from.y,'dawn',90,.8);h.x=to.x;h.y=to.y;h.onLift=true;h.dash=null;h.inv=Math.max(h.inv,.8);effect(s,to.x,to.y,'dawn',90,.8);return;}
+}
 export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,{...(checkpoint||{}),wallet:s.twinWallet||checkpoint?.wallet},{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
 export function leaveRun(s){if(s.partner?.wallet)s.twinWallet={...s.partner.wallet};s.partner=null;s.vault={offer:null,notice:'cancelled'};}
 export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
@@ -122,6 +135,7 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
  if(!['explore','approach','boss'].includes(s.phase))return;
  dt=clamp(dt,0,.05);s.time+=dt;const h=s.hero,p=s.partner;s.primary=h;
  const moved=stepHero(s,dt,input,h),partnerMoved=p?stepHero(s,dt,partnerInput,p):false;
+ useLifts(s,h);useLifts(s,p);
  const live=[h,p].filter(a=>a&&a.hp>0);
  if(!live.length){s.phase='lost';return;}
  if(p){for(const a of [h,p])if(a.hp<=0&&live.some(b=>dist(a,b)<90)){a.revive=(a.revive||0)+dt;if(a.revive>=3){a.hp=Math.ceil(a.maxHp*.4);a.inv=3;a.revive=0;effect(s,a.x,a.y,'heal',100);}}else a.revive=0;}
@@ -170,6 +184,26 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
   }
   if(b.shielded&&b.echo&&live.some(a=>dist(a,b.echo)<48)){
    effect(s,b.echo.x,b.echo.y,'heal',90,1);b.echo=null;b.shielded=false;b.clock=1.8;
+  }
+ }
+ if(s.index===7&&s.chapterOne){
+  const threshold=b.wingPhase===0?.75:b.wingPhase===1?.40:0,center=s.map.boss;
+  if(!b.shielded&&threshold&&b.hp<=b.max*threshold+1e-7){
+   b.wingPhase++;b.shielded=true;b.clock=3.2;b.bowl={x:center.x,y:center.y+118};
+   const angles=b.wingPhase===1?[Math.PI*.95,Math.PI*1.95]:[Math.PI*.9,Math.PI*1.5,Math.PI*2.1];
+   b.prisms=angles.map((a,id)=>({...safePoint(s,center.x+Math.cos(a)*265,center.y+Math.sin(a)*265,center),id,lit:false,by:null}));
+   effect(s,b.x,b.y,'shield',145,1);
+  }
+  if(b.shielded){
+   // A star is picked up by touching it and travels with that hero to the moon bowl. Each twin carries one at a time,
+   // so two twins finish in half the walks. A hero who needs rest, or leaves, puts the star down where it is.
+   const people={host:h,twin:p};
+   for(const a of b.prisms){
+    if(a.lit)continue;let who=a.by&&people[a.by];if(a.by&&(!who||who.hp<=0||who.carry!==a.id)){if(who)who.carry=null;a.by=null;who=null;}
+    if(!who)for(const k of ['host','twin']){const q=people[k];if(q&&q.hp>0&&q.carry==null&&dist(q,a)<50){a.by=k;q.carry=a.id;who=q;effect(s,a.x,a.y,'heal',70,.7);break;}}
+    if(who){a.x=who.x;a.y=who.y;if(dist(who,b.bowl)<62){a.lit=true;a.by=null;who.carry=null;effect(s,b.bowl.x,b.bowl.y,'dawn',100,1);}}
+   }
+   if(b.prisms.length&&b.prisms.every(a=>a.lit)){b.shielded=false;b.bowl=null;b.clock=1.8;h.carry=null;if(p)p.carry=null;effect(s,b.x,b.y,'dawn',150,1);}
   }
  }
  if(s.index===6&&s.chapterOne){

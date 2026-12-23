@@ -20,6 +20,10 @@ const words={
  rune:['Walk onto the glowing rune','Berjalan ke rune bercahaya','走到发光的符文上'],
  inscription:['Collect the glowing inscription','Kumpul tulisan bercahaya','收集发光铭文'],
  chargeRune:['Stand on the glowing rune stone until its ring fills!','Berdiri di batu rune sehingga cincinnya penuh!','站在发光符文石上，直到圆环充满！'],
+ star:['Catch the glowing star seed','Tangkap benih bintang bercahaya','接住发光的星种'],
+ pickStar:['Pick up a fallen star!','Ambil bintang yang jatuh!','捡起掉落的星星！'],
+ carryStar:['Carry the star to the moon bowl!','Bawa bintang ke mangkuk bulan!','把星星带到月亮碗里！'],
+ helpStar:['Your twin has the last star. Keep safe!','Kembar membawa bintang terakhir. Jaga diri!','伙伴拿着最后一颗星星。注意安全！'],
  warmth:['Collect the glowing warmth charm','Kumpul azimat haba bercahaya','收集发光的暖符'],
  iceGuard:['Defeat the ice guards to reveal warmth charms!','Kalahkan pengawal ais untuk dedahkan azimat haba!','击败冰霜守卫，找出暖符！'],
  thaw:['Collect all warmth charms to melt the ice shield!','Kumpul semua azimat haba untuk cairkan perisai ais!','收集全部暖符，融化冰盾！'],
@@ -58,6 +62,7 @@ export function missionGuide(s,ready=true){
  }
  if(s.phase==='approach')return g('boss',s.map.boss);
  if(s.phase==='boss'){
+  if(s.index===7&&s.boss.shielded&&s.boss.bowl){if(h.carry!=null)return g('carryStar',s.boss.bowl);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit&&!a.by));return a?g('pickStar',a):g('helpStar',s.boss.bowl);}
   if(s.index===6&&s.boss.shielded){const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('chargeRune',a);}
   if(s.index===5&&s.boss.shielded){const e=nearest(h,s.foes.filter(e=>e.frostGuard&&e.hp>0));if(e)return g('iceGuard',e,distance(h,e)<HEROES[h.char].range+15?'attack':null);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('thaw',a);}
   if(s.boss.shielded&&s.boss.prisms?.some(a=>!a.lit))return s.index===4?g('vent',nearest(h,s.boss.prisms.filter(a=>!a.lit))):g('prism',s.boss.prisms.find(a=>!a.lit));
@@ -72,7 +77,7 @@ export function missionGuide(s,ready=true){
  const c=local&&distance(h,local)<CAMP_RADIUS?local:shared&&shared.done<TRIALS_PER_CAMP?shared:local;
  if(!c)return g('boss',s.map.boss);
  if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
- const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
+ const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===7?'star':s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
  const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
  if(c.elapsed<60&&c.started&&s.expedition.credit>0)return g('wave');
  return g('walk',patrol(s,c,h));

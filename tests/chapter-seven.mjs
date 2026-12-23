@@ -23,6 +23,6 @@ s.boss.hp=288;step(s,.05);assert(s.boss.shielded);assert.equal(s.boss.prisms.len
 for(const n of [...s.boss.prisms].reverse()){partner.x=n.x;partner.y=n.y;for(let i=0;i<20;i++)step(s,.05);assert(n.lit);}
 assert(!s.boss.shielded);s.hazards=[];s.boss.clock=0;s.boss.stun=0;step(s,.05);
 assert.equal(s.hazards.filter(a=>a.ruin&&a.kind==='circle').length,3);assert.equal(s.hazards.filter(a=>a.ruin&&a.kind==='line').length,2);
-assert(!cleanSagaMessage({...snapshot(s,'ruin-test'),chapter:7}));
-assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,6).chapter,6);assert(claimChapter(p,6));assert(!claimChapter(p,6));assert(!playableChapter(p,7));
+assert(!cleanSagaMessage({...snapshot(s,'ruin-test'),chapter:8}));
+assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,6).chapter,6);assert(claimChapter(p,6));assert(!claimChapter(p,6));assert(playableChapter(p,7));
 console.log('PASS Chapter 7 rune charge, co-op parallel charge, protected health floors, story, bridges, wire, hazards, checkpoint and reward');

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.20.0-chapter8-moonlit-beta.1 — 2026-12-23 — Chapter 8: Moonlit Heights
+
+### New
+
+- **Chapter 8, Moonlit Heights:** floating islands in a night sky with a big moon, waterfalls, moonlight bridges and stepping stones. Three camps (Starseed Grove, Cloud Bridge, Moonspire), 15 one-minute trials. Nobody can fall: the open sky is solid.
+- **Star lifts:** two pairs of glowing pads. Step on one and you stand on its partner island. They are shortcuts; every island also has a bridge.
+- **Star moths:** new small flying monsters, drawn for this chapter.
+- **Starwing Warden (800 HP):** a gentle star owl. When it flies up (75% and 40%), pick up the fallen stars and carry them to the moon bowl, one at a time. The twins can carry stars at the same time. A hero who needs rest, or leaves, puts the star down where it is.
+- Opening story, mission page, camp and guardian lines and ending in English, Bahasa Malaysia and Chinese; guide text for every new step.
+
+### Not changed
+
+- Hero designs, saves, Chapters 1–7, World 1, bedtime rules and the live game. No learning questions in Guardian Saga. Chapters 9–10 stay locked.
+- Both tablets need this version to play together. Speed, heat and battery on the real tablets have not been measured.
+
+### Tests
+
+- New: `tests/chapter-eight.mjs` (map, lifts, carrying alone and together), `tests/chapter-eight-journey.mjs` (all three heroes play the whole chapter), two browser tests, one of them on two tablets. The island chest and pier checks no longer fail by chance (same as live).
+
 ## 2.19.0-chapter7-ruins-coop-beta.1 — 2026-12-23 — Chapter 7: The Sunken Ruins
 
 ### New
