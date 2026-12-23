@@ -11,7 +11,7 @@ are no music licences to keep.
 | island | Paradise Island | steel drums on the beach |
 | forest | World 2, Saga chapter list | magic waltz: celesta, harp, flute |
 | think | World 2 puzzle rooms | soft and slow |
-| saga-1 … saga-8 | Guardian Saga chapters, story pages, result page | one tune per chapter |
+| saga-1 … saga-9 | Guardian Saga chapters, story pages, result page | one tune per chapter |
 | guardian | Saga guardian battles | brave and quick |
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
@@ -24,6 +24,6 @@ Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
 Settings: `music`, `musicVol` (low, mid, high), `musicHost`, repaired in `migrate-v1.js`. Children have a ♪ button in the
 action bar and the hero menu; the ♪ button in a Saga chapter still silences everything in that chapter.
 
-To change a tune: edit `tunes.py`, then in `tools/music` run `python3 make.py [id]` and `python3 encode.py ../../assets/music`
+To change a tune: edit `tunes.py`, then in `tools/music` run `python3 make.py [id]` and `python3 encode.py ../../assets/music [id]`
 (needs numpy, scipy, ffmpeg with libopus). If a tune gets a new length, update `TRACKS`. Each file carries 0.3 s before
 and 0.5 s after the loop, so the loop has no gap whatever the decoder does at the edges.

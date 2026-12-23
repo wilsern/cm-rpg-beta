@@ -61,7 +61,14 @@ export const SKY_PAGE_NAMES=[
  ['Calm the star moths','Tenangkan rama-rama bintang','安抚星星飞蛾'],
  ['Send the starlight up','Hantar cahaya bintang ke langit','把星光送上天空']
 ];
-export const pageNames=i=>i===7?SKY_PAGE_NAMES:i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const MAZE_PAGE_NAMES=[
+ ['Find a way through the hedges','Cari jalan melalui pagar pokok','找到穿过树篱的路'],
+ ['Catch the lost fireflies','Tangkap kelip-kelip yang tersesat','接住迷路的萤火虫'],
+ ['Protect the garden lamps','Lindungi lampu taman','保护花园的灯'],
+ ['Calm the shadow puffs','Tenangkan gumpalan bayang','安抚影子团团'],
+ ['Light up the garden','Terangi seluruh taman','点亮整座花园']
+];
+export const pageNames=i=>i===8?MAZE_PAGE_NAMES:i===7?SKY_PAGE_NAMES:i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}

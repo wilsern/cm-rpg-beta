@@ -110,6 +110,15 @@ t(id='saga-8',key=63,mode='lydian',bpm=92,meter=3,room=3.4,air=6800,form=['A','A
  parts={'A':dict(tune='A',lead=[('celesta',.32,.05,1,{'send':.55})],acc=[('arp','kalimba',.12,-.3,{'lo':56,'pat':[0,1,2,3,2,1]}),('bass','bass',.24,0,{'pat':'long'}),('pad','strings',.055,0)]),
   'A2':dict(tune='A2',lead=[('flute',.21,-.05,0,{'send':.55}),('celesta',.16,.3,1)],acc=[('arp','harp',.17,-.3,{'lo':56,'pat':[0,1,2,3,2,1]}),('bass','bass',.27,0,{'pat':'long'}),('pad','strings',.08,0)],drums=[('bell',0,0,'x')] if 0 else [('shake',.06,.4,'x.-.-.')]),
   'B':dict(tune='B',lead=[('glass',.27,.1,1,{'send':.6}),('clarinet',.12,-.2,0,{'send':.5})],acc=[('arp','harp',.17,.3,{'lo':56,'pat':[0,2,1,3,2,4]}),('bass','bass',.26,0,{'pat':'long'}),('pad','choir',.08,0)])})
+# Chapter 9, Shadow Labyrinth: tiptoe through the hedges, and a lullaby for a lonely weaver.
+t(id='saga-9',key=60,mode='minor',bpm=98,meter=4,swing=.1,room=2.4,form=['A','B','A2','B2'],
+ tunes={'A':"1 -:.5 1:.5 3 5 | 4:.5 3:.5 2 5 - | 6 -:.5 6:.5 5 3 | 2:3 - | 1 -:.5 1:.5 3 5 | 6:.5 5:.5 4 1^ - | 7 5 4 2 | 1:3 -",
+  'B':"3^:2 2^ 1^ | 7:3 5 | 6:2 1^ 6 | 5:3 - | 4:2 6 1^ | 7:2 5 3 | 4 6 5 2 | 1:3 -"},
+ harm={'A':"1|7,5|4,3|7|1|4|7,5|1",'B':"1|5|6|3|4|3|4,7|1"},
+ parts={'A':dict(tune='A',lead=[('pizz',.42,-.1,0),('clarinet',.15,.25,0)],acc=[('chop','kalimba',.10,.4,{'on':[1,3],'lo':58}),('bass','pizz',.38,0,{'pat':'two'})],drums=[('wood',.11,.45,'x..x..x.'),('shake',.09,-.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('celesta',.30,.1,0,{'send':.5}),('flute',.12,-.2,0)],acc=[('arp','harp',.18,-.3,{'lo':52,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.30,0,{'pat':'two'}),('pad','strings',.07,0)],drums=[('shake',.07,.4,'x-x-x-x-')]),
+  'A2':dict(tune='A',lead=[('clarinet',.27,-.1,0),('celesta',.14,.3,1)],acc=[('chop','harp',.12,.4,{'on':[1,1.5,3],'lo':58}),('bass','pizz',.42,0,{'pat':'walk'}),('pad','strings',.04,0)],drums=[('wood',.12,.45,'x..x..x.'),('brush',.13,-.2,'..x...x.'),('drop',.06,.5,'.......x')]),
+  'B2':dict(tune='B',harm='B',lead=[('flute',.24,.05,0,{'send':.5}),('celesta',.14,-.3,1)],acc=[('arp','harp',.19,-.3,{'lo':52,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.10,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.09,.4,'x-x-x-x-')])})
 # Guardian battle: brave and quick, never scary.
 t(id='guardian',key=57,mode='minor',bpm=138,meter=4,room=1.5,form=['I','A','B','A2'],
  tunes={'I':"1:.5 1:.5 5 -:.5 5:.5 6 | 5:2 -:2 | 1:.5 1:.5 5 -:.5 6:.5 7 | 5:2 -:2",

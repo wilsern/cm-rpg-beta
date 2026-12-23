@@ -4,7 +4,10 @@ from tunes import TR
 EQ='bass=g=-6:f=110,treble=g=5:f=2600'
 O='out';D=sys.argv[1] if len(sys.argv)>1 else 'opus';os.makedirs(D,exist_ok=True);tot=0
 FF=['ffmpeg','-hide_banner','-y','-f','f32le','-ar','48000','-ac','2']
+only=set(sys.argv[2:])
 for t in TR:
+    i=t['id']
+    if only and i not in only:continue
     i=t['id'];raw=f'{O}/{i}.f32'
     e=subprocess.run(FF+['-i',raw,'-af',EQ+',ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr.split('Summary:')[1]
     I=float(re.search(r'I:\s+(-?[\d.]+)',e)[1]);lra=float(re.search(r'LRA:\s+(-?[\d.]+)',e)[1]);pk=float(re.search(r'Peak:\s+(-?[\d.]+)',e)[1])

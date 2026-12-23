@@ -14,7 +14,7 @@ assert.equal(s.boss.hp,480);assert(s.boss.shielded);assert.equal(s.boss.prisms.l
 assert.equal(s.foes.filter(e=>e.frostGuard&&e.hp>0).length,2);
 assert.equal(missionGuide(s).kind,'iceGuard');assert(guideText(missionGuide(s),'zh').includes('冰霜守卫'));
 assert.equal(cleanSagaMessage(snapshot(s,'frost-test')).state.foes.filter(e=>e.frostGuard).length,2);
-assert(!cleanSagaMessage({...snapshot(s,'frost-test'),chapter:8}));
+assert(!cleanSagaMessage({...snapshot(s,'frost-test'),chapter:9}));
 h.mp=h.maxMp;cast(s,3);for(let i=0;i<20;i++)step(s,.05);assert.equal(s.boss.hp,480);
 for(const e of s.foes.filter(e=>e.frostGuard))e.hp=0;step(s,.05);
 assert(s.boss.shielded);assert.equal(s.boss.prisms.length,1);assert.equal(missionGuide(s).kind,'thaw');

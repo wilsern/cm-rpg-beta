@@ -22,7 +22,9 @@ for(const [i,char] of ['coco','luna','mimi'].flatMap(char=>Array.from({length:10
   }
   if(h.hp<75)cast(s,2);
   if(e&&dist(e,h)<(char==='luna'?210:320)){cast(s,1);cast(s,3);if(dist(e,h)<(char==='luna'?120:300))cast(s,0);}
-  if(s.phase==='boss'){const d=dist(h,e),ideal=char==='luna'?95:200;target=d>ideal+25?e:d<ideal-50?{x:h.x+(h.x-e.x),y:h.y+(h.y-e.y)}:h;const a=s.hazards[0];if(a)target={x:h.x+(a.kind==='line'?-a.dy*150:h.x-a.x+120),y:h.y+(a.kind==='line'?a.dx*150:h.y-a.y)};}
+  if(s.phase==='boss'){const d=dist(h,e),ideal=char==='luna'?95:200;target=d>ideal+25?e:d<ideal-50?{x:h.x+(h.x-e.x),y:h.y+(h.y-e.y)}:h;const a=s.hazards[0];if(a)target={x:h.x+(a.kind==='line'?-a.dy*150:h.x-a.x+120),y:h.y+(a.kind==='line'?a.dx*150:h.y-a.y)};
+   // The guardian's room may have a wall: step to the other side of a circle instead of walking against it.
+   if(a?.kind==='circle'&&isBlocked(s,target.x,target.y,18,true))target={x:h.x-(target.x-h.x),y:target.y};}
   if(!target)target=h;
   if(t%10===0||!dest){dest=dist(h,target)<320&&!isBlocked(s,target.x,target.y,22,true)?target:nav(s,target);}
   if(char==='luna'&&e&&dist(e,h)<110&&(!camp||!camp.runes.some(a=>!a.taken)))dest=e;

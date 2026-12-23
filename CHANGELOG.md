@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.23.0-shadow-labyrinth-beta.1 (2026-12-23)
+- Guardian Saga Chapter 9, Shadow Labyrinth: a garden maze at dusk with three camps, quiet side gardens and two
+  merchants. Each finished camp lights its lamps and opens a hedge door, a shortcut that stays open in the save.
+- Shadow puffs, lost fireflies to collect, and Midnight Weaver (880 HP). Twice she hides among her thread dolls; the
+  golden thread leads to the real one. Touching or hitting finds her, alone or with the twin; the dolls do no harm.
+- Own opening story, mission, camp lines and ending in three languages, and its own tune.
+- Chapters 1 to 8, saves, rewards and the live game are unchanged. Chapter 10 stays closed.
+
 ## 2.22.0-music-beta.1 (2026-12-23)
 - Original background music: 14 tunes written for this game (menu and World Map, Adventure Kingdom, Paradise Island,
   Enchanted Forest, puzzle rooms, one for each Guardian Saga chapter 1 to 8, guardian battles). They replace the simple

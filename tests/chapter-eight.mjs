@@ -7,7 +7,7 @@ import {expeditionCheckpoint,pageNames} from '../src/saga/expedition.js';
 import {isBlocked,onSky} from '../src/saga/realm-map.js';
 import {missionGuide,guideText,guideRoute} from '../src/saga/guide.js';
 import {merchants} from '../src/saga/economy.js';
-const p={char:'luna',saga:{cleared:7}};assert(playableChapter(p,7));assert(!playableChapter(p,8));assert.notDeepEqual(pageNames(6),pageNames(7));assert(CAMP_STORIES[7].every(v=>v.length===3&&v.every(Boolean)));
+const p={char:'luna',saga:{cleared:7}};assert(playableChapter(p,7));assert(!playableChapter({...p,saga:{cleared:7}},8));assert.notDeepEqual(pageNames(6),pageNames(7));assert(CAMP_STORIES[7].every(v=>v.length===3&&v.every(Boolean)));
 const quiet=s=>{s.hazards=[];s.boss.clock=99;},run=(s,n,q=s.hero)=>{for(let i=0;i<n;i++){quiet(s);step(s,.05);}};
 // Map: nobody can stand in the open sky; everything important is reachable on foot, without a lift.
 {const s=createRun(7,'luna',null,{chapterOne:true}),m=s.map;assert(isBlocked(s,1200,700,18,true)&&isBlocked(s,2300,1700,18,true)&&!onSky(m,1200,700));
@@ -33,5 +33,5 @@ const t2=joinRun(s,'coco');s.boss.hp=320;run(s,1);assert.equal(s.boss.prisms.len
 for(const k of s.boss.prisms){h.x=k.x;h.y=k.y;run(s,1);h.x=bowl.x;h.y=bowl.y;run(s,1);assert(k.lit);}assert(!s.boss.shielded);assert.equal(s.boss.wingPhase,2);
 // Danger areas leave open lanes and are announced long enough before.
 s.hazards=[];s.boss.clock=0;s.boss.stun=0;step(s,.05);assert.equal(s.hazards.filter(k=>k.kind==='circle').length,3);assert.equal(s.hazards.filter(k=>k.kind==='line').length,2);assert(s.hazards.every(k=>k.star&&k.t>1.7&&k.damage===16));
-assert(!cleanSagaMessage({...snapshot(s,'sky'),chapter:8}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,7).chapter,7);assert(claimChapter(p,7));assert(!claimChapter(p,7));assert(!playableChapter(p,8));
+assert(!cleanSagaMessage({...snapshot(s,'sky'),chapter:9}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,7).chapter,7);assert(claimChapter(p,7));assert(!claimChapter(p,7));assert(playableChapter(p,8));
 console.log('PASS Chapter 8 sky map, star lifts, stars carried alone and together, dropped when a twin leaves or rests, health floors, wire, guide, checkpoint and reward');

@@ -1,7 +1,7 @@
 // Read-only, device-local guidance. Nothing here moves a hero, changes a save,
 // consumes supplies, advances a trial, or sends a multiplayer command.
 import {HEROES} from './chapters.js';
-import {isBlocked} from './realm-map.js';
+import {isBlocked,doorOpen} from './realm-map.js';
 import {merchantNear,merchants,POTIONS} from './economy.js';
 import {CAMP_RADIUS,TRIALS_PER_CAMP} from './expedition.js';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -24,6 +24,8 @@ const words={
  pickStar:['Pick up a fallen star!','Ambil bintang yang jatuh!','捡起掉落的星星！'],
  carryStar:['Carry the star to the moon bowl!','Bawa bintang ke mangkuk bulan!','把星星带到月亮碗里！'],
  helpStar:['Your twin has the last star. Keep safe!','Kembar membawa bintang terakhir. Jaga diri!','伙伴拿着最后一颗星星。注意安全！'],
+ firefly:['Catch the glowing firefly','Tangkap kelip-kelip bercahaya','接住发光的萤火虫'],
+ findWeaver:['Which one is real? Follow the golden thread!','Yang mana satu sebenar? Ikut benang emas!','哪一个是真的？跟着金色的线找！'],
  warmth:['Collect the glowing warmth charm','Kumpul azimat haba bercahaya','收集发光的暖符'],
  iceGuard:['Defeat the ice guards to reveal warmth charms!','Kalahkan pengawal ais untuk dedahkan azimat haba!','击败冰霜守卫，找出暖符！'],
  thaw:['Collect all warmth charms to melt the ice shield!','Kumpul semua azimat haba untuk cairkan perisai ais!','收集全部暖符，融化冰盾！'],
@@ -62,6 +64,8 @@ export function missionGuide(s,ready=true){
  }
  if(s.phase==='approach')return g('boss',s.map.boss);
  if(s.phase==='boss'){
+  // The thread shows the answer. Only a hero who is still looking after a while also gets the guide lights.
+  if(s.index===8&&s.boss.shielded&&s.boss.prisms?.length)return g('findWeaver',s.time-(s.boss.since||0)>9?s.boss.prisms.find(a=>a.real):null);
   if(s.index===7&&s.boss.shielded&&s.boss.bowl){if(h.carry!=null)return g('carryStar',s.boss.bowl);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit&&!a.by));return a?g('pickStar',a):g('helpStar',s.boss.bowl);}
   if(s.index===6&&s.boss.shielded){const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('chargeRune',a);}
   if(s.index===5&&s.boss.shielded){const e=nearest(h,s.foes.filter(e=>e.frostGuard&&e.hp>0));if(e)return g('iceGuard',e,distance(h,e)<HEROES[h.char].range+15?'attack':null);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('thaw',a);}
@@ -77,7 +81,7 @@ export function missionGuide(s,ready=true){
  const c=local&&distance(h,local)<CAMP_RADIUS?local:shared&&shared.done<TRIALS_PER_CAMP?shared:local;
  if(!c)return g('boss',s.map.boss);
  if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
- const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===7?'star':s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
+ const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===8?'firefly':s.index===7?'star':s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
  const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
  if(c.elapsed<60&&c.started&&s.expedition.credit>0)return g('wave');
  return g('walk',patrol(s,c,h));
@@ -88,7 +92,7 @@ const clearLine=(s,a,b)=>{const n=Math.ceil(distance(a,b)/16);for(let i=1;i<=n;i
 // No route ever bypasses collision or the locked boss sanctuary.
 const grids=new WeakMap();
 function grid(s){
- const phase=s.phase==='explore'?'locked':'open',prev=grids.get(s.map);if(prev?.phase===phase)return prev;
+ const phase=(s.phase==='explore'?'locked':'open')+(s.map.doors||[]).map(d=>+doorOpen(s,d)).join(''),prev=grids.get(s.map);if(prev?.phase===phase)return prev;
  const cols=Math.floor(s.map.width/GRID)+1,rows=Math.floor(s.map.height/GRID)+1,open=new Uint8Array(cols*rows);
  for(let i=0;i<open.length;i++)open[i]=!isBlocked(s,i%cols*GRID,Math.floor(i/cols)*GRID,23,true);
  const value={phase,cols,rows,open};grids.set(s.map,value);return value;
