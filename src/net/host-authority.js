@@ -1,5 +1,6 @@
 // Host side (tablet A). The host alone decides monsters, damage, kills, rewards, boss state and bedtime.
 // Rewards for the guest are numbered and retained across same-family network restarts.
+import {sagaWire} from '../saga/wire.js';
 import { G } from '../app/game-state.js';
 import { BUILD } from '../app/build.js';
 import { PROTO, versionsMatch } from './protocol.js';
@@ -9,7 +10,7 @@ import { bedForWire } from '../systems/bedtime.js';
 import { showCombo } from '../ui/battle.js';
 
 const LOG_MAX = 500, EIDS_MAX = 5000, SEND_EVERY = .1;   // snapshots and poses 10 times a second
-export const host = { sid: null, family: null, n: 0, log: [], eids: [], eidSet: new Set(), ready: false, q: 0, acc: 0, bedKey: '', bedAt: 0 };
+export const host = { sid: null, family: null, n: 0, log: [], eids: [], eidSet: new Set(), ready: false, q: 0, acc: 0, bedKey: '', bedAt: 0, sagaPoseAt: 0 };
 
 // Retain the logical session and idempotency ledger across a retry on the same family code.
 // A different family starts a clean session.
@@ -76,7 +77,7 @@ function sendWorld(s) {
 export function hostTick(dt, s) {
   if (!host.ready || !s.pm.connected) return;
   host.acc += dt; if (host.acc < SEND_EVERY) return; host.acc = 0;
-  sendWorld(s); sendBed(s);
+  if(sagaWire.paired?.()){const now=performance.now();if(now-host.sagaPoseAt>=1000){host.sagaPoseAt=now;s.pm.sendRealtime({t:'pose',h:s.myPose()});}}else sendWorld(s); sendBed(s);
 }
 
 // Two-tablet combo (M4): both tablets answer right on the same monster within 5 seconds → that hit does 3× damage.

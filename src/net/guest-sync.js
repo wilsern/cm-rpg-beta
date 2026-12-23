@@ -1,6 +1,7 @@
 // Guest side (tablet B). It sends requests and draws what the host reports.
 // A reward is paid only from the host's reward message (never from a local timer), each reward id at most once:
 // the last 200 ids are kept in the save, so a reconnect or a replay cannot pay twice.
+import {sagaWire} from '../saga/wire.js';
 import { G } from '../app/game-state.js';
 import { findMon, killHooks } from '../combat/combat-rules.js';
 import { IKINDS, islNet } from '../world/island-mons.js';
@@ -15,7 +16,7 @@ import { setRemoteBed } from '../systems/bedtime.js';
 import { bhud, showCombo } from '../ui/battle.js';
 
 const SEND_EVERY = .1, RESEND_AFTER = 2000, SEEN_MAX = 200;
-export const guest = { sid: null, ready: false, outbox: new Map(), k: 0, tag: Math.random().toString(36).slice(2, 7), acc: 0, foeGone: 0 };
+export const guest = { sid: null, ready: false, outbox: new Map(), k: 0, tag: Math.random().toString(36).slice(2, 7), acc: 0, foeGone: 0, sagaPoseAt: 0 };
 
 export function guestOnOpen(s) {
   guest.ready = false; guest.helloT = 0;
@@ -51,7 +52,7 @@ export function guestOnMsg(m, s) {
       flush(true);                               // resend unconfirmed hits with their original ids
       return;
     }
-    case 'snap': applySnap(m.m); applyISnap(m.im); return;
+    case 'snap': if(!sagaWire.paired?.()){applySnap(m.m); applyISnap(m.im);} return;
     case 'pose': s.setPartner(m.h); return;
     case 'hitok': {
       guest.outbox.delete(m.e);
@@ -113,6 +114,6 @@ export function guestTick(dt, s) {
     return;
   }
   guest.acc += dt; if (guest.acc < SEND_EVERY) return; guest.acc = 0;
-  s.pm.send({ t: 'pose', h: s.myPose() });
+  if(!sagaWire.paired?.())s.pm.send({ t: 'pose', h: s.myPose() });else if(performance.now()-guest.sagaPoseAt>=1000){guest.sagaPoseAt=performance.now();s.pm.sendRealtime({t:'pose',h:s.myPose()});}
   flush();
 }

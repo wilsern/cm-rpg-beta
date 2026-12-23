@@ -65,10 +65,14 @@ export async function m3Checks({ browser, newPage, BASE, check, waitQ, hook }) {
 
     // quality profiles
     await openPanel();
-    await page.selectOption('[data-change="gfx"]', 'high'); await page.waitForTimeout(300);
-    const hi = await ev(() => window.__cmrpg.render.active().seen());
-    await page.selectOption('[data-change="gfx"]', 'low'); await page.waitForTimeout(300);
-    const lo = await ev(() => window.__cmrpg.render.active().seen());
+    // Sample the immediate effect of the real change handler in the same browser task.
+    // Slow CI graphics legitimately adapt the scale on the next rendered frame.
+    const applyAndRead = quality => ev(value => {
+      const select=document.querySelector('[data-change="gfx"]');
+      select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));
+      return window.__cmrpg.render.active().seen();
+    }, quality);
+    const hi=await applyAndRead('high'),lo=await applyAndRead('low');
     const meterTxt = await page.textContent('#ppMeter');
     check('Quality profiles apply at once: High = full resolution + shadows, Low = 0.6 and blob shadows', hi.scale === 1 && hi.shadows && lo.scale === .6 && !lo.shadows, JSON.stringify({ hi: [hi.scale, hi.shadows], lo: [lo.scale, lo.shadows] }));
     check('The Parent Panel shows the 3D meter (fps, draw calls, triangles, models)', /fps|帧/.test(meterTxt) && /luna/.test(meterTxt), meterTxt.slice(0, 120));
