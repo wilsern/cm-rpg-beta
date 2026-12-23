@@ -8,7 +8,7 @@ export async function islandChecks({ newPage, BASE, check, hook }) {
     await page.goto(BASE + '?test=1'); await hook(page);
     await ev(() => { const { G, saveMgr } = window.__cmrpg; G.store.players[0].char = 'coco'; saveMgr.save(); });
     await page.click('[data-act="play"][data-arg="0"]'); await page.waitForTimeout(400);
-    const toDock = () => ev(() => { const { G } = window.__cmrpg, isl = G.area === 'island'; const d = isl ? window.__cmrpg.island.IDOCK : { x: 92, y: 756 }; G.hero.x = d.x + (isl ? 40 : 60); G.hero.y = d.y - (isl ? 40 : 0); /* a step back along the pier */ G.hero.atDock = false; G.hero.tx = d.x; G.hero.ty = d.y; });
+    const toDock = () => ev(() => { const { G } = window.__cmrpg, isl = G.area === 'island'; const d = isl ? window.__cmrpg.island.IDOCK : { x: 92, y: 756 }; G.hero.x = d.x + (isl ? 40 : 60); G.hero.y = d.y - (isl ? 40 : 0); /* a step back along the pier */ G.hero.inv = 5; /* no roaming monster starts a fight here */ G.hero.atDock = false; G.hero.tx = d.x; G.hero.ty = d.y; });
 
     // 1. locked at stage 1
     await toDock(); await page.waitForTimeout(900);

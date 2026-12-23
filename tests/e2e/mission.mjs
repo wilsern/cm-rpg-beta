@@ -96,7 +96,8 @@ export async function missionChecks({ newPage, BASE, check, hook }) {
     const crabs = await ids('lagoon');
     await go(f1.x, f1.y); const blocked = !(await st()).frags;
     for (const id of crabs) await fight(id);
-    await page.waitForTimeout(300); const dbg1 = await ev(() => ({ gates: [...window.__cmrpg.G.store.players[0].isl.gates], left: window.__cmrpg.G.imons.filter(m => m.grp === 'lagoon').length, mode: window.__cmrpg.G.mode }));
+    // A beaten crab may drop a chest, or another enemy may walk up: finish that first, as a child would.
+    await page.waitForTimeout(300); await calm(); await fight('nobody'); const dbg1 = await ev(() => ({ gates: [...window.__cmrpg.G.store.players[0].isl.gates], left: window.__cmrpg.G.imons.filter(m => m.grp === 'lagoon').length, mode: window.__cmrpg.G.mode }));
     await go(f1.x + 150, f1.y + 80); await go(f1.x, f1.y); await page.waitForTimeout(600); const dbg2 = await ev(() => ({ tk: window.__cmrpg.G.hero.tk, mode: window.__cmrpg.G.mode, fx: window.__cmrpg.G.fx.map(f => f.txt) }));
     const s4 = await st();
     check('Mission: three Coconut Crabs guard fragment 1; after beating them it is found; the vine ladder grows', crabs.length === 3 && blocked && s4.frags === 1 && s4.obj === 'frag2' && s4.ladder, JSON.stringify({ crabs: crabs.length, blocked, ...s4, dbg1, dbg2 }));
