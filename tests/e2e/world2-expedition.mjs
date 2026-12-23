@@ -17,7 +17,7 @@ async function enter(id){
 async function room(name,id='w2ExtraCanvas'){
  await page.waitForSelector('#modal.world2-room:not([hidden]) #'+id);
  await page.waitForFunction(id=>{const c=document.getElementById(id);return c&&c.getContext('2d').getImageData(30,30,1,1).data[3]===255;},id);
- await page.waitForFunction(async()=> (await import('/src/render-2d/world2-art.js')).artReady(),null,{timeout:12000});
+ await page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');}).then(()=>page.waitForFunction(()=>window.__art.artReady(),null,{timeout:12000}));
  assert.match(await page.locator('#card h2').first().innerText(),new RegExp(name));
  await page.screenshot({path:'test-artifacts/expedition-'+name.toLowerCase().replaceAll(' ','-')+'.png'});
 }

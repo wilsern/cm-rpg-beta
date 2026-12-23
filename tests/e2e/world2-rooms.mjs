@@ -21,7 +21,7 @@ const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__cmrpg.G.
 async function scene(room,shots=true){
  await page.waitForSelector('#modal.world2-room:not([hidden]) #w2RoomCanvas',{timeout:10000});
  await page.waitForFunction(()=>{const c=document.querySelector('#w2RoomCanvas');return c&&c.getContext('2d').getImageData(50,50,1,1).data[3]===255;});
- await page.waitForFunction(async()=> (await import('/src/render-2d/world2-art.js')).artReady(),null,{timeout:12000});
+ await page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');}).then(()=>page.waitForFunction(()=>window.__art.artReady(),null,{timeout:12000}));
  await page.waitForTimeout(140);
  const heading=await page.locator('#card h2').first().innerText();
  assert(heading.includes(room),heading+' expected '+room);

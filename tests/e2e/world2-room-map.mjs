@@ -13,7 +13,7 @@ try{
  await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  const pick=id=>page.locator('[data-act="w2MapPick"][data-arg="'+id+'"]');
  const before=await page.evaluate(()=>JSON.stringify(window.__cmrpg.G.store.players[0].w2));
- const open=async()=>{await page.click('#brooms');await page.waitForSelector('#modal.world2-map:not([hidden]) #w2MapCanvas');await page.waitForFunction(async()=> (await import('/src/render-2d/world2-art.js')).artReady());await page.waitForTimeout(200);};
+ const open=async()=>{await page.click('#brooms');await page.waitForSelector('#modal.world2-map:not([hidden]) #w2MapCanvas');await page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');}).then(()=>page.waitForFunction(()=>window.__art.artReady()));await page.waitForTimeout(200);};
  await open();
  assert.equal(await page.locator('.w2-marker').count(),8);assert.equal(await page.locator('.w2-map-check').count(),8);assert.equal(await page.locator('.w2-marker.done').count(),4);assert.equal(await page.locator('.w2-marker.current').count(),1);assert.equal(await page.locator('.w2-marker.locked').count(),3);assert.match(await page.locator('.w2-map-leaves').innerText(),/2\/4/);
  assert.equal(await page.locator('.w2-region-room').count(),3);

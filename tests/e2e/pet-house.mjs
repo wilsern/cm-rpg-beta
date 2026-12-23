@@ -20,7 +20,7 @@ try{
  });
  const by=(act,id)=>page.locator('[data-act="'+act+'"]'+(id?'[data-arg="'+id+'"]':'')).first();
  const canvas=page.locator('#petHomeCanvas');
- const ready=async()=>{await page.waitForFunction(async()=>!!(await import('/src/render-2d/world2-art.js')).artImage('pets'));await page.waitForTimeout(150);};
+ const ready=async()=>{await page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');}).then(()=>page.waitForFunction(()=>!!window.__art.artImage('pets')));await page.waitForTimeout(150);};
  const snapshot=()=>canvas.evaluate(c=>c.toDataURL());
  const saved=()=>page.evaluate(()=>{const p=window.__cmrpg.G.store.players[0];return {home:{...p.sanctuary.home},baths:p.sanctuary.pets.leaf.baths||0};});
  await by('pet-home').tap();await ready();

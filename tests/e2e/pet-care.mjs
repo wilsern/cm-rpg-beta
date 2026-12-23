@@ -23,7 +23,7 @@ try{
  const state=()=>page.evaluate(()=>{const p=window.__cmrpg.G.store.players[0].sanctuary.pets.leaf;return {fed:p.fed||0,treats:p.treats||0,bond:p.bond||0,plays:p.plays||0,races:p.races||0,best:p.bestRace||0};});
  const by=(act,id)=>page.locator('[data-act="'+act+'"]'+(id?'[data-arg="'+id+'"]':'')).first();
  const step=page.locator('#petActivityButton'),again=page.locator('#petAgain');
- const waitAsset=()=>page.waitForFunction(async()=>!!(await import('/src/render-2d/world2-art.js')).artImage('pets'));
+ const waitAsset=()=>page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');}).then(()=>page.waitForFunction(()=>!!window.__art.artImage('pets')));
  const finish=()=>again.waitFor({state:'visible'});
  await by('pet-feed','leaf').tap();await waitAsset();
  await page.waitForTimeout(200);

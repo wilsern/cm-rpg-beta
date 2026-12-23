@@ -27,7 +27,9 @@ const open=async(name,hero)=>{
  return {ctx,page};
 };
 const verifyArt=async page=>{
- await page.waitForFunction(async()=> (await import('/src/render-2d/world2-art.js')).artReady(),null,{timeout:15000});
+ // The promise of an async check already counts as true, so load the module first and then ask a plain question.
+ await page.evaluate(async()=>{window.__art=await import('/src/render-2d/world2-art.js');});
+ await page.waitForFunction(()=>window.__art.artReady(),null,{timeout:15000});
  const images=await page.evaluate(async()=>{
   const {artImage}=await import('/src/render-2d/world2-art.js');
   return ['scenery','pets','monsters','grass','terrain'].map(k=>[k,artImage(k)?.naturalWidth,artImage(k)?.naturalHeight]);
