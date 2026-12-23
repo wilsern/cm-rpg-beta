@@ -1,5 +1,6 @@
 // Web Audio beeps, unchanged from V1. The context starts on the first tap (browsers require a user gesture).
 let ac = null;
+export const context = () => ac;
 export function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { /* no audio */ } }
 export function beep(f, d = .12, delay = 0, type = 'square') {
   try {

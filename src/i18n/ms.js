@@ -101,6 +101,7 @@ export default {
   'pp.rotate': 'Tukar bahasa ikut hari (Isnin Bahasa Cina, Selasa Bahasa Melayu, Rabu Bahasa Inggeris\u2026; matematik setiap hari)',
   'pp.max': 'Nombor matematik hingga', 'pp.time': 'Kira detik setiap soalan', 'pp.noTimer': 'Tiada kira detik', 'pp.secs': '{n} saat',
   'pp.timeTip': 'Masa habis dikira salah; dalam ujian bos, ujian bermula semula.',
+  'btn.music': 'Muzik', 'music.on': 'Hidup', 'music.off': 'Mati', 'pp.sec.music': 'Muzik', 'pp.music': 'Mainkan muzik latar', 'pp.musicVol': 'Kuat muzik', 'vol.low': 'Perlahan', 'vol.mid': 'Sederhana', 'vol.high': 'Kuat', 'pp.musicHost': 'Semasa main bersama, muzik dari tablet pertama sahaja', 'pp.musicTip': 'Muzik menjadi perlahan semasa soalan dan semasa permainan membaca, dan berhenti pada waktu tidur. Dua tablet yang dekat tidak berbunyi serentak, jadi hanya tablet yang memulakan permainan memainkan muzik.',
   'pp.openCh': 'Ujian Beta: buka semua bab Saga Penjaga yang siap', 'pp.openChTip': 'Untuk mencuba bab baharu. Bab ujian tiada ganjaran dan tidak mengubah kemajuan sebenar anak. Untuk main bersama, hidupkan pada kedua-dua tablet.',
   'pp.read': 'Bacakan soalan (tambah 2 saat)', 'pp.bright': 'Kecerahan',
   'bright.dark': 'Gelap', 'bright.mid': 'Biasa', 'bright.bright': 'Cerah',

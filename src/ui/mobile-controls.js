@@ -1,4 +1,5 @@
 // Tap or hold to walk, keyboard, and the bottom buttons (V1). Listeners are attached once.
+import { toggleMusic, showMusic } from './music-button.js';
 import { G, P, float, burst } from '../app/game-state.js';
 import { $ } from '../app/util.js';
 import { t } from '../i18n/index.js';
@@ -47,6 +48,7 @@ export function wireControls() {
     burst(hero.x, hero.y - 30, 40, '#6aaaff', 120, .8, 3); float(hero.x, hero.y - 80, t(isl ? 'float.homeIsland' : 'float.home'), '#9fd0ff'); beep(500, .1); beep(750, .15, .1);
   });
   $('bswap').addEventListener('click', () => { audio(); if (G.mode === 'play') openMenu(); });
+  $('bmus').addEventListener('click', toggleMusic); showMusic();
   $('bset').addEventListener('click', () => { audio(); if (G.mode === 'play') openParent(); });
   wirePad();
   addEventListener('keydown', e => {

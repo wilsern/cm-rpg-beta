@@ -3,7 +3,7 @@
    or until the Parent Panel sends SKIP_WAITING. Multiplayer (M2) still needs the network. */
 // Change this import revision for a published beta to force a fresh metadata fetch
 // even for previously installed browsers that cache imported worker scripts.
-importScripts('build-info.js?worldmap.1', 'precache-list.js');
+importScripts('build-info.js?music.1', 'precache-list.js');
 // Keep this prefix outside the live worker’s cm-rpg-* deletion filter.
 const CACHE = 'cm-beta-rpg-' + self.CM_BUILD.version;
 

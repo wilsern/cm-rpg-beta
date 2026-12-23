@@ -515,3 +515,4 @@ canvas.pv{touch-action:none;cursor:grab}
 @keyframes wmShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}45%{transform:rotate(12deg)}70%{transform:rotate(-7deg)}}
 @media(max-width:760px),(max-height:470px){.wm-world{min-height:44px;padding:3px 10px 3px 4px;gap:6px}.wm-num{width:32px;height:32px;font-size:17px}.wm-name{font-size:13px}.wm-name small{font-size:10px}.wm-lock{width:19px;height:22px}.wm-back span{display:none}.wm .wm-title{padding:6px 16px;max-width:calc(100% - 130px);white-space:normal}.wm-btn{min-width:46px;min-height:46px}.wm-side{height:58px;width:46px}.wm-info{padding:8px 12px;gap:10px}.wm-info b{font-size:15px}.wm-info p{font-size:13px}.wm-enter{min-width:88px;font-size:15px}.wm-zoom{gap:10px}}
 @media(max-width:560px) and (orientation:portrait){.wm-info{flex-direction:column;text-align:center}.wm-go{justify-content:center}}
+.mus .off{display:none}.mus[aria-pressed=false] .off{display:block}.mus[aria-pressed=false]{opacity:.75}

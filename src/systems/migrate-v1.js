@@ -14,7 +14,7 @@ import { WEAPON_MAX } from '../combat/weapons.js';
 import { cleanIsl } from '../world/mission.js';
 import { cleanWorld2, world2Unlocked } from '../world/world2-mission.js';
 export const SAVE_VERSION = 2;
-export const DEFSET = { world2RunAway: false, openChapters: false, max: 20, subj: { math: true, zh: true, ms: true, en: true }, rotate: false, read: true, bright: 'mid', time: 20, lang: 'zh', pin: null, renderer: 'canvas',
+export const DEFSET = { music: true, musicVol: 'mid', musicHost: true, world2RunAway: false, openChapters: false, max: 20, subj: { math: true, zh: true, ms: true, en: true }, rotate: false, read: true, bright: 'mid', time: 20, lang: 'zh', pin: null, renderer: 'canvas',
   family: null, peer: null, netRole: 'solo', bed: { ...BED_DEF }, bedExtra: 0, notify: false,   // M2: two tablets, bedtime, notifications
   gfx: 'auto', gfxRec: null, controls: 'tap',   // M3: 3D quality profile (and the measured recommendation), joystick
   comp: true };   // island step I3: companions in single-player
@@ -45,6 +45,7 @@ export function fix(d) {
   s.world2RunAway = s.world2RunAway === true;
   s.openChapters = s.openChapters === true;   // beta test switch; the live game ignores it (saga/test-play.js)
   s.comp = s.comp !== false;
+  s.music = s.music !== false; s.musicHost = s.musicHost !== false; if (!['low', 'mid', 'high'].includes(s.musicVol)) s.musicVol = 'mid';
   if (![10, 20, 50, 100].includes(+s.max)) s.max = 20;
   if (![0, 10, 15, 20, 30].includes(+s.time)) s.time = 20;
   if (!['dark', 'mid', 'bright'].includes(s.bright)) s.bright = 'mid';

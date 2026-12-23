@@ -9,6 +9,7 @@ import { SUBJECTS } from '../learning/questions.js';
 import { save, exportCode, importCode, persist } from '../systems/save-manager.js';
 import { pwa, install, applyUpdate, offlineReady, isStandalone } from '../systems/pwa.js';
 import { openModal, closeModal } from './dialogs.js';
+import { setMusic } from './music-button.js';
 import { onAct } from './actions.js';
 import { hud, questHud } from './hud.js';
 import { fillNotices, markRead, clearNotices } from '../systems/notices.js';
@@ -67,6 +68,9 @@ function showPanel() {
 ${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openChapters" ${s.openChapters === true ? 'checked' : ''}> ${esc(t('pp.openCh'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.openChTip'))}</p>` : ''}
 <label class="chk"><input type="checkbox" data-change="comp" ${s.comp !== false ? 'checked' : ''}> ${esc(t('pp.comp'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.compTip'))}</p>
 <label class="f">${esc(t('pp.bright'))} <select data-change="bright">${['dark', 'mid', 'bright'].map(v => opt(v, t('bright.' + v), s.bright)).join('')}</select></label>
+<h3>${esc(t('pp.sec.music'))}</h3><label class="chk"><input type="checkbox" data-change="music" ${chk(s.music)}> ${esc(t('pp.music'))}</label>
+<label class="f">${esc(t('pp.musicVol'))} <select data-change="musicVol">${['low', 'mid', 'high'].map(v => opt(v, t('vol.' + v), s.musicVol)).join('')}</select></label>
+<label class="chk"><input type="checkbox" data-change="musicHost" ${chk(s.musicHost)}> ${esc(t('pp.musicHost'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.musicTip'))}</p>
 <h3>${esc(t('pp.sec.bed'))}</h3><p class="tip" id="bedSum"></p>
 <label class="chk"><input type="checkbox" data-change="bed" data-arg="on" ${chk(b.on)}> ${esc(t('pp.bedOn'))}</label>
 <label class="f">${esc(t('pp.bedSchool'))} <select data-change="bed" data-arg="school">${BED_TIMES.map(v => opt(v, v, b.school)).join('')}</select></label>
@@ -180,6 +184,9 @@ onAct('update', () => applyUpdate());
 
 onAct('change:lang', el => { G.store.settings.lang = el.value; save(); setLang(el.value); hud(); questHud(); showPanel(); });
 onAct('change:subj', el => { G.store.settings.subj[el.dataset.arg] = el.checked; save(); });
+onAct('change:music', el => setMusic({ music: el.checked }));
+onAct('change:musicVol', el => setMusic({ musicVol: el.value }));
+onAct('change:musicHost', el => setMusic({ musicHost: el.checked }));
 onAct('change:rotate', el => { G.store.settings.rotate = el.checked; save(); });
 onAct('change:max', el => { G.store.settings.max = +el.value; save(); });
 onAct('change:time', el => { G.store.settings.time = +el.value; save(); });

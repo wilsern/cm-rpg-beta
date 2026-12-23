@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.22.0-music-beta.1 (2026-12-23)
+- Original background music: 14 tunes written for this game (menu and World Map, Adventure Kingdom, Paradise Island,
+  Enchanted Forest, puzzle rooms, one for each Guardian Saga chapter 1 to 8, guardian battles). They replace the simple
+  beep melody in the Saga. Sound effects stay.
+- The music fades from place to place, gets softer for questions, almost stops while the game reads aloud, and is silent
+  at bedtime, when the app is hidden, and on the second tablet (a parent can change that).
+- Music button for the children (action bar and hero menu); Parent Panel: on/off, volume, second tablet.
+- Works offline; the download is about 5 MB bigger. See docs/music.md.
+
 ## 2.21.0-world-map-beta.1 — 2026-12-23 — Twin Adventures World Map
 
 ### New

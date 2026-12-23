@@ -9,12 +9,13 @@ import { bhud } from '../ui/battle.js';
 import { netTick } from '../net/session.js';
 import { bedTick, isSleeping } from '../systems/bedtime.js';
 import { keepAwake } from '../systems/wake-lock.js';
+import { musicTick } from '../systems/music.js';
 import { openMenu } from '../ui/hero-select.js';
 
 let last = 0, slow = 0, running = false, raf = 0;
 export function slowTick() {
   bossHud(); if (G.foe) bhud();
-  bedTick(openMenu);
+  bedTick(openMenu); musicTick();
   keepAwake(G.playing && !G.menu && !isSleeping());   // the screen may sleep in menus
 }
 function frame(now) {

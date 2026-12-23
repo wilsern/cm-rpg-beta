@@ -101,6 +101,7 @@ export default {
   'pp.rotate': 'Rotate languages by weekday (Mon Chinese, Tue Malay, Wed English\u2026; maths every day)',
   'pp.max': 'Maths numbers up to', 'pp.time': 'Countdown per question', 'pp.noTimer': 'No countdown', 'pp.secs': '{n} s',
   'pp.timeTip': 'Running out of time counts as wrong; in the boss trial it restarts the trial.',
+  'btn.music': 'Music', 'music.on': 'On', 'music.off': 'Off', 'pp.sec.music': 'Music', 'pp.music': 'Play background music', 'pp.musicVol': 'Music volume', 'vol.low': 'Quiet', 'vol.mid': 'Medium', 'vol.high': 'Loud', 'pp.musicHost': 'When playing together, music only from the first tablet', 'pp.musicTip': 'The music gets softer for questions and when the game reads aloud, and it stops at bedtime. Two tablets side by side play the tune out of step, so by default only the tablet that starts the game plays it.',
   'pp.openCh': 'Beta test: open all finished Guardian Saga chapters', 'pp.openChTip': 'For trying new chapters. Test chapters give no rewards and do not change your children\u2019s real progress. To play together, turn it on on both tablets.',
   'pp.read': 'Read questions aloud (adds 2 s)', 'pp.bright': 'Brightness',
   'bright.dark': 'Dark', 'bright.mid': 'Standard', 'bright.bright': 'Bright',

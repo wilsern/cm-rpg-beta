@@ -101,6 +101,7 @@ export default {
   'pp.rotate': '语言按星期轮换（一华文、二国文、三英文…，数学每天都有）',
   'pp.max': '数学数字最大到', 'pp.time': '每题倒数时间', 'pp.noTimer': '不倒数', 'pp.secs': '{n} 秒',
   'pp.timeTip': '时间到算答错；魔王试炼时间到要从头再来。',
+  'btn.music': '音乐', 'music.on': '开', 'music.off': '关', 'pp.sec.music': '音乐', 'pp.music': '播放背景音乐', 'pp.musicVol': '音乐音量', 'vol.low': '小声', 'vol.mid': '中等', 'vol.high': '大声', 'pp.musicHost': '一起玩时，只有第一台平板播放音乐', 'pp.musicTip': '答题和朗读时音乐会变小声，睡觉时间会停止。两台平板放在一起，音乐会不同步，所以默认只由开始游戏的那台平板播放。',
   'pp.openCh': '测试版：打开所有已完成的守护者传奇章节', 'pp.openChTip': '用来试玩新章节。测试章节没有奖励，也不会改变孩子真正的进度。要一起玩，请在两台平板上都打开。',
   'pp.read': '出题时自动读出来（会多给 2 秒）', 'pp.bright': '画面亮度',
   'bright.dark': '暗黑风', 'bright.mid': '标准', 'bright.bright': '明亮',
