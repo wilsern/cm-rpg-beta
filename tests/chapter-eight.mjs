@@ -29,7 +29,7 @@ h.x=a.x+40;h.y=a.y;run(s,1);assert(Math.abs(a.x-h.x)<1,'the star travels with th
 // The twin leaves: the star stays where it was and the other hero can fetch it, one at a time.
 leaveRun(s);run(s,1);assert.equal(b.by,null);h.x=b.x;h.y=b.y;run(s,1);assert.equal(b.by,null,'one star at a time');h.x=bowl.x;h.y=bowl.y;run(s,1);assert(a.lit&&h.carry===null);assert(s.boss.shielded);h.x=b.x;h.y=b.y;run(s,1);assert.equal(h.carry,b.id);h.x=bowl.x;h.y=bowl.y;run(s,1);assert(!s.boss.shielded&&s.boss.bowl===null);
 // Second time: three stars; a hero who is down puts the star down, the twin finishes.
-const t2=joinRun(s,'coco');s.boss.hp=320;run(s,1);assert.equal(s.boss.prisms.length,3);const c=s.boss.prisms[0];t2.x=c.x;t2.y=c.y;h.x=s.boss.x;h.y=s.boss.y-300;run(s,1);assert.equal(t2.carry,c.id);t2.hp=0;run(s,1);assert.equal(c.by,null);assert.equal(t2.carry,null);
+const t2=joinRun(s,'coco');s.boss.hp=320;run(s,1);assert.equal(s.boss.prisms.length,3);const c=s.boss.prisms[0];t2.x=c.x;t2.y=c.y;h.x=s.map.boss.x+150;h.y=s.map.boss.y+230;run(s,1);assert.equal(t2.carry,c.id);t2.hp=0;run(s,1);assert.equal(c.by,null);assert.equal(t2.carry,null);
 for(const k of s.boss.prisms){h.x=k.x;h.y=k.y;run(s,1);h.x=bowl.x;h.y=bowl.y;run(s,1);assert(k.lit);}assert(!s.boss.shielded);assert.equal(s.boss.wingPhase,2);
 // Danger areas leave open lanes and are announced long enough before.
 s.hazards=[];s.boss.clock=0;s.boss.stun=0;step(s,.05);assert.equal(s.hazards.filter(k=>k.kind==='circle').length,3);assert.equal(s.hazards.filter(k=>k.kind==='line').length,2);assert(s.hazards.every(k=>k.star&&k.t>1.7&&k.damage===16));

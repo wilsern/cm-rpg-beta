@@ -14,7 +14,7 @@ try{
  await page.evaluate(()=>{const {G,menu,i18n,saveMgr}=window.__cmrpg;G.store.players[0].saga={cleared:6,journey:{chapter:6,char:'luna',trials:[0,0,0],wallet:{gold:50,red:2,blue:1,xp:0}}};G.store.players[0].w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();});
  await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
  await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.waitForSelector('#sagaBook');
- assert.equal(await page.locator('.saga-tile').count(),10);assert.equal(await page.locator('.saga-tile:disabled').count(),2);
+ assert.equal(await page.locator('.saga-tile').count(),10);assert.equal(await page.locator('.saga-tile:disabled').count(),3);
  await page.screenshot({path:'test-artifacts/chapter7-chapters.png'});
  await page.click('[data-act="sagaInfo"][data-arg="6"]');await page.waitForSelector('#sagaPreview');assert.match(await page.locator('#sagaIntro').innerText(),/Stand on each glowing rune stone/);
  await enterRealm(page);await page.waitForSelector('#sagaArena');await page.waitForTimeout(600);
