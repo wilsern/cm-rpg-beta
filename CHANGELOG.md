@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.19.0-chapter7-ruins-coop-beta.1 — 2026-12-23 — Chapter 7: The Sunken Ruins
+
+### New
+
+- **Chapter 7, The Sunken Ruins:** three camps (Rune Court, Sunken Archive, Pillar Garden), 15 one-minute trials and the Rune Sentinel. When it raises its shield, stand on each rune stone until its ring fills; the twins can fill different stones at the same time.
+- **The ruins are really flooded:** clear shallow water, paved causeways, broken columns, lily pads, a deep canal with three stone crossings and a temple floor for the guardian. Painted once per map, so it adds no work while playing. Heroes who wade leave ripples.
+- **Story scenes (Chapters 2–10):** a new chapter opens with its story and one mission page (Skip is always there); short lines appear when a camp begins and when the guardian wakes, without stopping the game; freeing a guardian shows its ending. "Watch story" replays everything. In English, Bahasa Malaysia and Chinese. Read aloud by itself only when the parent setting "Read questions aloud" is on; the button always works.
+- **Smoother second tablet:** the live 2.13.1–2.13.3 improvements are now in the beta (60 FPS target with adaptive size, walking shown at once, smooth monsters, smaller messages, no hidden forest drawing, FPS and ping line).
+
+### Fixed
+
+- Chapter 7: one road ran along the deep canal, where nobody can walk. It now lies beside it.
+- Chapter 7: camps 2 and 3 were told to "enter the shattered court", which is camp 1.
+- Chapter 7: danger areas are red like the other guardians' (they were purple while the guide says red).
+- All chapters: the camp counter (1/5) is under the camp, no longer behind the merchant.
+
+### Not changed
+
+- Hero designs, saves, damage, rewards, questions elsewhere, bedtime rules and the live game. No learning questions in Guardian Saga. Chapters 8–10 stay locked.
+- Both tablets need this version to play together. Speed, heat and battery on the real tablets have not been measured.
+
 ## 2.12.3-heroes-world2-beta.1 — 2026-12-22 — The new heroes move in World 2
 
 ### New

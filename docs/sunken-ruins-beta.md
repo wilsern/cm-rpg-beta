@@ -1,6 +1,15 @@
 # Chapter 7 — The Sunken Ruins
-Beta-only. Rune Court, Sunken Archive and Pillar Garden on a 3840×2160 flooded-ruin map with stone causeways. Restore 15 one-minute active journal trials and the three memory seals. Rune Sentinel (720 HP) raises shields at 75% and 40%; charge each stone by standing within its ring for 0.8 seconds. Partial charge stays; either twin can charge, including parallel charging. Dodge telegraphed falling rocks and rune beams. No learning questions. Existing hero art and attack timing remain unchanged.
 
-The journal now tells three localized story beats in each of ten chapters. Chapters 8–10 remain locked. No save schema or production identity changes.
+Beta only. A 3840×2160 flooded courtyard: Rune Court, Sunken Archive and Pillar Garden, joined by paved causeways. Shallow water can be walked in; the deep canal (`realm-map.js`, `channel`) is solid except at its three crossings.
 
-Story viewer (Chapters 2–10): optional illustrated scenes using the existing maps, original animated heroes, travelling merchant and guardian art. Voice playback is requested by a button, following the device's language and available speech synthesis voices. Ending text is shown after victory and is unlocked in the viewer after chapter completion. The preview never joins co-op, runs mission timers or changes saved progression. Later chapters remain locked.
+- **Look:** `src/saga/ruins-art.js` paints the ground, walls and temple floor once into the map picture. Only the ripples under a wading hero are drawn per frame. It never changes what is solid.
+- **Rune Sentinel, 720 HP:** shields at 75% and 40%. Stand within 52 px of a stone for 0.8 s to charge it; part charges stay, and the twins can charge different stones together. Falling rocks and rune beams are shown 1.8 s before they hit.
+- No learning questions. Chapters 8–10 stay locked. No save or production identity changes.
+
+## Story (Chapters 2–10)
+
+- `src/saga/story.js`: texts in three languages. `story-art.js`: the close-up scenes, drawn from the chapter map, the hero sheets, the merchant and the guardian. Adding a chapter needs texts only.
+- **Opening:** when a chapter is played for the first time and no trial is saved. The game starts after "Start the adventure!" or Skip, so a story never runs mission time. In co-op each tablet sees its own; the other tablet is not held up.
+- **While playing:** `storyBeat` in `ui.js` shows one line per camp and one for the guardian. It takes no touches and is local to the tablet (nothing is sent).
+- **Ending:** on the result page, and later in "Watch story".
+- Tests: `tests/saga-story.mjs`, `tests/e2e/saga-story.mjs`.

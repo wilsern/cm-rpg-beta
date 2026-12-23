@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
+import {enterRealm} from './saga-enter.mjs';
 import {startServer} from '../../tools/serve.mjs';
 import {mkdirSync} from 'node:fs';
 const server=await startServer(8765),browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -16,7 +17,7 @@ try{
  assert.equal(await page.locator('.saga-tile').count(),10);assert.equal(await page.locator('.saga-tile:disabled').count(),4);
  await page.screenshot({path:'test-artifacts/chapter6-chapters.png'});
  await page.click('[data-act="sagaInfo"][data-arg="5"]');await page.waitForSelector('#sagaPreview');assert.match(await page.locator('#sagaIntro').innerText(),/Defeat the ice guards/);
- await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');await page.waitForTimeout(600);
+ await enterRealm(page);await page.waitForSelector('#sagaArena');await page.waitForTimeout(600);
  assert.equal(await page.locator('#sagaCanvas').getAttribute('data-guide'),'camp');
  assert.match(await page.locator('#sagaGuideText').innerText(),/Follow the lights to Camp/);
  await page.locator('#sagaGuideVoice').tap();
@@ -56,14 +57,14 @@ try{
  // Restore a verified saved checkpoint, including a different selected character.
  await page.evaluate(()=>{const {G,saveMgr}=window.__cmrpg;G.store.players[0].saga={cleared:5,journey:{chapter:5,char:'luna',trials:[1,2,0]}};G.store.players[0].char='coco';saveMgr.save();});
  await page.reload();await page.waitForFunction(()=>!!window.__cmrpg);await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');
- await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="5"]');assert.match(await page.locator('[data-act="sagaStart"]').innerText(),/Resume journey/);await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');
+ await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="5"]');assert.match(await page.locator('[data-act="sagaStart"]').innerText(),/Resume journey/);await enterRealm(page);await page.waitForSelector('#sagaArena');
  assert.match(await page.locator('#sagaJourneyTime').innerText(),/3:00\/15:00.*3\/15/);
  await page.locator('[data-skill="1"]').tap();await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='1',{},{timeout:3000});await page.screenshot({path:'test-artifacts/chapter6-coco-cast.png'});
  await page.waitForTimeout(700);await page.locator('[data-skill="3"]').tap();await page.waitForFunction(()=>document.querySelector('#sagaCanvas').dataset.motion==='3',{},{timeout:3000});await page.screenshot({path:'test-artifacts/chapter6-coco-ultimate.png'});
  await page.locator('.saga-minimap').tap();await page.waitForSelector('#sagaMapPanel:not([hidden])');assert.equal(await page.locator('#sagaJournalPanel .saga-page.done').count(),3);await page.locator('.saga-map-close').tap();
  await page.click('[data-act="sagaExit"]');
  // Test sleep interrupts the action and does not award chapter progress.
- await page.click('[data-act="sagaInfo"][data-arg="5"]');await page.click('[data-act="sagaStart"]');
+ await page.click('[data-act="sagaInfo"][data-arg="5"]');await enterRealm(page);
  await page.evaluate(()=>{window.__cmrpg.G.playing=false;window.__cmrpg.bedtime.bedTick(()=>{});});
  await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.__cmrpg.G.store.players[0].saga?.cleared||0),5);
  assert.deepEqual(errors,[]);console.log('PASS Chapter 6 browser (mission guide, spoken instruction invocation): 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused journal overview, restored checkpoints, attack and spell motion, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');

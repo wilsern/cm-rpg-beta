@@ -12,7 +12,7 @@ export const ENDINGS=[
  ['The maze opens. Midnight Weaver reveals the last guardian at the Heart of Dawn.','Labirin terbuka. Penenun Tengah Malam mendedahkan penjaga terakhir di Hati Fajar.','迷宫开启，午夜织影者揭示黎明之心的最后一位守卫。'],
  ['The Eclipse King is free. All ten guardians share their light, and the forest is safe again.','Raja Gerhana bebas. Kesepuluh penjaga berkongsi cahaya, dan hutan kembali selamat.','蚀月之王获得自由。十位守卫汇聚光芒，森林重归安宁。']
 ];
-const BOSS_LINES=[
+export const BOSS_LINES=[
  ['My lantern! I cannot find the way home.','Lentera saya! Saya tidak dapat mencari jalan pulang.','我的灯笼！我找不到回家的路。'],
  ['The dream bell has fallen silent. Can you wake me?','Loceng mimpi telah senyap. Bolehkah kamu bangunkan saya?','梦境之钟沉寂了。你能唤醒我吗？'],
  ['I have forgotten the river song. Help me hear it again!','Saya lupa lagu sungai. Bantu saya mendengarnya semula!','我忘记了河流的歌声。帮我再次听见它！'],
@@ -28,3 +28,6 @@ export function storyScenes(index,completed=false){
  const c=CHAPTERS[index];if(!c||index<1)return [];
  return [{kind:'opening',text:c.story},...CAMP_STORIES[index].map((text,camp)=>({kind:'camp',camp,text})),{kind:'boss',text:BOSS_LINES[index]},...(completed?[{kind:'ending',text:ENDINGS[index]}]:[])];
 }
+// A new chapter opens with its story and one clear picture of the mission.
+export const MISSION=['Visit the three camps on the map and restore five lights in each one. Then the guardian will wake up. Follow the glowing lights!','Pergi ke tiga kem di peta dan pulihkan lima cahaya di setiap kem. Kemudian penjaga akan bangun. Ikut cahaya yang berkilau!','去地图上的三个营地，每个营地恢复五道光。然后守卫就会醒来。跟着发光的小点走吧！'];
+export function openingScenes(index){return index>=1&&CHAPTERS[index]?[{kind:'opening',text:CHAPTERS[index].story},{kind:'mission',text:MISSION}]:[];}

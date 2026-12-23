@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
+import {enterRealm} from './saga-enter.mjs';
 import {startServer} from '../../tools/serve.mjs';
 const server=await startServer(8763);
 const peer=spawn(process.execPath,['--input-type=module','-e',"import {PeerServer} from 'peer'; PeerServer({port:9108,host:'127.0.0.1',path:'/'},()=>console.log('PEER_READY'));"],{stdio:['ignore','pipe','inherit']});
@@ -17,7 +18,7 @@ try{
   await page.evaluate(({char,role})=>{const {G,menu,i18n,saveMgr,session}=window.__cmrpg;const p=G.store.players[0];p.char=char;p.w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas',family:'CMRPGTWN',peer:'localhost:9108/'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();session.startNet(role);},{char,role});
   return page;
  }
- async function enter(page){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="0"]');await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');}
+ async function enter(page){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');await page.click('[data-act="sagaInfo"][data-arg="0"]');await enterRealm(page);await page.waitForSelector('#sagaArena');}
  const a=await tablet('luna','host');await a.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting');await enter(a);
  await a.keyboard.down('d');await a.waitForTimeout(350);await a.keyboard.up('d');
  const b=await tablet('coco','guest');await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});await enter(b);
@@ -41,7 +42,7 @@ try{
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
  // Rejoin and let the host exit first. The guest returns to the chapter book,
  // rather than staying forever in an abandoned run.
- await b.click('[data-act="sagaInfo"][data-arg="0"]');await b.click('[data-act="sagaStart"]');
+ await b.click('[data-act="sagaInfo"][data-arg="0"]');await enterRealm(b);
  await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
  await a.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="0"]');
  assert.equal(await b.locator('#sagaArena').count(),0);

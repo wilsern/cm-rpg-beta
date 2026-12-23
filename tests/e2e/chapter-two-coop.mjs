@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {mkdirSync} from 'node:fs';
 mkdirSync('test-artifacts',{recursive:true});
+import {enterRealm} from './saga-enter.mjs';
 import {startServer} from '../../tools/serve.mjs';
 const server=await startServer(8764);
 const peer=spawn(process.execPath,['--input-type=module','-e',"import {PeerServer} from 'peer'; PeerServer({port:9109,host:'127.0.0.1',path:'/'},()=>console.log('PEER_READY'));"],{stdio:['ignore','pipe','inherit']});
@@ -19,14 +20,14 @@ try{
   await page.evaluate(({char,role})=>{const {G,menu,i18n,saveMgr,session}=window.__cmrpg;const p=G.store.players[0];p.char=char;p.saga={cleared:1};p.w2={stage:4,claimed:['entrance','fairy','leaf1','leaf2'],leaves:['leaf1','leaf2'],rooms:['ranger-hut','village-hall','mushroom-lab','lakeside-pavilion'],sideQuests:[],extraRooms:[],twinRoom:false};Object.assign(G.store.settings,{lang:'en',read:false,renderer:'canvas',family:'CMRPGTWN',peer:'localhost:9109/'});G.store.settings.bed.on=false;i18n.setLang('en');saveMgr.save();menu.openMenu();session.startNet(role);},{char,role});
   return page;
  }
- async function enter(page,chapter=1){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');assert.equal(await page.locator('.saga-tile:disabled').count(),8);await page.click('[data-act="sagaInfo"][data-arg="'+chapter+'"]');await page.click('[data-act="sagaStart"]');await page.waitForSelector('#sagaArena');}
+ async function enter(page,chapter=1){await page.click('[data-act="play-world2"][data-arg="0"]');await page.waitForFunction(()=>window.__cmrpg.G.mode==='play');await page.click('#brooms');await page.click('[data-act="w2Saga"]');assert.equal(await page.locator('.saga-tile:disabled').count(),8);await page.click('[data-act="sagaInfo"][data-arg="'+chapter+'"]');await enterRealm(page);await page.waitForSelector('#sagaArena');}
  const a=await tablet('luna','host');await a.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='waiting');await enter(a);
  await a.keyboard.down('d');await a.waitForTimeout(350);await a.keyboard.up('d');
  const b=await tablet('coco','guest');await b.waitForFunction(()=>window.__cmrpg.session.net.pm.status==='connected',null,{timeout:20000});await enter(b,0);
  await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Host is in chapter 2');
  assert.equal(await a.locator('#sagaCoop').innerText(),'Twin can join');
  await b.locator('[data-skill="1"]').tap();assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
- await b.click('[data-act="sagaExit"]');await b.click('[data-act="sagaInfo"][data-arg="1"]');await b.click('[data-act="sagaStart"]');
+ await b.click('[data-act="sagaExit"]');await b.click('[data-act="sagaInfo"][data-arg="1"]');await enterRealm(b);
  await b.waitForSelector('#sagaArena');
  for(const p of [a,b])await p.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
  assert.match(await a.locator('.saga-objective b').innerText(),/Mushroom Moon/);assert.match(await a.locator('.saga-meter.mp span').innerText(),/100\/100/);assert.match(await b.locator('.saga-meter.mp span').innerText(),/130\/130/);
@@ -48,7 +49,7 @@ try{
  await b.click('[data-act="sagaExit"]');await a.waitForFunction(()=>document.getElementById('sagaCoop').textContent==='Twin can join');
  // Rejoin and let the host exit first. The guest returns to the chapter book,
  // rather than staying forever in an abandoned run.
- await b.click('[data-act="sagaInfo"][data-arg="1"]');await b.click('[data-act="sagaStart"]');
+ await b.click('[data-act="sagaInfo"][data-arg="1"]');await enterRealm(b);
  await b.waitForFunction(()=>document.getElementById('sagaCoop')?.textContent==='Twin connected',null,{timeout:15000});
  await a.click('[data-act="sagaExit"]');await b.waitForSelector('[data-act="sagaInfo"][data-arg="1"]');
  assert.equal(await b.locator('#sagaArena').count(),0);

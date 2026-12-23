@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
+import {enterRealm} from './saga-enter.mjs';
 import {startServer} from '../../tools/serve.mjs';
 mkdirSync('test-artifacts',{recursive:true});
 const server=await startServer(8762),browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -21,7 +22,7 @@ try{
   const p=await open(char);for(let i=0;i<60&&!await ready(p,char);i++)await p.waitForTimeout(150);assert(await ready(p,char),char+' sheets load');
   await p.keyboard.down('d');assert(await shown(p,`^${char}-run-(sider|front45|back45)`),char+' runs in the forest');await p.waitForTimeout(500);await p.keyboard.up('d');
   const frames=await p.evaluate(()=>Math.max(...Object.values(window.__sheets).map(s=>s.size)));assert(frames>=4,'the run really moves: '+frames);assert(await shown(p,`^${char}-idle-`));
-  await p.click('#brooms');await p.click('[data-act="w2Saga"]');await p.click('[data-act="sagaInfo"][data-arg="3"]');await p.click('[data-act="sagaStart"]');await p.waitForSelector('#sagaArena');await p.waitForTimeout(300);
+  await p.click('#brooms');await p.click('[data-act="w2Saga"]');await p.click('[data-act="sagaInfo"][data-arg="3"]');await enterRealm(p);await p.waitForSelector('#sagaArena');await p.waitForTimeout(300);
   for(const k of [0,1,2]){await p.locator(`[data-skill="${k}"]`).tap();assert(await shown(p,`^${char}-attack${k}-`),`${char} move ${k}`);await p.waitForTimeout(700);}
   await p.screenshot({path:`test-artifacts/hero-sheets-${char}.png`});
   // Only this hero's files were fetched.

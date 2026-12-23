@@ -34,7 +34,8 @@ export function realmMap(index){
  const cfg=spec[index],spawn=pt(300,1080),fork=pt(650,1080),hub=pt(...cfg.hub),boss=pt(...cfg.boss),camps=cfg.c.map((p,i)=>({...pt(...p),id:i,name:MAP_NAMES[index][i]}));
  // Curved routes to/from each camp, with a connector lane in the middle.
  const paths=camps.map((c,i)=>[spawn,fork,pt(Math.max(825,c.x-400),c.y),pt(c.x-180,c.y),c,pt(Math.min(2740,c.x+350),c.y),pt(2710,(c.y+hub.y)/2),hub,boss]);
- paths.push([camps[0],pt(1600,camps[0].y),pt(1600,camps[1].y),camps[1]], [camps[1],pt(2210,camps[1].y),pt(2210,camps[2].y),camps[2]]);
+ const link=index===6?2420:2210;   // Chapter 7: keep this road off the deep canal
+ paths.push([camps[0],pt(1600,camps[0].y),pt(1600,camps[1].y),camps[1]], [camps[1],pt(link,camps[1].y),pt(link,camps[2].y),camps[2]]);
  const springs=[{...spawn,id:0},{...hub,id:1}];
  const blocks=[];
  const channel=index===2?{x:2150,width:148,crossings:[470,1080,1670],gap:240}:index===4?{x:2030,width:122,crossings:[540,1050,1710],gap:250}:index===6?{x:2190,width:180,crossings:[520,1120,1660],gap:280}:null;

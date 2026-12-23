@@ -463,10 +463,11 @@ canvas.pv{touch-action:none;cursor:grab}
 .saga-story{display:grid;gap:12px;text-align:left;max-width:840px;margin:auto}
 .saga-story header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .saga-story h2{margin:0}.saga-story header span{color:#f4d88a;font-weight:bold}
-.saga-story canvas{width:100%;max-height:43vh;object-fit:contain;background:#132d34;border:1px solid #b8bc8a55;border-radius:12px}
+.saga-story canvas{display:block;width:auto;max-width:100%;max-height:46vh;margin:auto;background:#132d34;border:1px solid #b8bc8a55;border-radius:12px}
 .saga-story-dialogue{padding:13px 16px;background:#183c41;border:1px solid #9ebba5;border-radius:12px}
 .saga-story-dialogue strong{color:#ffe9a7}.saga-story-dialogue p{line-height:1.5;font-size:18px;margin:8px 0 12px}
-.saga-story .row{justify-content:center;flex-wrap:wrap}.saga-story-ending{max-width:560px;margin:12px auto;line-height:1.5;color:#f9e0ab}
+.saga-story .row{justify-content:center;flex-wrap:wrap}.saga-ending{display:block;width:auto;max-width:min(560px,100%);max-height:38vh;margin:8px auto 0;border:1px solid #b8bc8a55;border-radius:12px}.saga-say{position:absolute;z-index:3;left:50%;bottom:17%;transform:translateX(-50%);width:min(520px,50%);padding:8px 14px;pointer-events:none;text-align:center;background:#143039eb;border:1px solid #f6d68d;border-radius:14px;color:#fff7dc}.saga-say[hidden],.saga-arena.map-open .saga-say{display:none}.saga-say b{color:#ffdf94;font-size:clamp(11px,1.4vw,15px)}.saga-say p{margin:2px 0 0;font-size:clamp(12px,1.7vw,18px);line-height:1.35}
+.saga-story-ending{max-width:560px;margin:12px auto;line-height:1.5;color:#f9e0ab}
 
 /* Diagnostics stay under the vitals, never in the Exit/minimap control column. */
 #sagaPerf{display:block;pointer-events:none;white-space:nowrap;font-size:clamp(9px,1.05vw,12px);line-height:1.3;color:#d8f4ff;font-variant-numeric:tabular-nums;}

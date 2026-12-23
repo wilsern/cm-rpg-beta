@@ -48,10 +48,10 @@ export const FROST_PAGE_NAMES=[
  ['Free the forest birds','Bebaskan burung hutan','解救森林鸟儿']
 ];
 export const RUIN_PAGE_NAMES=[
- ['Enter the shattered court','Masuk halaman retak','进入破碎庭院'],
+ ['Enter the flooded ruins','Masuk ke runtuhan yang ditenggelami air','走进淹水的遗迹'],
  ['Recover ancient inscriptions','Cari tulisan purba','找回古老铭文'],
  ['Protect the stone lanterns','Lindungi lentera batu','守护石灯'],
- ['Dispel the archive shadows','Hapuskan bayang arkib','驱散档案馆暗影'],
+ ['Chase away the ruin shadows','Halau bayang di runtuhan','赶走遗迹里的暗影'],
  ['Awaken the memory seal','Bangunkan meterai ingatan','唤醒记忆印记']
 ];
 export const pageNames=i=>i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
