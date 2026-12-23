@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.21.0-world-map-beta.1 — 2026-12-23 — Twin Adventures World Map
+
+### New
+
+- **World Map** button for each hero on the first screen. A full-screen map with the approved artwork, green and gold signs, golden lights on the roads, drifting clouds, two sailing ships, a glow on open worlds and the hero standing at the world he or she is in.
+- **Five worlds:** Adventure Kingdom (with Paradise Island) and Enchanted Forest (with Guardian Saga) can be entered; Ancient Desert, Frozen Kingdom and Celestial Kingdom have golden padlocks and say "Coming Soon". **More Worlds Ahead** stands at the end of the road.
+- Drag with one finger, pinch or use + and − to zoom, arrows to step from world to world, Back to the hero screen. English, Bahasa Malaysia and Chinese.
+- Entering a world uses the existing entry function and unlock rules. The rule is checked again when Enter is pressed, so a sign is never the only lock. In the live configuration world 2 still needs the finished Paradise Island mission.
+- New worlds and new map pictures are added in one list, `src/world/world-registry.js`; see `docs/world-map.md`.
+
+### Performance
+
+- No 3D and no drawing loop: 17 small elements, animated by the browser with position and opacity only. The hidden forest is no longer drawn behind the map (desktop measurement with a 4× slower processor: 14 → 60 FPS).
+- The offline download grows by about 0.35 MB.
+
+### Not changed
+
+- Saves, chapter progress, heroes, two-tablet messages, Parent Panel, bedtime, shops, vault, Pet House and the live game. "Start" and "Enter World 2 (Beta)" work as before. Not yet measured on the real tablets.
+
+### Tests
+
+- New: `tests/unit/world-registry.test.js`, `tests/e2e/world-map.mjs`.
+
 ## 2.20.1-chapter8-testplay-beta.1 — 2026-12-23 — Test switch for parents
 
 - Parent Panel (behind the PIN): "Beta test: open all finished Guardian Saga chapters". Off by default, one setting per tablet; turn it on on both tablets to test together. Chapters 9–10 stay closed.

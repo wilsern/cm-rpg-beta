@@ -85,6 +85,9 @@ export default {
   'menu.tip': 'Sentuh raksasa untuk dapat soalan (Matematik, Bahasa Cina, Bahasa Melayu atau Bahasa Inggeris) dan jawab betul untuk menyerang. Kemenangan memberi emas dan peti harta; pakai harta itu atau jual di kedai kem. Setiap peringkat: kalahkan raksasa, lulus ujian batu, kemudian kalahkan bos.',
   'char.luna': 'Luna', 'char.mimi': 'Mimi', 'char.coco': 'Coco',
   'cls.fighter': 'Pahlawan', 'cls.archer': 'Pemanah', 'cls.magician': 'Ahli Sihir', 'menu.pickHero': 'Pilih wira',
+  // World Map
+  'world.kingdom': 'Kerajaan Pengembaraan', 'world.forest': 'Hutan Ajaib', 'world.desert': 'Gurun Purba', 'world.frozen': 'Kerajaan Beku', 'world.celestial': 'Kerajaan Cakerawala',
+  'wm.open': 'Peta Dunia', 'wm.title': 'Peta Dunia Pengembaraan Kembar', 'wm.back': 'Kembali', 'wm.prev': 'Dunia sebelumnya', 'wm.next': 'Dunia seterusnya', 'wm.zoomIn': 'Besarkan', 'wm.zoomOut': 'Kecilkan', 'wm.world': 'Dunia {n}', 'wm.enter': 'Masuk', 'wm.ready': 'Dibuka', 'wm.done': 'Selesai!', 'wm.locked': 'Berkunci', 'wm.here': 'Anda di sini', 'wm.soon': 'Akan Datang', 'wm.soonLead': 'Dunia ini masih dibina. Datang lagi nanti!', 'wm.more': 'Banyak Lagi Dunia', 'wm.moreLead': 'Pulau baharu menunggu di sebalik awan emas. Lebih banyak pengembaraan akan datang!', 'wm.island': 'Pulau Syurga', 'wm.islandLocked': 'Kalahkan bos pertama untuk belayar ke Pulau Syurga.', 'wm.forestLocked': 'Selesaikan misi Pulau Syurga dahulu. Kemudian dunia ini dibuka.', 'wm.kingdom': 'Peringkat {s} daripada {m}', 'wm.forest': 'Misi hutan {m} daripada {n} · Saga Penjaga {c} daripada {t}',
   'menu.world2Beta': 'Masuk Dunia 2 (Beta)',
   'menu.stats': 'Tahap {lvl} · {gold} emas', 'menu.start': 'Mula', 'menu.name': 'Nama wira', 'menu.color': 'Tukar warna',
   'menu.defaultName': 'Wira {n}', 'menu.preview': 'Gambar wira',

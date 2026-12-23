@@ -19,6 +19,7 @@ import { net, startNet, familyCode, statusText, failedDialog } from '../net/sess
 import { isSleeping } from '../systems/bedtime.js';
 import { rendererKind, active } from '../render/renderer.js';
 import { viewForYaw } from '../render-3d/quality.js';
+import './world-map.js';   // registers the World Map button
 
 // Two-tablet choice: play alone, host (tablet A) or join (tablet B). Needs the family code from the Parent Panel.
 function netRow() {
@@ -31,7 +32,7 @@ const charLabel = id => `${t('char.' + id)} · ${t('cls.' + CHARACTERS[id].cls)}
 
 export function openMenu() {
   G.playing = false; questHud();
-  const cards = G.store.players.map((p, i) => `<div class="pc"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><button type="button" class="btn" data-act="play" data-arg="${i}">${esc(t('menu.start'))}</button>${BUILD.betaDirectWorld2 === true ? `<button type="button" class="btn2 small" data-act="play-world2" data-arg="${i}">${esc(t('menu.world2Beta'))}</button>` : ''}</div>`).join('');
+  const cards = G.store.players.map((p, i) => `<div class="pc"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><div class="row tight"><button type="button" class="btn" data-act="play" data-arg="${i}">${esc(t('menu.start'))}</button><button type="button" class="btn wm-open" data-act="worldMap" data-arg="${i}">${esc(t('wm.open'))}</button></div>${BUILD.betaDirectWorld2 === true ? `<button type="button" class="btn2 small" data-act="play-world2" data-arg="${i}">${esc(t('menu.world2Beta'))}</button>` : ''}</div>`).join('');
   openModal(`<h2 class="big">${esc(t('app.title'))}</h2><p class="lead">${esc(t('menu.lead'))}</p><div class="pick">${cards}</div>${netRow()}<p class="tip">${esc(t('menu.tip'))}</p>`);
   drawPreviews(); wireTurning();
 }
@@ -72,8 +73,9 @@ export function play(i, targetArea = null) {
   if (isSleeping()) return;   // bedtime: the sleep screen stays
   G.store.cur = i === 1 ? 1 : 0; const p = P(); if (p.hp <= 0) p.hp = maxHp(p);
   G.imons = []; G.wave = { n: 0 }; G.lagoonUp = false;   // Paradise Island's enemies belong to the hero in play
-  const savedArea = (targetArea === 'world2' && BUILD.betaDirectWorld2 === true) || p.area === 'world2' ? 'world2' : p.area === 'island' && boatOpen(p) ? 'island' : 'forest';
-  const area = setArea(savedArea); p.area = area;   // explicit beta entry or normal resume
+  // A chosen place (World Map, beta button) or the saved one. setArea() and boatOpen() keep the unlock rules either way.
+  const want = ['forest', 'island', 'world2'].includes(targetArea) ? targetArea : p.area;
+  const area = setArea(want === 'world2' ? 'world2' : want === 'island' && boatOpen(p) ? 'island' : 'forest'); p.area = area;
   const start = area === 'island' || area === 'world2' ? arrival(area) : { x: TOWN.x + 40 + ri(-20, 20), y: TOWN.y + 120 };
   Object.assign(G.hero, { x: start.x, y: start.y, tx: null, ty: null, face: 1, dir: 'front', walk: 0, inv: 1, atShop: false, atObel: false, atDock: area === 'world2', place: null, tk: null, ignore: null });
   G.drops = []; G.playing = true;

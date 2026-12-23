@@ -20,9 +20,9 @@ export function slowTick() {
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   update(dt); netTick(dt);
-  // The opaque full-screen Saga arena has its own animation loop. Do not also
+  // The World Map and the opaque full-screen Saga arena cover everything; the arena has its own animation loop. Do not also
   // draw the hidden forest canvas on every frame; keep networking and safety ticks.
-  const covered = G.area === 'world2' && G.mode === 'modal' && document.getElementById('sagaArena');
+  const covered = G.mode === 'modal' && (G.area === 'world2' && document.getElementById('sagaArena') || document.getElementById('worldMap'));
   if (!covered) draw();
   tickTimer(); if (!covered && G.foe) drawPortrait();
   slow += dt; if (slow > .5) { slow = 0; slowTick(); }

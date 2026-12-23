@@ -85,6 +85,9 @@ export default {
   'menu.tip': '碰到怪物就答题（数学、华文、国文、英文），答对就攻击。打赢会掉金币和宝箱，宝物可以装备，也可以拿去营地商店卖。每一关要先打怪、再过石碑试炼、最后打魔王。',
   'char.luna': 'Luna', 'char.mimi': 'Mimi', 'char.coco': 'Coco',
   'cls.fighter': '战士', 'cls.archer': '弓箭手', 'cls.magician': '魔法师', 'menu.pickHero': '选择角色',
+  // World Map
+  'world.kingdom': '冒险王国', 'world.forest': '魔法森林', 'world.desert': '古老沙漠', 'world.frozen': '冰雪王国', 'world.celestial': '星空王国',
+  'wm.open': '世界地图', 'wm.title': '双胞胎大冒险 · 世界地图', 'wm.back': '返回', 'wm.prev': '上一个世界', 'wm.next': '下一个世界', 'wm.zoomIn': '放大', 'wm.zoomOut': '缩小', 'wm.world': '世界 {n}', 'wm.enter': '进入', 'wm.ready': '已开启', 'wm.done': '完成了！', 'wm.locked': '未解锁', 'wm.here': '你在这里', 'wm.soon': '敬请期待', 'wm.soonLead': '这个世界还在建造中，以后再来吧！', 'wm.more': '前方还有更多世界', 'wm.moreLead': '新的岛屿在金色云朵后面等着你们。更多冒险快来了！', 'wm.island': '天堂岛', 'wm.islandLocked': '打败第一个魔王，就能坐船去天堂岛。', 'wm.forestLocked': '先完成天堂岛的任务，这个世界就会开启。', 'wm.kingdom': '第 {s} 关，共 {m} 关', 'wm.forest': '森林任务 {m}/{n} · 守护者传奇 {c}/{t}',
   'menu.world2Beta': '直达世界二（测试版）',
   'menu.stats': '等级 {lvl} · {gold} 金币', 'menu.start': '开始冒险', 'menu.name': '勇士名字', 'menu.color': '换颜色',
   'menu.defaultName': '小勇士 {n}', 'menu.preview': '勇士样子',
