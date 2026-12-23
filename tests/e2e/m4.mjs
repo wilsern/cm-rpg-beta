@@ -42,8 +42,8 @@ export async function m4Checks({ newPage, BASE, check, waitQ, answerRight, answe
 
     // 4. Blacksmith: walk in, pay gold, answer, weapon +2
     await ev(() => { const { G, saveMgr } = window.__cmrpg; const p = G.store.players[0]; p.char = 'luna'; p.gold = 100; p.eq.weapon = { id: 'tw', s: 'weapon', r: 1, p: 3, b: 0, price: 10, name: 'x' }; saveMgr.save(); });
-    // A wandering monster may have walked into the waiting hero: leave that fight first, then walk to the smith unharmed.
-    for (let i = 0; i < 3 && await ev(() => window.__cmrpg.G.mode !== 'play'); i++) { await page.locator('[data-act="run"]').click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(200); }
+    // Running away can end on the shop's or the smith's doorstep, or a monster may have walked up: close that window first.
+    for (let i = 0; i < 6 && await ev(() => window.__cmrpg.G.mode !== 'play'); i++) { await ev(() => document.querySelector('#modal [data-act="run"], #modal [data-act="close"]')?.click()); await page.waitForTimeout(300); }
     await ev(() => { const { G } = window.__cmrpg; G.hero.inv = 5; G.hero.tx = null; G.hero.x = 432; G.hero.y = 298; G.hero.atSmith = false; });
     await page.waitForSelector('[data-act="smith-go"]', { timeout: 6000 });
     const a0 = await ev(() => document.querySelector('.bag, .stats') ? null : window.__cmrpg.G.store.players[0].gold);
