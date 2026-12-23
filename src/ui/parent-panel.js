@@ -4,6 +4,7 @@ import { G } from '../app/game-state.js';
 import { $, esc, ri, shade } from '../app/util.js';
 import { t, setLang, LANG_NAMES } from '../i18n/index.js';
 import { BUILD } from '../app/build.js';
+import { testAllowed } from '../saga/test-play.js';
 import { SUBJECTS } from '../learning/questions.js';
 import { save, exportCode, importCode, persist } from '../systems/save-manager.js';
 import { pwa, install, applyUpdate, offlineReady, isStandalone } from '../systems/pwa.js';
@@ -63,6 +64,7 @@ function showPanel() {
 <label class="chk"><input type="checkbox" data-change="read" ${s.read ? 'checked' : ''}> ${esc(t('pp.read'))}</label>
 <label class="chk"><input type="checkbox" data-change="world2RunAway" ${s.world2RunAway === true ? 'checked' : ''}> ${esc(({en:'World 2 · Allow Run Away',ms:'Dunia 2 · Benarkan lari',zh:'世界二 · 允许逃跑'})[s.lang] || 'World 2 · Allow Run Away')}</label>
 <p class="tip">${esc(({en:'Off by default. Finish each battle or puzzle you start. Applies to both heroes on this tablet.',ms:'Dimatikan secara lalai. Selesaikan setiap pertempuran atau teka-teki yang dimulakan. Untuk kedua-dua pemain pada tablet ini.',zh:'默认关闭。开始战斗或答题后必须完成。适用于本平板上的两位玩家。'})[s.lang] || 'Off by default. Finish each battle or puzzle you start.')}</p>
+${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openChapters" ${s.openChapters === true ? 'checked' : ''}> ${esc(t('pp.openCh'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.openChTip'))}</p>` : ''}
 <label class="chk"><input type="checkbox" data-change="comp" ${s.comp !== false ? 'checked' : ''}> ${esc(t('pp.comp'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.compTip'))}</p>
 <label class="f">${esc(t('pp.bright'))} <select data-change="bright">${['dark', 'mid', 'bright'].map(v => opt(v, t('bright.' + v), s.bright)).join('')}</select></label>
 <h3>${esc(t('pp.sec.bed'))}</h3><p class="tip" id="bedSum"></p>
@@ -201,6 +203,7 @@ onAct('isl-reset', a => {
   if (islSure !== i) { islSure = i; fillIsland(); return; }
   islSure = -1; p.isl = newIsl(); if (i === G.store.cur && G.area === 'island') { p.area = 'island'; } save(); questHud(); fillIsland();
 });
+onAct('change:openChapters', el => { G.store.settings.openChapters = el.checked; save(); });
 onAct('change:world2RunAway', el => { G.store.settings.world2RunAway = el.checked; save(); });
 onAct('change:comp', el => { G.store.settings.comp = el.checked; save(); });
 onAct('change:bright', el => { G.store.settings.bright = el.value; save(); });

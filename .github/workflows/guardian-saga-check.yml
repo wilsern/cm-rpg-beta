@@ -1,7 +1,7 @@
 name: Guardian Saga checks
 on:
   push:
-    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass, feature/sunken-ruins, feature/moonlit-heights]
+    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass, feature/sunken-ruins, feature/moonlit-heights, feature/open-chapters-switch]
   pull_request:
     branches: [main]
     paths:
@@ -67,4 +67,4 @@ jobs:
         with: {node-version: 22}
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
-      - run: node tests/e2e/saga-story.mjs
+      - run: node tests/e2e/saga-story.mjs && node tests/e2e/test-switch.mjs

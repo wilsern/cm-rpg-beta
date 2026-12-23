@@ -98,6 +98,7 @@ export default {
   'pp.rotate': 'Tukar bahasa ikut hari (Isnin Bahasa Cina, Selasa Bahasa Melayu, Rabu Bahasa Inggeris\u2026; matematik setiap hari)',
   'pp.max': 'Nombor matematik hingga', 'pp.time': 'Kira detik setiap soalan', 'pp.noTimer': 'Tiada kira detik', 'pp.secs': '{n} saat',
   'pp.timeTip': 'Masa habis dikira salah; dalam ujian bos, ujian bermula semula.',
+  'pp.openCh': 'Ujian Beta: buka semua bab Saga Penjaga yang siap', 'pp.openChTip': 'Untuk mencuba bab baharu. Bab ujian tiada ganjaran dan tidak mengubah kemajuan sebenar anak. Untuk main bersama, hidupkan pada kedua-dua tablet.',
   'pp.read': 'Bacakan soalan (tambah 2 saat)', 'pp.bright': 'Kecerahan',
   'bright.dark': 'Gelap', 'bright.mid': 'Biasa', 'bright.bright': 'Cerah',
   'pp.sec.stats': 'Rekod jawapan (betul / jumlah)', 'pp.statLine': 'Tahap {lvl} · {k} raksasa · {b} bos', 'pp.correct': '{c}/{t} betul',

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.20.1-chapter8-testplay-beta.1 — 2026-12-23 — Test switch for parents
+
+- Parent Panel (behind the PIN): "Beta test: open all finished Guardian Saga chapters". Off by default, one setting per tablet; turn it on on both tablets to test together. Chapters 9–10 stay closed.
+- Test chapters are marked "Test". They give no gold, XP or unlocks, and the children's real journey is not changed. Finished trials of a test are kept until the game is closed.
+- Works only in the beta (`betaDirectWorld2`). In the live game the switch is not shown and the setting does nothing. Code: `src/saga/test-play.js`.
+- Tests: `tests/unit/test-play.test.js`, `tests/e2e/test-switch.mjs`.
+
 ## 2.20.0-chapter8-moonlit-beta.1 — 2026-12-23 — Chapter 8: Moonlit Heights
 
 ### New

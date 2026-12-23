@@ -98,6 +98,7 @@ export default {
   'pp.rotate': 'Rotate languages by weekday (Mon Chinese, Tue Malay, Wed English\u2026; maths every day)',
   'pp.max': 'Maths numbers up to', 'pp.time': 'Countdown per question', 'pp.noTimer': 'No countdown', 'pp.secs': '{n} s',
   'pp.timeTip': 'Running out of time counts as wrong; in the boss trial it restarts the trial.',
+  'pp.openCh': 'Beta test: open all finished Guardian Saga chapters', 'pp.openChTip': 'For trying new chapters. Test chapters give no rewards and do not change your children\u2019s real progress. To play together, turn it on on both tablets.',
   'pp.read': 'Read questions aloud (adds 2 s)', 'pp.bright': 'Brightness',
   'bright.dark': 'Dark', 'bright.mid': 'Standard', 'bright.bright': 'Bright',
   'pp.sec.stats': 'Answer record (correct / total)', 'pp.statLine': 'Level {lvl} · {k} monsters · {b} bosses', 'pp.correct': '{c}/{t} correct',
