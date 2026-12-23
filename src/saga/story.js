@@ -10,7 +10,7 @@ export const ENDINGS=[
  ['Rune Sentinel remembers its promise. The ancient map reveals a path to the stars.','Pengawal Rune ingat janjinya. Peta purba mendedahkan laluan ke bintang.','符文哨兵想起守护约定，古地图揭示通往星空的道路。'],
  ['The stars shine in the sky again. From high above, Starwing sees one dark path under the trees.','Bintang bersinar semula di langit. Dari atas, Penjaga Sayap Bintang nampak satu laluan gelap di bawah pokok.','星星又在天空中闪耀。星翼守望者从高处看见，树林下面还有一条黑暗的小路。'],
  ['Midnight Weaver is not lonely any more. The garden is open, and she weaves a silver path to the Heart of Dawn, where the last guardian is waiting.','Penenun Tengah Malam tidak sunyi lagi. Taman dibuka semula, dan dia menenun laluan perak ke Hati Fajar, tempat penjaga terakhir menunggu.','午夜织影者不再孤单了。花园重新开放，她织出一条银色的小路，通往黎明之心，最后一位守卫正在那里等待。'],
- ['The Eclipse King is free. All ten guardians share their light, and the forest is safe again.','Raja Gerhana bebas. Kesepuluh penjaga berkongsi cahaya, dan hutan kembali selamat.','蚀月之王获得自由。十位守卫汇聚光芒，森林重归安宁。']
+ ['The sun is rising! The Eclipse King is free, and all ten guardians dance together. Thank you, heroes. You brought back the light!','Matahari terbit! Raja Gerhana bebas, dan kesepuluh penjaga menari bersama. Terima kasih, wira. Kamu membawa cahaya kembali!','太阳升起来了！蚀月之王自由了，十位守卫一起跳舞。谢谢你们，小勇士。是你们把光明带回来的！']
 ];
 export const BOSS_LINES=[
  ['My lantern! I cannot find the way home.','Lentera saya! Saya tidak dapat mencari jalan pulang.','我的灯笼！我找不到回家的路。'],
@@ -22,7 +22,7 @@ export const BOSS_LINES=[
  ['My memory is fading. Fill the rune stones with light!','Ingatan saya semakin pudar. Isi batu rune dengan cahaya!','我的记忆正在消失。让符文石充满光芒！'],
  ['My stars are falling and I cannot carry them all! Please put them in the moon bowl.','Bintang saya berjatuhan dan saya tidak dapat membawa semuanya! Tolong letakkan di dalam mangkuk bulan.','我的星星一直掉下来，我拿不完！请帮我把它们放进月亮碗里。'],
  ['I made friends out of thread, but none of them can talk. Can you find the real me?','Saya buat kawan daripada benang, tetapi mereka tidak boleh bercakap. Bolehkah kamu cari saya yang sebenar?','我用线做了好多朋友，可是它们都不会说话。你能找到真正的我吗？'],
- ['The darkness has hidden the dawn. Bring the guardians together!','Kegelapan menyembunyikan fajar. Satukan penjaga!','黑暗遮住了黎明。让守卫们团结起来！']
+ ['A shadow covers my crown, and I cannot wake the sun. I am so tired of the dark. Please help me, all of you together!','Bayang menutup mahkota saya, dan saya tidak dapat membangunkan matahari. Saya penat dengan kegelapan. Tolong saya, semua bersama-sama!','影子盖住了我的王冠，我叫不醒太阳。我不想再待在黑暗里了。请大家一起帮帮我！']
 ];
 export function storyScenes(index,completed=false){
  const c=CHAPTERS[index];if(!c||index<1)return [];

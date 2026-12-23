@@ -7,7 +7,7 @@ import {expeditionCheckpoint,pageNames} from '../src/saga/expedition.js';
 import {isBlocked,onSky,doorOpen,nextObjective} from '../src/saga/realm-map.js';
 import {missionGuide,guideText,guideRoute} from '../src/saga/guide.js';
 import {merchants} from '../src/saga/economy.js';
-const p={char:'luna',saga:{cleared:8}};assert(playableChapter(p,8));assert(!playableChapter(p,9));assert.notDeepEqual(pageNames(7),pageNames(8));assert(CAMP_STORIES[8].every(v=>v.length===3&&v.every(Boolean)));
+const p={char:'luna',saga:{cleared:8}};assert(playableChapter(p,8));assert(!playableChapter({...p,saga:{cleared:8}},9));assert.notDeepEqual(pageNames(7),pageNames(8));assert(CAMP_STORIES[8].every(v=>v.length===3&&v.every(Boolean)));
 const quiet=s=>{s.hazards=[];s.boss.clock=99;},run=(s,n)=>{for(let i=0;i<n;i++){quiet(s);step(s,.05);}};
 const reach=s=>{const m=s.map,g=24,seen=new Set(),q=[[Math.round(m.spawn.x/g),Math.round(m.spawn.y/g)]];seen.add(q[0]+'');while(q.length){const [x,y]=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=[x+dx,y+dy];if(seen.has(k+'')||isBlocked(s,k[0]*g,k[1]*g,23,true))continue;seen.add(k+'');q.push(k);}}return a=>seen.has([Math.round(a.x/g),Math.round(a.y/g)]+'');};
 // Map: hedges are solid; with every door closed all important places can still be reached.
@@ -36,7 +36,7 @@ const r2=s.boss.prisms.find(a=>a.real);h.mp=100;h.x=s.map.boss.x+(r2.x-s.map.bos
 // An archer's arrow works as well.
 {const m=fresh('mimi');m.boss.hp=640;run(m,30);const t=m.boss.prisms.find(a=>a.real);m.hero.x=m.map.boss.x;m.hero.y=m.map.boss.y;for(let i=0;i<200&&m.boss.shielded;i++){cast(m,0);run(m,1);}assert(!m.boss.shielded&&t.real);}
 // Woven danger areas: announced early, and there is always free floor beside the hero.
-for(const w of [0,1,2]){for(let k=0;k<40;k++){const q=k/40*6.28,R=k%4*85;h.x=s.map.boss.x+Math.cos(q)*R;h.y=s.map.boss.y+Math.sin(q)*R;s.hazards=[];s.boss.weavePhase=w;s.boss.stun=0;s.boss.clock=0;s.boss.hp=[880,600,300][w];step(s,.05);assert(s.hazards.length>=1&&s.hazards.length<=1+2*w);assert(s.hazards.every(a=>a.thread&&a.t>1.7&&a.damage===14));
+for(const w of [0,1,2]){for(let k=0;k<40;k++){const q=k/40*6.28,R=k%4*85;h.x=s.map.boss.x+Math.cos(q)*R;h.y=s.map.boss.y+Math.sin(q)*R;s.hazards=[];s.boss.weavePhase=w;s.boss.stun=0;s.boss.clock=0;s.boss.hp=[880,600,300][w];step(s,.05);assert(s.hazards.length>=1&&s.hazards.length<=1+2*w);assert(s.hazards.every(a=>a.thread&&a.t>1.7&&a.damage===12));
   let free=1e9;for(let u=0;u<48;u++)for(let d=80;d<=260;d+=15){const x=h.x+Math.cos(u*.131)*d,y=h.y+Math.sin(u*.131)*d;if(isBlocked(s,x,y,18,true))continue;if(!s.hazards.some(a=>{const X=x-a.x,Y=y-a.y,z=X*a.dx+Y*a.dy;return a.kind==='circle'?Math.hypot(X,Y)<a.r+18:z>-18&&z<a.len+18&&Math.abs(X*a.dy-Y*a.dx)<a.r+18;}))free=Math.min(free,d);}assert(free<=140,'free floor '+free+' phase '+w+' at '+k);}}
-assert(!cleanSagaMessage({...snapshot(s,'maze'),chapter:9}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,8).chapter,8);assert(claimChapter(p,8));assert(!claimChapter(p,8));assert(!playableChapter(p,9));
+assert(!cleanSagaMessage({...snapshot(s,'maze'),chapter:10}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,8).chapter,8);assert(claimChapter(p,8));assert(!claimChapter(p,8));assert(playableChapter(p,9));
 console.log('PASS Chapter 9 garden maze, hedge doors and shortcuts kept in the save, real weaver found by touch, attack and twin, dolls harmless, late hint, health floors, wire, guide, checkpoint and reward');

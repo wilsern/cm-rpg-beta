@@ -33,5 +33,5 @@ const t2=joinRun(s,'coco');s.boss.hp=320;run(s,1);assert.equal(s.boss.prisms.len
 for(const k of s.boss.prisms){h.x=k.x;h.y=k.y;run(s,1);h.x=bowl.x;h.y=bowl.y;run(s,1);assert(k.lit);}assert(!s.boss.shielded);assert.equal(s.boss.wingPhase,2);
 // Danger areas leave open lanes and are announced long enough before.
 s.hazards=[];s.boss.clock=0;s.boss.stun=0;step(s,.05);assert.equal(s.hazards.filter(k=>k.kind==='circle').length,3);assert.equal(s.hazards.filter(k=>k.kind==='line').length,2);assert(s.hazards.every(k=>k.star&&k.t>1.7&&k.damage===16));
-assert(!cleanSagaMessage({...snapshot(s,'sky'),chapter:9}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,7).chapter,7);assert(claimChapter(p,7));assert(!claimChapter(p,7));assert(playableChapter(p,8));
+assert(!cleanSagaMessage({...snapshot(s,'sky'),chapter:10}));assert(saveJourney(p,expeditionCheckpoint(s)));assert.equal(readJourney(p,7).chapter,7);assert(claimChapter(p,7));assert(!claimChapter(p,7));assert(playableChapter(p,8));
 console.log('PASS Chapter 8 sky map, star lifts, stars carried alone and together, dropped when a twin leaves or rests, health floors, wire, guide, checkpoint and reward');

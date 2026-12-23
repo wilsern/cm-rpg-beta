@@ -68,7 +68,14 @@ export const MAZE_PAGE_NAMES=[
  ['Calm the shadow puffs','Tenangkan gumpalan bayang','安抚影子团团'],
  ['Light up the garden','Terangi seluruh taman','点亮整座花园']
 ];
-export const pageNames=i=>i===8?MAZE_PAGE_NAMES:i===7?SKY_PAGE_NAMES:i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
+export const DAWN_PAGE_NAMES=[
+ ['Walk through the dark meadow','Berjalan melalui padang gelap','走过黑暗的草地'],
+ ['Collect the dawn seals','Kumpul meterai fajar','收集黎明印记'],
+ ['Protect the sleeping guardians','Lindungi penjaga yang tidur','保护睡着的守卫'],
+ ['Calm the last shadows','Tenangkan bayang terakhir','安抚最后的影子'],
+ ['Wake the guardians','Bangunkan para penjaga','唤醒守卫们']
+];
+export const pageNames=i=>i===9?DAWN_PAGE_NAMES:i===8?MAZE_PAGE_NAMES:i===7?SKY_PAGE_NAMES:i===6?RUIN_PAGE_NAMES:i===5?FROST_PAGE_NAMES:i===4?EMBER_PAGE_NAMES:i===3?PRISM_PAGE_NAMES:i===2?RIVER_PAGE_NAMES:i===1?MOON_PAGE_NAMES:PAGE_NAMES;
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function makeExpedition(map,checkpoint){return {camps:map.camps.map((c,i)=>({...c,done:Math.min(5,Math.max(0,checkpoint?.trials?.[i]||0)),elapsed:0,spawned:0,runes:[],foes:[],started:false,waveWait:0,extraWaves:0})),active:-1,credit:0,revision:0};}
 export function expeditionCheckpoint(s){return {chapter:s.index,char:s.hero.char,trials:s.expedition.camps.map(c=>c.done),...(s.hero.wallet?{wallet:{...s.hero.wallet}}:{}),...((s.partner?.wallet||s.twinWallet)?{twinWallet:{...(s.partner?.wallet||s.twinWallet)}}:{})};}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.24.0-heart-of-dawn-beta.1 (2026-12-23)
+- Guardian Saga Chapter 10, Heart of Dawn, the last chapter: a sunrise meadow with the Heart Tree. The nine rescued
+  guardians sleep beside the camps; every finished camp wakes three of them, opens the flowers and brightens the sky.
+- The Eclipse King (960 HP), a sad sun lion with a shadow on his crown. Three shields: charge the sun stones, carry the
+  lights to the dawn bowl, stand in the sun circle together (twice as fast for two). The friends heal the heroes when he
+  wakes and after every shield. His mane turns gold step by step.
+- Finale scene with all ten guardians and all three heroes, "Heroes of the Dawn" in the chapter book, own tune, three
+  languages.
+- Chapter 9: Midnight Weaver is a little gentler (12 damage instead of 14, longer pauses).
+- Saves, rewards of earlier chapters and the live game are unchanged.
+
 ## 2.23.0-shadow-labyrinth-beta.1 (2026-12-23)
 - Guardian Saga Chapter 9, Shadow Labyrinth: a garden maze at dusk with three camps, quiet side gardens and two
   merchants. Each finished camp lights its lamps and opens a hedge door, a shortcut that stays open in the save.

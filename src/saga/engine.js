@@ -9,21 +9,21 @@ const hit=(a,b,r)=>dist(a,b)<r;
 function move(s,o,x,y){const hero=o===s.hero||o===s.partner;if(!isBlocked(s,x,o.y,18,hero))o.x=x;if(!isBlocked(s,o.x,y,18,hero))o.y=y;}
 // Find an open point near the desired landmark (important beside real bridge channels).
 function safePoint(s,x,y,center){if(!isBlocked(s,x,y,22))return {x,y};for(let r=20;r<185;r+=20){for(let i=0;i<12;i++){const a=i*Math.PI/6,xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;if(!isBlocked(s,xx,yy,22)&&Math.hypot(xx-center.x,yy-center.y)<330)return {x:xx,y:yy};}}return {x:center.x,y:center.y};}
-function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:s.index===4&&s.chapterOne?8:s.index===5&&s.chapterOne?10:s.index===6&&s.chapterOne?12:s.index===7&&s.chapterOne?14:s.index===8&&s.chapterOne?16:0);return {...p,viewId:++s.enemySeq,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+i*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
+function enemy(s,x,y,i,elite,camp,page){const p=safePoint(s,x,y,s.map.camps[camp]),hp=(elite?90:34)+i*3+page*4+(s.index===1&&s.chapterOne?6:s.index===4&&s.chapterOne?8:s.index===5&&s.chapterOne?10:s.index===6&&s.chapterOne?12:s.index===7&&s.chapterOne?14:s.index===8&&s.chapterOne?16:s.index===9&&s.chapterOne?16:0);return {...p,viewId:++s.enemySeq,hp,max:hp,spore:s.index===1&&s.chapterOne&&(elite||page>=2),attack:(elite?9:6)+Math.min(i,8)*.32,clock:1.4,stun:0,camp,homeX:p.x,homeY:p.y,elite,hitFlash:0,wind:0,moving:false,walk:0};}
 export function createRun(index,char,checkpoint=null,options={}){
  const bossHp=options.chapterOne&&BOSS_HP[index]||210+index*30,chapter=CHAPTERS[index],h=HEROES[char]||HEROES.luna,map=realmMap(index),expedition=makeExpedition(map,checkpoint);
  const hero={x:map.spawn.x,y:map.spawn.y,hp:h.hp,maxHp:h.hp,mp:h.mp,maxMp:h.mp,char:HEROES[char]?char:'luna',face:1,dir:'front',cool:[0,0,0,0],shield:0,inv:0,move:0,aim:{x:1,y:0},walk:0,motion:null,dash:null,acted:false};
  if(options.chapterOne){hero.wallet=cleanWallet(checkpoint?.wallet);hero.level=1;hero.potionCd=0;upgrade(hero);}
  const stones=map.camps.map((a,i)=>({...a,taken:expedition.camps[i].done===5}));
- return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,enemySeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:bossHp,max:bossHp,moonPhase:0,tidePhase:0,prismPhase:0,emberPhase:0,frostPhase:0,runePhase:0,wingPhase:0,weavePhase:0,bowl:null,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
+ return {index,chapter,map,hero,chapterOne:!!options.chapterOne,twinWallet:checkpoint?.twinWallet?cleanWallet(checkpoint.twinWallet):null,vault:{offer:null,notice:null},vaultSeq:0,enemySeq:0,stones,foes:[],expedition,springs:map.springs.map(a=>({...a,used:false})),boss:{x:map.boss.x,y:map.boss.y,hp:bossHp,max:bossHp,moonPhase:0,tidePhase:0,prismPhase:0,emberPhase:0,frostPhase:0,runePhase:0,wingPhase:0,weavePhase:0,dawnPhase:0,sun:null,bowl:null,prisms:[],echo:null,shielded:false,clock:1.8,stun:0,hitFlash:0},phase:journeyComplete({expedition})?'approach':'explore',time:0,fx:[],bolts:[],hazards:[],pending:[]};
 }
-// Guardian strength in Chapters 2-10, and where each one stops to raise its two shields (phase counter, first, second).
-const BOSS_HP=[0,320,400,480,560,640,720,800,880];
-const SHIELDS=[null,['moonPhase',.65,.30],['tidePhase',.70,.35],['prismPhase',.70,.35],['emberPhase',.75,.40],['frostPhase',.75,.40],['runePhase',.75,.40],['wingPhase',.75,.40],['weavePhase',.75,.40]];
+// Guardian strength in Chapters 2-10, and where each one stops to raise a shield (phase counter, then the shares).
+const BOSS_HP=[0,320,400,480,560,640,720,800,880,960];
+const SHIELDS=[null,['moonPhase',.65,.30],['tidePhase',.70,.35],['prismPhase',.70,.35],['emberPhase',.75,.40],['frostPhase',.75,.40],['runePhase',.75,.40],['wingPhase',.75,.40],['weavePhase',.75,.40],['dawnPhase',.75,.50,.25]];
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0&&!s.boss.shielded?[s.boss]:[]),...(s.phase==='boss'&&s.index===8&&s.boss.shielded?s.boss.prisms.filter(a=>a.hp>0):[])];
 function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
 function hurt(s,e,d,stun=0){if(e.doll){e.hp=0;return;}if(e.hp<=0||e===s.boss&&e.shielded)return;
- const shield=e===s.boss&&s.chapterOne&&SHIELDS[s.index],floor=shield&&e[shield[0]]<2?e.max*shield[1+e[shield[0]]]:0;
+ const shield=e===s.boss&&s.chapterOne&&SHIELDS[s.index],floor=shield&&e[shield[0]]<shield.length-1?e.max*shield[1+e[shield[0]]]:0;
  e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.light?e.bonus||0:e.elite?5:3,e.light?e.bonus?2:0:e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,e.light?e.bonus||0:3,e.light?e.bonus?2:0:6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
 function heroHurt(s,d){const h=s.hero;if(h.inv>0)return;h.hp=Math.max(0,h.hp-d*(h.shield>0?.35:1));h.inv=.55;effect(s,h.x,h.y,'hurt',45);if(h.hp<=0&&!s.partner)s.phase='lost';}
 function nearest(s,range){return targetList(s).filter(e=>dist(e,s.hero)<=range).sort((a,b)=>dist(a,s.hero)-dist(b,s.hero))[0];}
@@ -61,10 +61,17 @@ function release(s,a){
 }
 function threat(s,b){
  const h=s.hero;
+ if(s.index===9&&s.chapterOne){
+  // Shadow drops around the hero, then rays from the king with wide open lanes, then both.
+  const a=Math.atan2(h.y-b.y,h.x-b.x),n=b.dawnPhase,drop=(x,y,t)=>s.hazards.push({x,y,kind:'circle',t,r:64,sun:true,damage:12});
+  drop(h.x,h.y,1.85);if(n===2)for(const o of [-1,1])drop(h.x-Math.sin(a)*185*o,h.y+Math.cos(a)*185*o,2.1);
+  if(n===1||n===3)for(const o of n===1?[-.62,.62]:[-.68,.68,Math.PI])s.hazards.push({x:b.x,y:b.y,dx:Math.cos(a+o),dy:Math.sin(a+o),kind:'line',t:1.95,r:26,len:450,sun:true,damage:12});
+  return;
+ }
  if(s.index===8&&s.chapterOne){
   // Balls of yarn drop where the hero stands; later she weaves threads around that spot. The squares in between stay free.
-  const yarn=(x,y,t,r=62)=>s.hazards.push({x,y,kind:'circle',t,r,thread:true,damage:14}),R=s.map.arenaRadius-24,c=s.map.boss;
-  const line=(o,side)=>{const at=(side?h.x-c.x:h.y-c.y)+o;if(Math.abs(at)>R-40)return;const l=Math.sqrt(R*R-at*at);s.hazards.push({x:side?c.x+at:c.x-l,y:side?c.y-l:c.y+at,dx:side?0:1,dy:side?1:0,kind:'line',t:1.95,r:24,len:2*l,thread:true,damage:14});};
+  const yarn=(x,y,t,r=62)=>s.hazards.push({x,y,kind:'circle',t,r,thread:true,damage:12}),R=s.map.arenaRadius-24,c=s.map.boss;
+  const line=(o,side)=>{const at=(side?h.x-c.x:h.y-c.y)+o;if(Math.abs(at)>R-40)return;const l=Math.sqrt(R*R-at*at);s.hazards.push({x:side?c.x+at:c.x-l,y:side?c.y-l:c.y+at,dx:side?0:1,dy:side?1:0,kind:'line',t:1.95,r:24,len:2*l,thread:true,damage:12});};
   yarn(h.x,h.y,1.8);if(b.weavePhase>0)for(const o of [-192,192])line(o,false);if(b.weavePhase>1)for(const o of [-215,215])line(o,true);
   return;
  }
@@ -138,6 +145,19 @@ function useLifts(s,h){
  if(h.onLift){if(!s.map.lifts.flat().some(a=>dist(a,h)<58))h.onLift=false;return;}
  for(const [a,b] of s.map.lifts)for(const [from,to] of [[a,b],[b,a]])if(dist(from,h)<34){effect(s,from.x,from.y,'dawn',90,.8);h.x=to.x;h.y=to.y;h.onLift=true;h.dash=null;h.inv=Math.max(h.inv,.8);effect(s,to.x,to.y,'dawn',90,.8);return;}
 }
+// Chapter 10: the rescued guardians share their light with every hero who is standing.
+function cheer(s,live,share){for(const a of live){a.hp=Math.min(a.maxHp,a.hp+a.maxHp*share);a.mp=Math.min(a.maxMp,a.mp+a.maxMp*share);effect(s,a.x,a.y,'heal',110,1);}}
+// Chapters 8 and 10: lights that are carried to a bowl.
+function carryLights(s,b,h,p){
+ // A star is picked up by touching it and travels with that hero to the moon bowl. Each twin carries one at a time,
+ // so two twins finish in half the walks. A hero who needs rest, or leaves, puts the star down where it is.
+ const people={host:h,twin:p};
+ for(const a of b.prisms){
+  if(a.lit)continue;let who=a.by&&people[a.by];if(a.by&&(!who||who.hp<=0||who.carry!==a.id)){if(who)who.carry=null;a.by=null;who=null;}
+  if(!who)for(const k of ['host','twin']){const q=people[k];if(q&&q.hp>0&&q.carry==null&&dist(q,a)<50){a.by=k;q.carry=a.id;who=q;effect(s,a.x,a.y,'heal',70,.7);break;}}
+  if(who){a.x=who.x;a.y=who.y;if(dist(who,b.bowl)<62){a.lit=true;a.by=null;who.carry=null;effect(s,b.bowl.x,b.bowl.y,'dawn',100,1);}}
+ }
+}
 export function joinRun(s,char,checkpoint){if(s.partner)return s.partner;const h=createRun(s.index,char,{...(checkpoint||{}),wallet:s.twinWallet||checkpoint?.wallet},{chapterOne:s.chapterOne}).hero;h.x=s.hero.x;h.y=s.hero.y;h.inv=3;s.partner=h;return h;}
 export function leaveRun(s){if(s.partner?.wallet)s.twinWallet={...s.partner.wallet};s.partner=null;s.vault={offer:null,notice:'cancelled'};}
 export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
@@ -172,7 +192,7 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
  }
  for(const a of s.springs){if(!s.chapterOne&&!a.used&&s.time>1&&hit(a,h,65)&&(h.hp<h.maxHp-12||h.mp<h.maxMp-25)){a.used=true;h.hp=h.maxHp;h.mp=h.maxMp;effect(s,a.x,a.y,'heal',115);}}
  if(s.phase==='explore'&&journeyComplete(s)){s.phase='approach';effect(s,s.map.boss.x,s.map.boss.y,'dawn',170,1);}
- if(s.phase==='approach'&&live.some(a=>dist(a,s.map.boss)<s.map.arenaRadius)){s.phase='boss';s.boss.clock=1.8;effect(s,s.boss.x,s.boss.y,'dawn',170,1);}
+ if(s.phase==='approach'&&live.some(a=>dist(a,s.map.boss)<s.map.arenaRadius)){s.phase='boss';s.boss.clock=1.8;if(s.index===9&&s.chapterOne)cheer(s,live,1);effect(s,s.boss.x,s.boss.y,'dawn',170,1);}
  if(s.phase==='boss'){const b=s.boss;
  if(s.index===1&&s.chapterOne){
   const threshold=b.moonPhase===0?.65:b.moonPhase===1?.30:0;
@@ -194,6 +214,28 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
   }
   if(b.shielded&&b.echo&&live.some(a=>dist(a,b.echo)<48)){
    effect(s,b.echo.x,b.echo.y,'heal',90,1);b.echo=null;b.shielded=false;b.clock=1.8;
+  }
+ }
+ if(s.index===9&&s.chapterOne){
+  const limits=SHIELDS[9].slice(1),center=s.map.boss;
+  if(!b.shielded&&b.dawnPhase<3&&b.hp<=b.max*limits[b.dawnPhase]+1e-7){
+   // Each shield asks for something the heroes already know: charge the sun stones, carry the lights, then stand in the
+   // sun circle together. Three more rescued guardians arrive every time.
+   b.dawnPhase++;b.shielded=true;b.clock=3.2;b.since=s.time;b.prisms=[];
+   if(b.dawnPhase===1)b.prisms=[-Math.PI/2,Math.PI*.17,Math.PI*.83].map((a,id)=>({x:center.x+Math.cos(a)*215,y:center.y+Math.sin(a)*205,id,lit:false,charge:0}));
+   if(b.dawnPhase===2){b.bowl={x:center.x,y:center.y+40};b.prisms=[Math.PI*.95,Math.PI*1.5,Math.PI*2.05].map((a,id)=>({x:center.x+Math.cos(a)*255,y:center.y+Math.sin(a)*245,id,lit:false,by:null}));}
+   if(b.dawnPhase===3){
+    // In the sun circle the king's shadow cannot reach anybody; only three small shadows come to look.
+    b.sun={x:center.x,y:center.y,r:118,fill:0};s.hazards=[];
+    for(let j=0;j<3;j++){const q=.5+j*Math.PI*2/3,x=center.x+Math.cos(q)*270,y=center.y+Math.sin(q)*270,e=enemy(s,x,y,2,false,2,0);Object.assign(e,{x,y,homeX:center.x,homeY:center.y,light:true,bonus:0,hp:24,max:24,attack:4,clock:2.2,sunGuest:true});s.foes.push(e);}
+   }
+   effect(s,b.x,b.y,'shield',145,1);
+  }
+  if(b.shielded){
+   if(b.sun){b.clock=3;b.sun.fill=Math.min(1,b.sun.fill+dt/5.2*live.filter(a=>dist(a,b.sun)<b.sun.r).length);}
+   else if(b.bowl)carryLights(s,b,h,p);
+   else for(const a of b.prisms)if(!a.lit&&live.some(v=>dist(v,a)<54)){a.charge=Math.min(1,a.charge+dt/.9);if(a.charge>=1-1e-7){a.lit=true;effect(s,a.x,a.y,'heal',90,1);}}
+   if(b.sun?b.sun.fill>=1:b.prisms.every(a=>a.lit)){const last=!!b.sun;b.shielded=false;b.sun=b.bowl=null;b.prisms=[];b.clock=2;for(const e of s.foes)if(e.sunGuest&&e.hp>0){e.hp=0;effect(s,e.x,e.y,'clear',50);}b.stun=Math.max(b.stun,last?2.2:.8);h.carry=null;if(p)p.carry=null;cheer(s,live,.35);effect(s,b.x,b.y,'dawn',last?320:160,1.2);}
   }
  }
  if(s.index===8&&s.chapterOne){
@@ -220,14 +262,7 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
    effect(s,b.x,b.y,'shield',145,1);
   }
   if(b.shielded){
-   // A star is picked up by touching it and travels with that hero to the moon bowl. Each twin carries one at a time,
-   // so two twins finish in half the walks. A hero who needs rest, or leaves, puts the star down where it is.
-   const people={host:h,twin:p};
-   for(const a of b.prisms){
-    if(a.lit)continue;let who=a.by&&people[a.by];if(a.by&&(!who||who.hp<=0||who.carry!==a.id)){if(who)who.carry=null;a.by=null;who=null;}
-    if(!who)for(const k of ['host','twin']){const q=people[k];if(q&&q.hp>0&&q.carry==null&&dist(q,a)<50){a.by=k;q.carry=a.id;who=q;effect(s,a.x,a.y,'heal',70,.7);break;}}
-    if(who){a.x=who.x;a.y=who.y;if(dist(who,b.bowl)<62){a.lit=true;a.by=null;who.carry=null;effect(s,b.bowl.x,b.bowl.y,'dawn',100,1);}}
-   }
+   carryLights(s,b,h,p);
    if(b.prisms.length&&b.prisms.every(a=>a.lit)){b.shielded=false;b.bowl=null;b.clock=1.8;h.carry=null;if(p)p.carry=null;effect(s,b.x,b.y,'dawn',150,1);}
   }
  }
@@ -293,7 +328,7 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
    if(b.prisms.length&&b.prisms.every(a=>a.lit)){b.shielded=false;b.clock=1.8;effect(s,b.x,b.y,'dawn',150,1);}
   }
  }
- if(s.chapterOne&&s.index===0&&b.hp<=b.max*.6&&!b.summoned){b.summoned=true;for(let j=0;j<2;j++){const e=enemy(s,b.x+(j?90:-90),b.y+105,0,false,2,1);e.x=b.x+(j?90:-90);e.y=b.y+105;e.homeX=e.x;e.homeY=e.y;s.foes.push(e);}}b.hitFlash=Math.max(0,b.hitFlash-dt);b.stun=Math.max(0,b.stun-dt);b.clock-=dt;if(b.stun<=0){const target=nearestHero(b),d=dist(b,target);if(!b.shielded&&d>115&&d<800){const v=unit(target.x-b.x,target.y-b.y),nx=b.x+v.x*(62+s.index*4)*dt,ny=b.y+v.y*(62+s.index*4)*dt;if(Math.hypot(nx-s.map.boss.x,ny-s.map.boss.y)<s.map.arenaRadius-55)move(s,b,nx,ny);}if(b.clock<=0&&d<740){s.hero=target;threat(s,b);s.hero=h;b.clock=Math.max(2.25,3.5-s.index*.12)*(b.hp<b.max/2?.82:1);}}}
+ if(s.chapterOne&&s.index===0&&b.hp<=b.max*.6&&!b.summoned){b.summoned=true;for(let j=0;j<2;j++){const e=enemy(s,b.x+(j?90:-90),b.y+105,0,false,2,1);e.x=b.x+(j?90:-90);e.y=b.y+105;e.homeX=e.x;e.homeY=e.y;s.foes.push(e);}}b.hitFlash=Math.max(0,b.hitFlash-dt);b.stun=Math.max(0,b.stun-dt);b.clock-=dt;if(b.stun<=0){const target=nearestHero(b),d=dist(b,target);if(!b.shielded&&d>115&&d<800){const v=unit(target.x-b.x,target.y-b.y),nx=b.x+v.x*(62+s.index*4)*dt,ny=b.y+v.y*(62+s.index*4)*dt;if(Math.hypot(nx-s.map.boss.x,ny-s.map.boss.y)<s.map.arenaRadius-55)move(s,b,nx,ny);}if(b.clock<=0&&d<740){s.hero=target;threat(s,b);s.hero=h;b.clock=(s.index>=8&&s.chapterOne?3:Math.max(2.25,3.5-s.index*.12))*(b.hp<b.max/2?.82:1);}}}
  for(const a of s.bolts){a.x+=a.vx*dt;a.y+=a.vy*dt;a.t-=dt;if(a.target&&a.target.hp>0&&hit(a,a.target,a.target===s.boss?55:28)){s.hero=a.owner||h;hurt(s,a.target,a.d);s.hero=h;a.t=0;}}
  s.bolts=s.bolts.filter(a=>a.t>0);
  for(const a of s.hazards){a.t-=dt;if(a.t<=0)for(const target of live)if(hazardHits(a,target)){s.hero=target;heroHurt(s,a.damage??(17+s.index*2));s.hero=h;}}

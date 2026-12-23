@@ -26,6 +26,12 @@ const words={
  helpStar:['Your twin has the last star. Keep safe!','Kembar membawa bintang terakhir. Jaga diri!','伙伴拿着最后一颗星星。注意安全！'],
  firefly:['Catch the glowing firefly','Tangkap kelip-kelip bercahaya','接住发光的萤火虫'],
  findWeaver:['Which one is real? Follow the golden thread!','Yang mana satu sebenar? Ikut benang emas!','哪一个是真的？跟着金色的线找！'],
+ seal:['Collect the shining dawn seal','Kumpul meterai fajar bersinar','收集发光的黎明印记'],
+ chargeSun:['Stand on a sun stone until its ring fills!','Berdiri di batu matahari sehingga cincinnya penuh!','站在太阳石上，直到圆环充满！'],
+ pickLight:['Pick up a dawn light!','Ambil cahaya fajar!','捡起黎明之光！'],
+ carryLight:['Carry the light to the dawn bowl!','Bawa cahaya ke mangkuk fajar!','把光带到黎明碗里！'],
+ helpLight:['Your twin has the last light. Keep safe!','Kembar membawa cahaya terakhir. Jaga diri!','伙伴拿着最后一道光。注意安全！'],
+ sunTogether:['Stand in the sun circle, together!','Berdiri di bulatan matahari, bersama-sama!','一起站进太阳圆圈里！'],
  warmth:['Collect the glowing warmth charm','Kumpul azimat haba bercahaya','收集发光的暖符'],
  iceGuard:['Defeat the ice guards to reveal warmth charms!','Kalahkan pengawal ais untuk dedahkan azimat haba!','击败冰霜守卫，找出暖符！'],
  thaw:['Collect all warmth charms to melt the ice shield!','Kumpul semua azimat haba untuk cairkan perisai ais!','收集全部暖符，融化冰盾！'],
@@ -66,8 +72,9 @@ export function missionGuide(s,ready=true){
  if(s.phase==='boss'){
   // The thread shows the answer. Only a hero who is still looking after a while also gets the guide lights.
   if(s.index===8&&s.boss.shielded&&s.boss.prisms?.length)return g('findWeaver',s.time-(s.boss.since||0)>9?s.boss.prisms.find(a=>a.real):null);
-  if(s.index===7&&s.boss.shielded&&s.boss.bowl){if(h.carry!=null)return g('carryStar',s.boss.bowl);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit&&!a.by));return a?g('pickStar',a):g('helpStar',s.boss.bowl);}
-  if(s.index===6&&s.boss.shielded){const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('chargeRune',a);}
+  if(s.index===9&&s.boss.shielded&&s.boss.sun)return g('sunTogether',s.boss.sun);
+  if((s.index===7||s.index===9)&&s.boss.shielded&&s.boss.bowl){const w=s.index===9?'Light':'Star';if(h.carry!=null)return g('carry'+w,s.boss.bowl);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit&&!a.by));return a?g('pick'+w,a):g('help'+w,s.boss.bowl);}
+  if((s.index===6||s.index===9)&&s.boss.shielded){const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g(s.index===9?'chargeSun':'chargeRune',a);}
   if(s.index===5&&s.boss.shielded){const e=nearest(h,s.foes.filter(e=>e.frostGuard&&e.hp>0));if(e)return g('iceGuard',e,distance(h,e)<HEROES[h.char].range+15?'attack':null);const a=nearest(h,s.boss.prisms.filter(a=>!a.lit));if(a)return g('thaw',a);}
   if(s.boss.shielded&&s.boss.prisms?.some(a=>!a.lit))return s.index===4?g('vent',nearest(h,s.boss.prisms.filter(a=>!a.lit))):g('prism',s.boss.prisms.find(a=>!a.lit));
   if(s.boss.shielded&&s.boss.echo)return g('echo',s.boss.echo);
@@ -81,7 +88,7 @@ export function missionGuide(s,ready=true){
  const c=local&&distance(h,local)<CAMP_RADIUS?local:shared&&shared.done<TRIALS_PER_CAMP?shared:local;
  if(!c)return g('boss',s.map.boss);
  if(distance(h,c)>=CAMP_RADIUS||!c.started)return g('camp',c);
- const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===8?'firefly':s.index===7?'star':s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
+ const rune=nearest(h,c.runes.filter(a=>!a.taken));if(rune)return g(s.index===9?'seal':s.index===8?'firefly':s.index===7?'star':s.index===6?'inscription':s.index===5?'warmth':s.index===4?'ember':s.index===3?'crystal':s.index===2?'water':s.index===1?'spore':'rune',rune);
  const e=nearest(h,c.foes.filter(e=>e.hp>0));if(e)return distance(h,e)<HEROES[h.char].range?g('attack',e,'attack'):g('monster',e);
  if(c.elapsed<60&&c.started&&s.expedition.credit>0)return g('wave');
  return g('walk',patrol(s,c,h));

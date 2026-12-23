@@ -119,6 +119,16 @@ t(id='saga-9',key=60,mode='minor',bpm=98,meter=4,swing=.1,room=2.4,form=['A','B'
   'B':dict(tune='B',lead=[('celesta',.30,.1,0,{'send':.5}),('flute',.12,-.2,0)],acc=[('arp','harp',.18,-.3,{'lo':52,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.30,0,{'pat':'two'}),('pad','strings',.07,0)],drums=[('shake',.07,.4,'x-x-x-x-')]),
   'A2':dict(tune='A',lead=[('clarinet',.27,-.1,0),('celesta',.14,.3,1)],acc=[('chop','harp',.12,.4,{'on':[1,1.5,3],'lo':58}),('bass','pizz',.42,0,{'pat':'walk'}),('pad','strings',.04,0)],drums=[('wood',.12,.45,'x..x..x.'),('brush',.13,-.2,'..x...x.'),('drop',.06,.5,'.......x')]),
   'B2':dict(tune='B',harm='B',lead=[('flute',.24,.05,0,{'send':.5}),('celesta',.14,-.3,1)],acc=[('arp','harp',.19,-.3,{'lo':52,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.10,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.09,.4,'x-x-x-x-')])})
+# Chapter 10, Heart of Dawn: the first steps of the main theme come back, slow and hopeful, and grow into a sunrise.
+t(id='saga-10',key=62,mode='major',bpm=92,meter=4,room=2.8,form=['A','B','A2','C'],
+ tunes={'A':"1 3 5:2 | 6:1.5 5:.5 3:2 | 4 6 5 3 | 2:3 - | 1 3 5 1^ | 7:1.5 6:.5 5:2 | 6 4 3 2 | 1:3 -",
+  'B':"6:1.5 7:.5 1^ 6 | 5:2 3:2 | 4 6 1^ 6 | 5:3 - | 6:1.5 7:.5 1^ 3^ | 2^:2 7:2 | 6 1^ 7 5 | 5:3 -",
+  'C':"1^:1.5 2^:.5 3^:2 | 2^:1.5 1^:.5 7:2 | 6:1.5 7:.5 1^ 6 | 5:3 3 | 4 6 1^ 2^ | 3^:2 1^:2 | 2^ 1^ 7 2^ | 1^:3 -"},
+ harm={'A':"1|6|4,1|5|1|3|4,5|1",'B':"6|1|4|1|6|5|4,5|1",'C':"1|5|6|1|4|1|5|1"},
+ parts={'A':dict(tune='A',lead=[('flute',.26,-.05,0,{'send':.5})],acc=[('arp','harp',.20,.3,{'lo':54,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.28,0,{'pat':'long'}),('pad','strings',.06,0)]),
+  'B':dict(tune='B',lead=[('horn',.21,-.2,0,{'send':.5}),('celesta',.13,.3,1)],acc=[('arp','harp',.20,.3,{'lo':54}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.09,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.08,.4,'x-x-x-x-')]),
+  'A2':dict(tune='A',lead=[('whistle',.25,-.1,1,{'send':.45}),('horn',.17,.2,0),('celesta',.10,.35,1)],acc=[('arp','uke',.15,.35,{'lo':57}),('bass','bass',.40,0,{'pat':'two'}),('pad','strings',.09,0)],drums=[('boom',.30,0,'x...x...'),('brush',.16,-.2,'..x...x.'),('shake',.13,.4,'x-x-x-x-')]),
+  'C':dict(tune='C',lead=[('horn',.24,-.2,-1,{'send':.5}),('flute',.20,.1,0,{'send':.5}),('bell',.07,.35,0)],acc=[('arp','harp',.21,.3,{'lo':54}),('bass','bass',.42,0,{'pat':'walk'}),('pad','strings',.13,0),('pad','choir',.06,0)],drums=[('boom',.36,0,'x...x.x.'),('brush',.20,-.2,'..x...x.'),('tamb',.13,.4,'x.x.x.x.')])})
 # Guardian battle: brave and quick, never scary.
 t(id='guardian',key=57,mode='minor',bpm=138,meter=4,room=1.5,form=['I','A','B','A2'],
  tunes={'I':"1:.5 1:.5 5 -:.5 5:.5 6 | 5:2 -:2 | 1:.5 1:.5 5 -:.5 6:.5 7 | 5:2 -:2",

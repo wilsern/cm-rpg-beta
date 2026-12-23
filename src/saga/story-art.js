@@ -3,6 +3,7 @@
 import {backdrop,storyActors} from './art.js';
 import {drawHeroMotion} from './motion-art.js';
 import {merchants} from './economy.js';
+import {friendSpots} from './realm-map.js';
 const W=1280,H=720,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
 // Where the camera looks and how close it is. The boss needs more room than two small friends.
 function shot(s,scene){
@@ -19,6 +20,10 @@ export function drawStory(c,s,scene,t){
  const art=storyActors(c,s,t),hero={...s.hero,motion:null,move:0,shield:0,inv:0},list=[];
  // The hero walks into the scene, then listens.
  const walk=ease(t/1.5),in_=walk<1;
+ // The last chapter: sleeping friends in the camps, and everybody at the sunrise.
+ const last=s.index===9;
+ if(last&&scene.kind==='camp')friendSpots(m).filter(a=>a.camp===scene.camp).forEach((a,j)=>{const x=m.camps[scene.camp].x+[-190,196,-116][j]+16,y=m.camps[scene.camp].y+[-52,-40,66][j];list.push({y,draw:()=>art.friend(a.chapter,x,y,t>3.4,.62)});});
+ if(last&&won){for(let j=0;j<9;j++){const q=(j-4)/4,x=m.boss.x-45+q*300,y=m.boss.y-62+Math.abs(q)*58-(j%2)*26;list.push({y:y-60,draw:()=>art.friend(j,x,y,true,.6)});}['luna','mimi','coco'].filter(k=>k!==s.hero.char).forEach((k,j)=>{const x=m.boss.x-228+j*350,y=m.boss.y+78-Math.abs(Math.sin(t*4+j*1.4+1))*13;list.push({y:m.boss.y+78,draw:()=>drawHeroMotion(c,{...hero,char:k,x,y,dir:'front45',face:j?-1:1,move:0},t)});});}
  if(boss){
   const b=m.boss,target={x:b.x-165,y:b.y+62};hero.x=target.x-(1-walk)*120;hero.y=target.y;hero.dir='side';hero.face=1;hero.move=in_?1:0;hero.walk=t;
   if(won&&!in_)hero.y-=Math.abs(Math.sin(t*4))*13;

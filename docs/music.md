@@ -11,7 +11,7 @@ are no music licences to keep.
 | island | Paradise Island | steel drums on the beach |
 | forest | World 2, Saga chapter list | magic waltz: celesta, harp, flute |
 | think | World 2 puzzle rooms | soft and slow |
-| saga-1 … saga-9 | Guardian Saga chapters, story pages, result page | one tune per chapter |
+| saga-1 … saga-10 | Guardian Saga chapters, story pages, result page | one tune per chapter |
 | guardian | Saga guardian battles | brave and quick |
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):

@@ -9,7 +9,7 @@ Beta only. `MAZE` in `realm-map.js` holds the clearings (ellipses), lanes, garde
   figures (`real`, `lit` = found), `boss.since` the start time. A hero within 56 px or any attack uncovers a figure.
   Dolls do no harm. After 9 seconds the guide lights point to the real one.
 - **Danger areas:** a ball of yarn at the hero (62 px), then woven threads around that spot with free floor between;
-  14 damage, shown at least 1.8 s before.
+  12 damage, shown at least 1.8 s before.
 - **Look:** `maze-art.js`. Maze, lanterns and the woven rug are painted once. Per frame: lamps
   of finished camps, 13 fireflies, doors, puffs, guardian, dolls, golden thread.
 - Tests: `tests/chapter-nine.mjs`, `tests/chapter-nine-journey.mjs`, `tests/e2e/chapter-nine.mjs`,

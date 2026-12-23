@@ -15,7 +15,7 @@ const spec=[
  {c:[[1110,390],[1890,1660],[2540,520]],hub:[2900,1120],boss:[3440,1450]},
  {c:[[1210,1700],[1850,440],[2500,1260]],hub:[3020,1010],boss:[3440,610]},
  {c:[[1180,480],[1740,1650],[2620,480]],hub:[2900,1650],boss:[3440,1080]},
- {c:[[1140,510],[1820,1080],[2440,1690]],hub:[2910,1070],boss:[3440,1070]}
+ {c:[[1140,510],[1820,1110],[2440,1690]],hub:[2890,1070],boss:[3440,1070]}
 ];
 export const MAP_NAMES=[
  ['Fern Glade','Lantern Wood','Moss Hollow'],
@@ -38,6 +38,11 @@ const SKY={
  lifts:[[{x:300,y:958},{x:868,y:352}],[{x:1492,y:1762},{x:1978,y:1838}]],
  blocks:[[960,1600,96,60,0],[1450,1560,88,56,1],[1600,330,96,60,1],[2098,330,88,56,0],[2640,1050,92,58,1],[2700,1420,92,58,0]]
 };
+// Chapter 10: the Heart Tree stands behind the second camp. The nine rescued guardians sleep beside the camps (three each)
+// and later cheer around the king's meadow. They are pictures only: nobody bumps into them.
+export const HEART_TREE={x:1820,y:775};
+export const friendSpots=m=>m.camps.flatMap((c,k)=>[[-238,-172],[238,-172],[-238,196]].map(([x,y],j)=>({chapter:k*3+j,camp:k,x:c.x+x,y:c.y+y})));
+export const cheerSpot=(m,k)=>{const a=Math.PI*(-.84+k*.21);return {x:m.boss.x+Math.cos(a)*322,y:m.boss.y+Math.sin(a)*382};};
 // Chapter 9: a garden maze. Clearings and lanes can be walked on; the hedges are solid. A hedge door opens for good when
 // its camp is finished: only a shortcut, every place can also be reached without it.
 const lane=(...p)=>p.slice(1).map((b,i)=>({a:pt(...p[i]),b:pt(...b),half:78}));
@@ -77,6 +82,7 @@ export function realmMap(index){
  // Seeded, chapter-specific placement means every map looks and plays differently.
  let seed=(index+1)*5197;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(let k=0;k<390&&blocks.length<44;k++){const x=200+rand()*3440,y=190+rand()*1780,w=78+rand()*170,h=58+rand()*110;if(clear(x,y,w,h))blocks.push([Math.round(x),Math.round(y),Math.round(w),Math.round(h),k%3]);}
+ if(index===9){blocks.push([HEART_TREE.x,HEART_TREE.y,250,104,'tree']);}
  // The river and ember stream are solid except on the three broad crossings.
  return {width:WORLD_W,height:WORLD_H,spawn,camps,hub,boss,arenaRadius:370,blocks,paths,springs,channel};
 }
@@ -88,6 +94,7 @@ export function cameraFor(hero){
  return {x:clamp(hero.x-VIEW_W/2,0,WORLD_W-VIEW_W),y:clamp(hero.y-VIEW_H/2,0,WORLD_H-VIEW_H)};
 }
 export function nextObjective(s){
+ if(s.phase==='boss'&&s.boss.shielded&&s.boss.sun)return s.boss.sun;
  if(s.phase==='boss'&&s.boss.shielded&&s.index===8)return s.map.boss;
  if(s.phase==='boss'&&s.boss.shielded)return s.boss.prisms?.find(a=>!a.lit)||s.boss.echo||s.foes.filter(e=>(e.moonGuard||e.frostGuard)&&e.hp>0).sort((a,b)=>distance(a,s.hero)-distance(b,s.hero))[0]||s.boss;
  if(s.phase==='approach'||s.phase==='boss')return s.boss;
