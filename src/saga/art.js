@@ -177,8 +177,17 @@ export function storyActors(c,s,t){return {
  merchant:a=>potionMerchant(c,a,t,true),charm:(x,y,r)=>charm(c,s.index,x,y,t,r),
  boss:(x,y,happy)=>{const time=s.time;s.time=t;actor(c,{...s.boss,x,y:y-(happy?Math.abs(Math.sin(t*2.6))*8:0),shielded:false,hitFlash:0,moving:false},s,true,false);s.time=time;}
 };}
+// Recoloured monsters are painted once and reused. A canvas filter on every monster in every frame cost about seven
+// times the drawing time of the rest of the picture (Chapter 6).
+const tints=new Map();
+function tinted(c,id,filter,x,y,size){
+ if(!filter||filter==='none')return sprite(c,'monsters',id,x,y,size);
+ const key=[id,filter,size,artRevision()].join('|');let cv=tints.get(key);
+ if(!cv){cv=document.createElement('canvas');cv.width=size*3;cv.height=Math.ceil(size*2.4);const k=cv.getContext('2d');k.scale(2,2);k.filter=filter;if(!sprite(k,'monsters',id,size*.75,size*1.1,size))return false;if(tints.size>24)tints.clear();tints.set(key,cv);}
+ c.drawImage(cv,x-size*.75,y-size*1.1,size*1.5,cv.height/2);return true;
+}
 function actor(c,e,s,boss=false,meter=true){const t=s.time,bob=e.moving?Math.abs(Math.sin((e.walk||0)*12))*9:Math.sin(t*(boss?2.7:5)+e.x*.02)*3,size=boss?148:e.elite?105:e.light?57:68,col=s.chapter.colors[2];oval(c,e.x,e.y+3,size*.31,size*.095,'#050c1770');
- if(boss){oval(c,e.x,e.y,72,25,col+'35');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,78,29,0,0,7);c.stroke();c.save();c.filter=['none','hue-rotate(20deg)','hue-rotate(120deg)','hue-rotate(185deg)','hue-rotate(300deg)','hue-rotate(160deg)','sepia(.55)','hue-rotate(70deg)','brightness(.72)','hue-rotate(330deg)'][s.index];if(s.index!==2&&s.index!==3&&s.index!==4&&s.index!==5&&s.index!==6)sprite(c,'monsters',s.chapter.monster,e.x,e.y-bob,size);c.restore();if(s.index===2)tideShell(c,e,bob,t);if(s.index===3)prismColossus(c,e,bob,t);if(s.index===4)emberHorn(c,e,bob,t);if(s.index===5)frostFang(c,e,bob,t);if(s.index===6)runeSentinel(c,e,bob,t);
+ if(boss){oval(c,e.x,e.y,72,25,col+'35');c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(e.x,e.y,78,29,0,0,7);c.stroke();const skin=['none','hue-rotate(20deg)','hue-rotate(120deg)','hue-rotate(185deg)','hue-rotate(300deg)','hue-rotate(160deg)','sepia(.55)','hue-rotate(70deg)','brightness(.72)','hue-rotate(330deg)'][s.index];if(s.index!==2&&s.index!==3&&s.index!==4&&s.index!==5&&s.index!==6)tinted(c,s.chapter.monster,skin,e.x,e.y-bob,size);if(s.index===2)tideShell(c,e,bob,t);if(s.index===3)prismColossus(c,e,bob,t);if(s.index===4)emberHorn(c,e,bob,t);if(s.index===5)frostFang(c,e,bob,t);if(s.index===6)runeSentinel(c,e,bob,t);
   if(s.index===1){
    // Crown silhouette, moon jewels and animated shield distinguish this guardian.
    c.save();c.translate(e.x,e.y-105-bob);c.fillStyle='#f4c879';c.strokeStyle='#704b85';c.lineWidth=4;c.beginPath();c.moveTo(-48,12);c.lineTo(-55,-26);c.lineTo(-24,-9);c.lineTo(0,-42);c.lineTo(24,-9);c.lineTo(55,-26);c.lineTo(48,12);c.closePath();c.fill();c.stroke();diamond(c,0,-10,13,'#ffe5f5');c.restore();
@@ -186,7 +195,7 @@ function actor(c,e,s,boss=false,meter=true){const t=s.time,bob=e.moving?Math.abs
   }
   // The ten guardians have their own rune/crown motifs and aura.
   for(let j=0;j<3+s.index%3;j++){const a=t*.5+j*Math.PI*2/(3+s.index%3);diamond(c,e.x+Math.cos(a)*68,e.y-77+Math.sin(a)*25,6+s.index%3,col);}
- }else{c.save();if(s.index===5)c.filter='saturate(.55) hue-rotate(165deg)';if(e.hitFlash>0)c.globalAlpha=.58+e.hitFlash*2;const lunge=e.wind>0?Math.sin(e.wind/.3*Math.PI)*7:0;if(!sprite(c,'monsters',s.chapter.monster,e.x+Math.sign(s.hero.x-e.x)*lunge,e.y-bob,size))oval(c,e.x,e.y-25,22,30,col);c.restore();}
+ }else{c.save();if(e.hitFlash>0)c.globalAlpha=.58+e.hitFlash*2;const lunge=e.wind>0?Math.sin(e.wind/.3*Math.PI)*7:0;if(!tinted(c,s.chapter.monster,s.index===5?'saturate(.55) hue-rotate(165deg)':'',e.x+Math.sign(s.hero.x-e.x)*lunge,e.y-bob,size))oval(c,e.x,e.y-25,22,30,col);c.restore();}
  if(meter)bar(c,e.x,e.y-size-9,boss?125:56,boss?10:7,e.hp/e.max,boss?'#ffb259':'#a3dc83');
 }
 export function drawRun(c,s,g=null,route=[]){

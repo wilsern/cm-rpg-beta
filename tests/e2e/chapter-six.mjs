@@ -67,5 +67,8 @@ try{
  await page.click('[data-act="sagaInfo"][data-arg="5"]');await enterRealm(page);
  await page.evaluate(()=>{window.__cmrpg.G.playing=false;window.__cmrpg.bedtime.bedTick(()=>{});});
  await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>window.__cmrpg.G.store.players[0].saga?.cleared||0),5);
+ // Recolouring a monster is slow: it is done once per kind and size, never again in every frame.
+ const filters=await page.evaluate(async()=>{const E=await import('/src/saga/engine.js'),A=await import('/src/saga/art.js'),proto=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(proto,'filter');const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d'),s=E.createRun(5,'mimi',null,{chapterOne:true}),m=s.map.camps[0];s.hero.x=m.x;s.hero.y=m.y+40;for(let k=0;k<20;k++)E.step(s,.05);let n=0;Object.defineProperty(proto,'filter',{...d,set(v){n++;d.set.call(this,v);}});try{for(let k=0;k<5;k++)A.drawRun(x,s,null,[]);const first=n;for(let k=0;k<30;k++)A.drawRun(x,s,null,[]);return {foes:s.foes.length,first,later:n-first};}finally{Object.defineProperty(proto,'filter',d);}});
+ assert(filters.foes>0);assert.equal(filters.later,0,'no canvas filter while playing '+JSON.stringify(filters));
  assert.deepEqual(errors,[]);console.log('PASS Chapter 6 browser (mission guide, spoken instruction invocation): 10 chapter tiles and locks, chapter preview, game canvas, follow camera and paused journal overview, restored checkpoints, attack and spell motion, joystick, four attack controls, MP consumption and cooldown, exit back to existing map, no accidental progress');
 }catch(e){console.error(e);process.exitCode=1}finally{await browser.close();server.close();}

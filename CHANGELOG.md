@@ -14,6 +14,7 @@
 - Chapter 7: one road ran along the deep canal, where nobody can walk. It now lies beside it.
 - Chapter 7: camps 2 and 3 were told to "enter the shattered court", which is camp 1.
 - Chapter 7: danger areas are red like the other guardians' (they were purple while the guide says red).
+- Chapter 6: every ice monster was recoloured again in every frame, which took about seven times the drawing time of the rest of the picture. Colours are now made once (desktop measurement: 15.5 → 2.2 ms a frame). Same for the Spore Crown in Chapter 2.
 - All chapters: the camp counter (1/5) is under the camp, no longer behind the merchant.
 
 ### Not changed
