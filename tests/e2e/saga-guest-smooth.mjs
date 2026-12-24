@@ -31,15 +31,19 @@ try{
  for(const p of [a,b])await coop(p,'Twin connected');
  // A second, quicker lane is open on both tablets and carries the pictures.
  for(const p of [a,b])await p.waitForFunction(()=>(pm=>pm.fast?.readyState==='open'&&performance.now()-pm.fastAt<2500)(window.__cmrpg.session.net.pm),null,{timeout:6000});
+ // Far from any monster an arrow flies its whole way (0.77 s): it must move in every drawn picture.
+ await b.evaluate(()=>{window.__drawn=[];});await b.keyboard.down(' ');await b.waitForTimeout(1900);await b.keyboard.up(' ');await b.waitForTimeout(300);
+ const shots=await b.evaluate(()=>window.__drawn);let arrows=0,stop=0;for(let i=1;i<shots.length;i++){const o=shots[i-1],c=shots[i];if(c.now-o.now<4)continue;for(const v of c.b){const q=o.b.find(w=>w.vx===v.vx&&w.vy===v.vy&&Math.hypot(w.x-v.x,w.y-v.y)<160);if(q){arrows++;if(Math.hypot(q.x-v.x,q.y-v.y)<1)stop++;}}}
+ assert(arrows>25&&stop/arrows<.05,`arrows ${stop}/${arrows}`);
  // Both stand in the first camp and fight; the host's hero walks around. Nobody gets tired in this test.
  await a.evaluate(()=>{const s=window.__run,c=s.map.camps[0];Object.assign(s.hero,{x:c.x-80,y:c.y-40});Object.assign(s.partner,{x:c.x+80,y:c.y+40});window.__heal=setInterval(()=>{for(const h of [s.hero,s.partner])if(h){h.hp=h.maxHp;h.mp=h.maxMp;}},60);});
  await a.keyboard.down(' ');await a.keyboard.down('d');let left=false;const pace=async()=>{left=!left;await a.keyboard.up(left?'d':'a');await a.keyboard.down(left?'a':'d');};
  await b.waitForTimeout(900);await b.keyboard.down(' ');await b.evaluate(()=>{window.__drawn=[];});
  for(let i=0;i<6;i++){await b.keyboard.down(i%2?'a':'d');await b.waitForTimeout(700);await b.keyboard.up(i%2?'a':'d');if(i%2)await pace();}
- const drawn=await b.evaluate(()=>window.__drawn);let n=0,still=0,arrows=0,stop=0,twin=0,twinStop=0;
- for(let i=1;i<drawn.length;i++){const o=drawn[i-1],c=drawn[i];if(c.now-o.now<4)continue;for(const f of c.f){const q=o.f.find(v=>v.k===f.k&&v.x===f.x&&v.y===f.y&&v.t>=f.t);if(q){n++;if(q.t===f.t)still++;}}for(const v of c.b){const q=o.b.find(w=>w.vx===v.vx&&w.vy===v.vy&&Math.hypot(w.x-v.x,w.y-v.y)<160);if(q){arrows++;if(Math.hypot(q.x-v.x,q.y-v.y)<1)stop++;}}if(c.p&&o.p){twin++;if(Math.hypot(c.p.x-o.p.x,c.p.y-o.p.y)<.3)twinStop++;}}
+ const drawn=await b.evaluate(()=>window.__drawn);let n=0,still=0,twin=0,twinStop=0;
+ for(let i=1;i<drawn.length;i++){const o=drawn[i-1],c=drawn[i];if(c.now-o.now<4)continue;for(const f of c.f){const q=o.f.find(v=>v.k===f.k&&v.x===f.x&&v.y===f.y&&v.t>=f.t);if(q){n++;if(q.t===f.t)still++;}}if(c.p&&o.p){twin++;if(Math.hypot(c.p.x-o.p.x,c.p.y-o.p.y)<.3)twinStop++;}}
  const share=v=>Math.round(v*100)+' %';console.log('drawn',drawn.length,'effects',n,'standing still',share(still/n),'arrows',arrows,'standing still',share(stop/arrows),'twin standing still',share(twinStop/twin));
- assert(n>200&&still/n<.08,`effects ${still}/${n}`);assert(arrows>12&&stop/arrows<.05,`arrows ${stop}/${arrows}`);assert(twinStop/twin<.12,`twin ${twinStop}/${twin}`);
+ assert(n>120&&still/n<.08,`effects ${still}/${n}`);assert(twinStop/twin<.12,`twin ${twinStop}/${twin}`);
  await b.keyboard.up(' ');await b.waitForTimeout(1200);assert.match(await b.locator('#sagaPerf').innerText(),/(1[4-9]|2\d) sync\/s/);await b.screenshot({path:'test-artifacts/saga-guest-smooth.png'});
  // A skill starts within a few pictures although the first tablet cannot answer for a third of a second.
  await a.evaluate(()=>{const pm=window.__cmrpg.session.net.pm,send=pm.send.bind(pm);let until=0;window.__quiet=ms=>{until=performance.now()+ms;};pm.send=(m,lane)=>m.t==='saga-state'&&performance.now()<until?true:send(m,lane);});

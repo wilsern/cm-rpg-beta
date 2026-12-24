@@ -12,8 +12,8 @@ const SNAP=170,KEEP=1.5;        // a bigger mistake than this is a star lift or 
 const still={x:0,y:0,attack:false};
 const copy=o=>o&&typeof o==='object'?Array.isArray(o)?o.map(copy):Object.fromEntries(Object.entries(o).map(([k,v])=>[k,copy(v)])):o;
 export function createGuestView(){
- let run,recs,play,offsets,offset,delay,lastAt,lastNow,me,fix,far,clock,log,starts,acts,ended;
- function reset(id=null){run=id;recs=[];play=null;offsets=[];offset=null;delay=.07;lastAt=lastNow=null;me=null;fix={x:0,y:0};far=0;clock=0;log=[];starts=new Map();acts=[];ended=null;}
+ let run,recs,play,offsets,offset,delay,lastAt,lastNow,me,fix,pull,far,clock,log,starts,acts,ended;
+ function reset(id=null){run=id;recs=[];play=null;offsets=[];offset=null;delay=.07;lastAt=lastNow=null;me=null;fix={x:0,y:0};pull={x:0,y:0};far=0;clock=0;log=[];starts=new Map();acts=[];ended=null;}
  reset();
  // ── the own hero ────────────────────────────────────────────────────────────────────────────────────────────────
  // The monsters the own hero can aim at: copies, so a predicted hit never touches the received state. They are updated in
@@ -38,7 +38,7 @@ export function createGuestView(){
  }
  function correct(s,ack){
   world(s);const real=replay(s,ack),h=me.hero;
-  if(!h||h.char!==real.char||(h.hp<=0)!==(real.hp<=0)||gap(real,h)>SNAP){me.hero=real;fix={x:0,y:0};far=0;if(real.motion)real.motion.target=null;return;}
+  if(!h||h.char!==real.char||(h.hp<=0)!==(real.hp<=0)||gap(real,h)>SNAP){me.hero=real;fix={x:0,y:0};far=0;pull={x:0,y:0};if(real.motion)real.motion.target=null;return;}
   fix={x:real.x-h.x,y:real.y-h.y};
   const {x,y,walk,dir,face,aim,motion,dash,move,...truth}=real,mine=h.motion;Object.assign(h,truth);
   // Swings: keep the one on the screen when the first tablet shows the same one, or cannot have seen it yet.
@@ -50,11 +50,14 @@ export function createGuestView(){
   const h=me.hero,cmd=live?input:still,before=h.motion;me.time+=dt;stepHero(me,dt,cmd,h);flyBolts(me,dt);fadeFx(me,dt);
   if(before&&!h.motion)ended={kind:before.kind,at:clock+dt};
   clock+=dt;log.push({end:clock,dt,input:{x:cmd.x,y:cmd.y,attack:cmd.attack},acts});acts=[];while(log.length&&log[0].end<clock-KEEP)log.shift();
-  // Bring the hero to the right place gently: a few pixels are never visible, a wrong turn takes a quarter of a second.
+  // Bring the hero to the right place gently: up to 30 pixels at a quarter of its own speed, which nobody notices while the
+  // whole picture moves with the hero; a bigger mistake quicker. The pull itself starts and ends softly.
   const off=Math.hypot(fix.x,fix.y);far=off>45?far+dt:0;
   if(far>.6){h.x+=fix.x;h.y+=fix.y;fix={x:0,y:0};far=0;return;}
-  if(off<(h.move?.2:2.5))return;
-  const f=1-Math.exp(-dt*clamp(5+off/12,5,14)),dx=fix.x*f,dy=fix.y*f;
+  const want=off<(h.move?.2:2.5)?0:off<30?Math.min(off*6,60):60+(off-30)*10,q=1-Math.exp(-dt*12);
+  pull.x+=((off?fix.x/off*want:0)-pull.x)*q;pull.y+=((off?fix.y/off*want:0)-pull.y)*q;
+  const step=Math.hypot(pull.x,pull.y)*dt;if(!want&&step<.05)return;
+  const f=dt*Math.min(1,off/(step||1)),dx=pull.x*f,dy=pull.y*f;
   if(!isBlocked(me,h.x+dx,h.y,18,true)){h.x+=dx;fix.x-=dx;}if(!isBlocked(me,h.x,h.y+dy,18,true)){h.y+=dy;fix.y-=dy;}
  }
  // ── everybody else ──────────────────────────────────────────────────────────────────────────────────────────────

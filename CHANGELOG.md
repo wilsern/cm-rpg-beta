@@ -15,8 +15,8 @@
 
   | What the joining child sees | home Wi-Fi before | now | busy Wi-Fi before | now |
   |---|---|---|---|---|
-  | jerks of the own hero, per minute | 114 | 10 | 361 | 31 |
-  | a skill is shown after | 110 ms | 5 ms | 170 ms | 4 ms |
+  | jerks of the own hero, per minute | 114 | 0 | 361 | 7 |
+  | a skill is shown after | 110 ms | 7 ms | 170 ms | 6 ms |
   | frames in which arrows stand still | 77 % | 0 % | 78 % | 0 % |
   | frames in which effects stand still | 88 % | 0 % | 89 % | 0 % |
   | unevenness of the twin (px/s) | 80 | 12 | 88 | 12 |
