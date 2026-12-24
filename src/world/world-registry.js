@@ -19,7 +19,7 @@ export const REGIONS = [
 ];
 
 // World 3 is released chapter by chapter. In the beta it is open for testing, like World 2; in the live game it follows World 2.
-export const W3_READY = 1, W3_CHAPTERS = 10;
+export const W3_READY = 2, W3_CHAPTERS = 10;
 export const world3Done = p => { const done = p?.w3?.story?.done; return Array.isArray(done) ? Array.from({ length: W3_CHAPTERS }, (_, i) => `w03.c${String(i + 1).padStart(2, '0')}`).filter(c => done.includes(c)).length : 0; };
 export const world3Unlocked = p => BUILD.betaDirectWorld3 === true || (world2Complete(p) && sagaProgress(p) >= CHAPTERS.length);
 const kingdomDone = p => (p.round || 1) > 1 && paradiseComplete(p);

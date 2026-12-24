@@ -1,6 +1,6 @@
 # World 3, Chapter 2 Whispering Dunes: beta test
 
-Version 2.27.0-world3-ch2-beta.1. World Map → Ancient Desert. Chapter 2 opens for learning once Chapter 1 is finished, and its
+Version 2.27.0-world3-ch2-beta.2. World Map → Ancient Desert. Chapter 2 opens for learning once Chapter 1 is finished, and its
 story once the three lessons are mastered. Chapters 3 to 10 stay locked and say "Coming soon".
 
 Approved by the owner on 24 December 2026: the 60 questions, the story, map, missions, boss and rewards, and the costumes of the
@@ -29,7 +29,7 @@ three teachers.
 
 ## Test list for the two tablets
 
-1. Reload both tablets. The Parent Panel shows 2.27.0-world3-ch2-beta.1 on both.
+1. Reload both tablets. The Parent Panel shows 2.27.0-world3-ch2-beta.2 on both.
 2. Coins, pets, equipment, the Guardian Saga and Chapter 1 are as before.
 3. In a Chapter 1 lesson Luna is the teacher. In a Malay lesson it is Mimi.
 4. Is the Malay reading voice there, and do you like how it says *bola*, *kucing*, *baju*, *kereta*?

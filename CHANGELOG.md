@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.27.0-world3-ch2-beta.1 (2026-12-24)
+## 2.27.0-world3-ch2-beta.2 (2026-12-24)
 - New: World 3, Chapter 2 Whispering Dunes, for testing. Four Malay lessons (three open the story), paw prints with first
   letters, three wind stones with syllables, the sand golem who has lost his name, a hidden cave, stars, gold, Wind Boots and
   Bayu the desert fox. Chapters 3 to 10 stay locked and say "Coming soon".

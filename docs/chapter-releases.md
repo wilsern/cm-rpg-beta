@@ -29,5 +29,5 @@ worlds.
 | Chapter | Proposal | Beta | Tablets | Live |
 |---|---|---|---|---|
 | World 3, 1 Sunrise Gate | approved 24 Dec 2026 | 2.26.0-world3-ch1-beta.1 | waiting for the owner | not yet |
-| World 3, 2 Whispering Dunes | approved 24 Dec 2026 | 2.27.0-world3-ch2-beta.1 | waiting for the owner | not yet |
+| World 3, 2 Whispering Dunes | approved 24 Dec 2026 | 2.27.0-world3-ch2-beta.2 | waiting for the owner | not yet |
 | World 3, 3–10 | lessons drafted, not approved | – | – | – |
