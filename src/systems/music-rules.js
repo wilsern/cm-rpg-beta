@@ -8,6 +8,7 @@ const PLACES = { forest: 'kingdom', island: 'island', world2: 'forest' };
 // scene: { stop, playing, area, room, saga: { chapter, boss, mute } | null } -> track id, or null for silence
 export function pickTrack(scene, settings, guest = false) {
   if (scene.stop || settings.music === false || guest && settings.musicHost !== false) return null;
+  if (scene.world3) return TRACKS[scene.world3] ? scene.world3 : 'theme';
   if (!scene.playing) return 'theme';
   if (scene.saga) return scene.saga.mute ? null : scene.saga.boss ? 'guardian' : TRACKS['saga-' + (scene.saga.chapter + 1)] ? 'saga-' + (scene.saga.chapter + 1) : 'forest';
   return scene.room ? 'think' : PLACES[scene.area] || 'theme';

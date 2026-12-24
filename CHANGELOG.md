@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.26.0-world3-ch1-beta.1 (2026-12-24)
+- New: World 3 Ancient Desert, Chapter 1 Sunrise Gate, for testing. World Map → Ancient Desert. Four maths lessons in Mandarin
+  (three open the gate), three missions, a hidden chest, a stone guardian who is calmed, stars, gold, compass and baby camel.
+- Chapters 2 to 10 are locked and say "Coming soon". From now on chapters are released one by one (docs/chapter-releases.md).
+- Two tablets: whoever is in the chapter at the same time plays together. If one stops, the other goes on alone.
+- Worlds 1 and 2, the Guardian Saga and all saves are unchanged. World 3 keeps its own part of the save (`w3`).
+- Still to come: the connection to the Parent Panel, own desert music, and the baby camel outside World 3.
+
 ## 2.25.0-smooth-twin-beta.1 (2026-12-24)
 - Guardian Saga is smoother for the joining player. Walking, turning, attacks and skills of the own hero start in the next
   drawn frame instead of after the trip to the first tablet and back. Arrows, magic and hit effects move in every frame

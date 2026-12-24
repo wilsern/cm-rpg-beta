@@ -4,6 +4,8 @@ A learning RPG for two children on two Android tablets. Fight monsters by answer
 
 This repository is the standalone version of the game that started as a Claude artifact (V1). You own all of it: plain HTML, CSS and JavaScript ES modules, with no build step and no outside services at runtime.
 
+**Releases:** from World 3 on chapter by chapter, beta first, live only after the owner's approval. See [docs/chapter-releases.md](docs/chapter-releases.md).
+
 ## Status: Milestones 1–4 built; real 3D heroes added (beta 2.12.0)
 
 | Milestone | What it brings | Status |

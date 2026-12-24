@@ -10,20 +10,21 @@ import { netTick } from '../net/session.js';
 import { bedTick, isSleeping } from '../systems/bedtime.js';
 import { keepAwake } from '../systems/wake-lock.js';
 import { musicTick } from '../systems/music.js';
+import { inWorld3, closeWorld3 } from '../world3-door.js';
 import { openMenu } from '../ui/hero-select.js';
 
 let last = 0, slow = 0, running = false, raf = 0;
 export function slowTick() {
   bossHud(); if (G.foe) bhud();
-  bedTick(openMenu); musicTick();
-  keepAwake(G.playing && !G.menu && !isSleeping());   // the screen may sleep in menus
+  bedTick(openMenu); if (isSleeping()) closeWorld3(); musicTick();
+  keepAwake((G.playing || inWorld3()) && !G.menu && !isSleeping());   // the screen may sleep in menus
 }
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   update(dt); netTick(dt);
-  // The World Map and the opaque full-screen Saga arena cover everything; the arena has its own animation loop. Do not also
+  // The World Map, World 3 and the opaque full-screen Saga arena cover everything; the arena has its own animation loop. Do not also
   // draw the hidden forest canvas on every frame; keep networking and safety ticks.
-  const covered = G.mode === 'modal' && (G.area === 'world2' && document.getElementById('sagaArena') || document.getElementById('worldMap'));
+  const covered = G.mode === 'modal' && (G.area === 'world2' && document.getElementById('sagaArena') || document.getElementById('worldMap') || inWorld3());
   if (!covered) draw();
   tickTimer(); if (!covered && G.foe) drawPortrait();
   slow += dt; if (slow > .5) { slow = 0; slowTick(); }

@@ -11,6 +11,7 @@ import { layout, worldStatus, canEnter, worldOf } from '../world/world-registry.
 import { openModal } from './dialogs.js';
 import { onAct } from './actions.js';
 import { play, openMenu } from './hero-select.js';
+import { enterWorld3 } from '../world3-door.js';
 
 const LOCK = '<svg class="wm-lock" viewBox="0 0 32 36" aria-hidden="true"><path d="M8 16v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#b9801f" stroke-width="5"/><path d="M8 16v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><rect x="3" y="15" width="26" height="19" rx="4" fill="#f3b93f" stroke="#8a5a12" stroke-width="2"/><path d="M5 18h22" stroke="#ffe9a8" stroke-width="2"/><circle cx="16" cy="23" r="3" fill="#6b430c"/><path d="M16 24v6" stroke="#6b430c" stroke-width="3" stroke-linecap="round"/></svg>';
 const CHECK = '<svg class="wm-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffd86b" stroke="#8a5a12" stroke-width="1.6"/><path d="M6.5 12.5l3.6 3.7L17.5 8.4" fill="none" stroke="#1f5a34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -117,5 +118,5 @@ onAct('wmBack', back);
 onAct('wmEnter', arg => {
   const [id, area] = String(arg).split(','), w = map?.worlds.find(a => a.id === id);
   if (!alive() || !canEnter(w, player(), area)) return;   // checked again here: a button is never the only lock
-  const i = hero; leave(); play(i, area);
+  const i = hero; leave(); if (area === 'desert') enterWorld3(i, () => openWorldMap(i)); else play(i, area);
 });

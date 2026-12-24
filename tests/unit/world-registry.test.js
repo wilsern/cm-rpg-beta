@@ -9,10 +9,15 @@ test('world map: five worlds in order, texts exist, signs and roads lie inside t
   for (const w of WORLDS) { ok(zh[w.name], w.id); const r = REGIONS.find(a => a.id === w.region); ok(w.x > 0 && w.x < r.w && w.y > 0 && w.y < r.h); }
   for (const r of ROUTES) { ok(WORLDS.some(w => w.id === r.from)); ok(r.to === null || WORLDS.some(w => w.id === r.to)); const g = REGIONS.find(a => a.id === r.region); ok(r.points.length > 1 && r.points.every(([x, y]) => x > 0 && x < g.w && y > 0 && y < g.h)); }
 });
-test('world map: worlds 3 to 5 can never be entered, whatever the save says', () => {
-  const p = newPlayer('A', '#fff', 'luna'); p.stage = 5; p.round = 9; p.area = 'desert'; p.saga = { cleared: 10 };
-  for (const id of ['desert', 'frozen', 'celestial']) { const w = WORLDS.find(a => a.id === id); eq(worldStatus(w, p), 'soon'); for (const a of ['forest', 'island', 'world2', id, undefined]) ok(!canEnter(w, p, a)); }
+test('world map: worlds 4 and 5 can never be entered, whatever the save says', () => {
+  const p = newPlayer('A', '#fff', 'luna'); p.stage = 5; p.round = 9; p.area = 'frozen'; p.saga = { cleared: 10 };
+  for (const id of ['frozen', 'celestial']) { const w = WORLDS.find(a => a.id === id); eq(worldStatus(w, p), 'soon'); for (const a of ['forest', 'island', 'world2', id, undefined]) ok(!canEnter(w, p, a)); }
   ok(!canEnter(null, p, 'forest')); eq(worldOf(p).id, 'kingdom');
+});
+test('world map: world 3 opens in the beta, follows World 2 in the live game, and is never "finished" before ten chapters', () => {
+  const w = WORLDS.find(a => a.id === 'desert'), p = newPlayer('A', '#fff', 'luna'), open = BUILD.betaDirectWorld3 === true;
+  eq(worldStatus(w, p), open ? 'open' : 'locked'); eq(canEnter(w, p, 'desert'), open); ok(!canEnter(w, p, 'forest')); ok(!canEnter(w, p, 'world2'));
+  p.w3 = { story: { done: ['w03.c01', 'w03.c01.m01'] } }; eq(w.state(p).args, { c: 1, r: 1, t: 10 }); p.w3 = 'broken'; eq(w.state(p).args.c, 0); ok(worldStatus(w, p) !== 'done');
 });
 test('world map: worlds 1 and 2 follow the existing rules', () => {
   const [one, two] = WORLDS, p = newPlayer('A', '#fff', 'luna');

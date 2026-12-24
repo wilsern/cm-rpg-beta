@@ -11,12 +11,17 @@ import { STAGE_COUNT } from './stages.js';
 import { complete as paradiseComplete } from './mission.js';
 import { world2Unlocked, world2Complete, world2State, W2_STAGES } from './world2-mission.js';
 import { sagaProgress, CHAPTERS } from '../saga/chapters.js';
+import { BUILD } from '../app/build.js';
 
 // Artwork, left to right. `ahead` is where the road leaves the picture.
 export const REGIONS = [
   { id: 'twin-seas', art: 'assets/worldmap/region-1.webp', w: 1672, h: 941, ahead: { x: 1478, y: 262 } },
 ];
 
+// World 3 is released chapter by chapter. In the beta it is open for testing, like World 2; in the live game it follows World 2.
+export const W3_READY = 1, W3_CHAPTERS = 10;
+export const world3Done = p => { const done = p?.w3?.story?.done; return Array.isArray(done) ? Array.from({ length: W3_CHAPTERS }, (_, i) => `w03.c${String(i + 1).padStart(2, '0')}`).filter(c => done.includes(c)).length : 0; };
+export const world3Unlocked = p => BUILD.betaDirectWorld3 === true || (world2Complete(p) && sagaProgress(p) >= CHAPTERS.length);
 const kingdomDone = p => (p.round || 1) > 1 && paradiseComplete(p);
 // places: what the Enter buttons do. `area` is an area of world/areas.js; `open(p)` uses the game's own rules.
 export const WORLDS = [
@@ -28,7 +33,10 @@ export const WORLDS = [
     unlocked: p => world2Unlocked(p), locked: 'wm.forestLocked', done: p => world2Complete(p) && sagaProgress(p) >= CHAPTERS.length,
     state: p => ({ key: 'wm.forest', args: { m: world2State(p).stage, n: W2_STAGES.length, c: sagaProgress(p), t: CHAPTERS.length } }),
     places: [{ area: 'world2', label: 'world.forest', open: p => world2Unlocked(p) }] },
-  { id: 'desert', name: 'world.desert', region: 'twin-seas', x: 832, y: 676, status: 'soon' },
+  { id: 'desert', name: 'world.desert', region: 'twin-seas', x: 832, y: 676, status: 'open',
+    unlocked: p => world3Unlocked(p), locked: 'wm.desertLocked', done: p => world3Done(p) >= W3_CHAPTERS,
+    state: p => ({ key: 'wm.desert', args: { c: world3Done(p), r: W3_READY, t: W3_CHAPTERS } }),
+    places: [{ area: 'desert', label: 'world.desert', open: p => world3Unlocked(p) }] },
   { id: 'frozen', name: 'world.frozen', region: 'twin-seas', x: 1062, y: 366, status: 'soon' },
   { id: 'celestial', name: 'world.celestial', region: 'twin-seas', x: 1366, y: 650, status: 'soon' },
 ];

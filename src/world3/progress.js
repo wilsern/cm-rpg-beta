@@ -1,0 +1,37 @@
+// What happens to a child's record when a question is answered, a revision round is finished or a mission is done.
+// Rules only. Every function takes the player and returns a new one; the caller writes it in one commit, so an answer, its
+// proof and its reward are saved together or not at all.
+import { cleanRecord, applyAnswer, lessonDone, editionOf, chapterState, missing } from './learn/mastery.js';
+import { cleanW3, note, answerItem, storyItem, earn, owns } from './cloud/w3save.js';
+import { STARS, GOLD, chapterReward, kindOf, revisionStep } from './earn/rewards.js';
+
+const paid = (w3, source) => [...w3.ledger, ...w3.wait].some(e => e[0] === source);
+// Gold and stars for one reason, once for ever.
+function pay(player, source, stars, gold) { if (paid(cleanW3(player.w3), source)) return { player, gold: 0, stars: 0 }; const p = earn(player, source, stars); return { player: { ...p, gold: (p.gold | 0) + gold }, gold, stars }; }
+const total = list => list.reduce((o, x) => ({ player: x.player, gold: o.gold + x.gold, stars: o.stars + x.stars }));
+const payAll = (player, reasons) => { let last = { player, gold: 0, stars: 0 }; const all = []; for (const [s, st, g] of reasons) { last = pay(last.player, s, st, g); all.push(last); } return all.length ? total(all) : last; };
+
+export function answer(player, lesson, questionId, given, now, newId) {
+  const w3 = cleanW3(player.w3), q = lesson.questions.find(x => x.id === questionId), r = applyAnswer(lesson, cleanRecord(lesson, w3.learn[lesson.id]), questionId, given, now); if (r.error) return { player, ...r };
+  let p = note({ ...player, w3: { ...w3, learn: { ...w3.learn, [lesson.id]: r.record } } }, answerItem(q, editionOf(lesson, q.concept), given, now, r.right), newId), reward = { gold: 0, stars: 0 };
+  if (r.mastered) { const x = payAll(p, [['lesson:' + lesson.id, STARS.lesson, GOLD.lesson], ['mastery:' + lesson.id, STARS.mastery, GOLD.mastery]]); p = x.player; reward = x; }
+  return { ...r, player: p, reward: { gold: reward.gold, stars: reward.stars } };
+}
+// Learn & Earn: only lessons that are already mastered, and never needed for the story.
+export function revise(player, lesson, questionId, given, now, newId) {
+  const w3 = cleanW3(player.w3), rec = cleanRecord(lesson, w3.learn[lesson.id]), q = lesson.questions.find(x => x.id === questionId); if (!q || !lessonDone(lesson, rec)) return { player, error: 'not learned yet' };
+  const r = applyAnswer(lesson, rec, questionId, given, now), step = revisionStep(w3.today, questionId, r.right, now, w3.rounds);
+  let p = note({ ...player, w3: { ...w3, today: step.today, learn: { ...w3.learn, [lesson.id]: r.record } } }, answerItem(q, editionOf(lesson, q.concept), given, now, r.right, true), newId); const x = payAll(p, step.pay.map(s => [s, STARS.revise, GOLD.revise]));
+  return { ...r, player: x.player, reward: { gold: x.gold, stars: x.stars }, left: step.left, inRound: step.today.right.length % 5 };
+}
+// Missions and chapters. The gate is checked here again, not only on the map: nothing can be finished in a closed chapter.
+export function finish(player, ref, world, now, newId) {
+  const w3 = cleanW3(player.w3), done = new Set(w3.story.done), ch = world.chapters.findIndex(c => ref.startsWith(c.id)), c = world.chapters[ch]; if (!c) return { player, error: 'unknown' };
+  const cleared = world.chapters.findIndex(x => !done.has(x.id)), state = chapterState(ch, world.chapters, world.lessons, w3.learn, cleared < 0 ? world.chapters.length : cleared), m = c.missions.map(k => `${c.id}.m${String(k).padStart(2, '0')}`), first = m.find(x => !done.has(x));
+  if (state !== 'story' && state !== 'finished') return { player, error: state, missing: missing(c, world.lessons, w3.learn) };
+  const extra = c.extra.some(k => ref === `${c.id}.m${String(k).padStart(2, '0')}`); if (!done.has(ref) && (ref === c.id ? !!first : !extra && ref !== first)) return { player, error: 'order' };
+  if (done.has(ref)) return { player, reward: { gold: 0, stars: 0 }, items: [], again: true };
+  const kind = kindOf(ref), items = kind === 'chapter' ? chapterReward(ref) : []; let next = { ...player, w3: { ...w3, story: { ...w3.story, done: [...done, ref].sort() }, own: { ...w3.own, ...Object.fromEntries(items.map(i => [i, [...new Set([...(w3.own[i] ?? []), 'story'])].sort()])) } } };
+  const x = payAll(note(next, storyItem(ref, now), newId), [[`${kind}:${ref}`, STARS[kind], GOLD[kind]]]); return { player: x.player, reward: { gold: x.gold, stars: x.stars }, items };
+}
+export { owns };

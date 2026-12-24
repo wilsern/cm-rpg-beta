@@ -87,6 +87,7 @@ export default {
   'cls.fighter': '战士', 'cls.archer': '弓箭手', 'cls.magician': '魔法师', 'menu.pickHero': '选择角色',
   // World Map
   'world.kingdom': '冒险王国', 'world.forest': '魔法森林', 'world.desert': '古老沙漠', 'world.frozen': '冰雪王国', 'world.celestial': '星空王国',
+  'wm.desert': '完成了 {c} 章 · 已开放 {r} 章，共 {t} 章', 'wm.desertLocked': '先完成守护者传奇，古老沙漠就会开启。', 'wm.loading': '正在打开……', 'wm.failed': '打不开。请再试一次。',
   'wm.open': '世界地图', 'wm.title': '双胞胎大冒险 · 世界地图', 'wm.back': '返回', 'wm.prev': '上一个世界', 'wm.next': '下一个世界', 'wm.zoomIn': '放大', 'wm.zoomOut': '缩小', 'wm.world': '世界 {n}', 'wm.enter': '进入', 'wm.ready': '已开启', 'wm.done': '完成了！', 'wm.locked': '未解锁', 'wm.here': '你在这里', 'wm.soon': '敬请期待', 'wm.soonLead': '这个世界还在建造中，以后再来吧！', 'wm.more': '前方还有更多世界', 'wm.moreLead': '新的岛屿在金色云朵后面等着你们。更多冒险快来了！', 'wm.island': '天堂岛', 'wm.islandLocked': '打败第一个魔王，就能坐船去天堂岛。', 'wm.forestLocked': '先完成天堂岛的任务，这个世界就会开启。', 'wm.kingdom': '第 {s} 关，共 {m} 关', 'wm.forest': '森林任务 {m}/{n} · 守护者传奇 {c}/{t}',
   'menu.world2Beta': '直达世界二（测试版）',
   'menu.stats': '等级 {lvl} · {gold} 金币', 'menu.start': '开始冒险', 'menu.name': '勇士名字', 'menu.color': '换颜色',

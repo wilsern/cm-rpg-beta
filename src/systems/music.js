@@ -6,6 +6,7 @@ import { isSleeping, bedNow } from './bedtime.js';
 import { context } from './audio.js';
 import { speech, speaking } from './voice.js';
 import { sagaMusic } from '../saga/ui.js';
+import { world3Music } from '../world3-door.js';
 import { TRACKS, LEAD, pickTrack, musicLevel } from './music-rules.js';
 
 const FADE = 1.2, RATE = 32000;   // decoded at 32 kHz: one tune then needs about 20 MB while it plays
@@ -13,7 +14,7 @@ let master = null, now = null, loading = null, retryAt = 0;
 
 function scene() {
   const modal = document.getElementById('modal');
-  return { stop: document.hidden || isSleeping() || bedNow().active, playing: G.playing, area: G.area, saga: G.playing ? sagaMusic() : null, room: !!modal && !modal.hidden && modal.classList.contains('world2-room') };
+  return { stop: document.hidden || isSleeping() || bedNow().active, playing: G.playing, world3: world3Music(), area: G.area, saga: G.playing ? sagaMusic() : null, room: !!modal && !modal.hidden && modal.classList.contains('world2-room') };
 }
 async function load(id) {
   const r = await fetch(`assets/music/${id}.opus`); if (!r.ok) throw new Error('music ' + r.status);
