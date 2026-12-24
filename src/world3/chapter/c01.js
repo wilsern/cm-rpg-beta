@@ -1,9 +1,10 @@
 // Chapter 1, Sunrise Gate. Places are measured from the approved concept picture (percent from the left and top edge), in map pixels.
 // The texts live in src/i18n; here are only places, blocking shapes and the order of the story.
+import { RULES } from './c01-rules.js';
 const pct = (x, y) => [Math.round(x * 24), Math.round(y * 18.8)];
 const P = { start: pct(37, 92), teacher: [1262, 912], ring: [576, 948], ringIn: [760, 1168], merchant: [500, 1455], keeper: [1560, 1330], yard: [1800, 1290], camel: [1925, 662], arena: [1830, 770], north: [2190, 648], chest: [2190, 1700], key: [150, 1700] };
 export const C01 = Object.freeze({
-  id: 'w03.c01', size: [2400, 1880], places: P, start: P.start, checkpoint: [1560, 880],
+  id: 'w03.c01', no: 1, rules: RULES, boss: 'guardian', size: [2400, 1880], places: P, start: P.start, checkpoint: [1560, 880],
   required: ['w03.c01.l01', 'w03.c01.l02', 'w03.c01.l03'], missions: [1, 2, 3], extra: [4],
   // where a hero can stand: inside `area`, outside every block. Gaps that lead nowhere are not allowed (tests/chapter.test.mjs).
   area: [[70, 640], [300, 560], [900, 560], [1010, 800], [1130, 850], [1660, 850], [1700, 600], [1960, 520], [2330, 520], [2345, 900], [2330, 1830], [70, 1830]],

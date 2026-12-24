@@ -34,4 +34,8 @@ export function finish(player, ref, world, now, newId) {
   const kind = kindOf(ref), items = kind === 'chapter' ? chapterReward(ref) : []; let next = { ...player, w3: { ...w3, story: { ...w3.story, done: [...done, ref].sort() }, own: { ...w3.own, ...Object.fromEntries(items.map(i => [i, [...new Set([...(w3.own[i] ?? []), 'story'])].sort()])) } } };
   const x = payAll(note(next, storyItem(ref, now), newId), [[`${kind}:${ref}`, STARS[kind], GOLD[kind]]]); return { player: x.player, reward: { gold: x.gold, stars: x.stars }, items };
 }
+// The adventure a child is in the middle of. Every chapter keeps its own, so playing an old chapter again never touches the new one.
+// Chapter 1 stays where the first beta put it (story.run); the others are in story.runs.
+export const runOf = (w3, id) => (w3.story.run?.id === id ? w3.story.run : w3.story.runs?.[id]?.id === id ? w3.story.runs[id] : null);
+export function keepRun(w3, id, run) { const story = { ...w3.story }; if (id === 'w03.c01') { if (run) story.run = run; else delete story.run; } else { const runs = { ...story.runs }; if (run) runs[id] = run; else delete runs[id]; if (Object.keys(runs).length) story.runs = runs; else delete story.runs; } return { ...w3, story }; }
 export { owns };

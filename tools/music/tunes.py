@@ -145,3 +145,13 @@ t(id='think',key=60,mode='major',bpm=76,meter=4,room=2.6,form=['A','B'],
  harm={'A':"1|4|4|1|6|2|1,5|1",'B':"6|1|2|5|4|5|2,5|1"},
  parts={'A':dict(tune='A',lead=[('kalimba',.26,.05,0)],acc=[('arp','harp',.13,-.25,{'lo':55,'pat':[0,2,1,3],'step':1}),('bass','bass',.20,0,{'pat':'long'}),('pad','strings',.045,0)]),
   'B':dict(tune='B',lead=[('celesta',.20,.05,1,{'send':.5})],acc=[('arp','harp',.13,-.25,{'lo':55,'pat':[0,2,1,3],'step':1}),('bass','bass',.20,0,{'pat':'long'}),('pad','strings',.055,0)])})
+# World 3, Chapter 2, Whispering Dunes: late sun, a flute over the sand, and the wind that answers.
+t(id='dunes',key=62,mode='dorian',bpm=84,meter=4,room=3.2,air=6400,form=['A','A2','B','A3'],
+ tunes={'A':"5:1.5 4:.5 3 1 | 4:3 - | 3:1.5 4:.5 5 7 | 5:3 - | 1^:1.5 7:.5 5 4 | 5 3 4:2 | 3:.5 4:.5 3 2 7_ | 1:3 -",
+  'A2':"5:1.5 4:.5 3 1 | 4:2 6:.5 5:.5 4 | 3:1.5 4:.5 5 7 | 5:3 - | 1^:1.5 2^:.5 1^ 6 | 7 5 4:2 | 3:.5 4:.5 3 2 7_ | 1:3 -",
+  'B':"7:1.5 1^:.5 7 5 | 6:1.5 5:.5 4:2 | 5:1.5 7:.5 5 3 | 4:3 - | 7:1.5 1^:.5 2^ 7 | 7 5 6:2 | 5:.5 4:.5 3 4 2 | 5:3 -"},
+ harm={'A':"1|4|1|5|1|3,4|1,7|1",'B':"3|4|3|4|5|3,4|1,7|5"},
+ parts={'A':dict(tune='A',lead=[('flute',.24,-.1,0,{'send':.5})],acc=[('arp','harp',.15,.35,{'lo':57}),('bass','bass',.34,0,{'pat':'long'}),('pad','strings',.045,0)],drums=[('hand',.10,-.3,'x.....o.')]),
+  'A2':dict(tune='A2',harm='A',lead=[('flute',.23,-.1,0,{'send':.5}),('kalimba',.13,.35,1,{'echo':.35})],acc=[('arp','harp',.15,.35,{'lo':57}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.055,0)],drums=[('hand',.13,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('ocarina',.24,.1,0,{'send':.5}),('glass',.07,-.3,1)],acc=[('arp','guitar',.14,.35,{'lo':55,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('shake',.09,.4,'x-o-x-o-'),('hand',.12,-.3,'x.....o.')]),
+  'A3':dict(tune='A2',harm='A',lead=[('ocarina',.22,-.1,0,{'send':.5}),('flute',.10,.25,0,{'third':1}),('celesta',.07,.35,1)],acc=[('arp','harp',.16,.35,{'lo':57}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('hand',.13,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')])})

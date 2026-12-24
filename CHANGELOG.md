@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.27.0-world3-ch2-beta.1 (2026-12-24)
+- New: World 3, Chapter 2 Whispering Dunes, for testing. Four Malay lessons (three open the story), paw prints with first
+  letters, three wind stones with syllables, the sand golem who has lost his name, a hidden cave, stars, gold, Wind Boots and
+  Bayu the desert fox. Chapters 3 to 10 stay locked and say "Coming soon".
+- Luna, Mimi and Coco are the teachers of the Learning Academy, in their approved costumes: Luna for the Mandarin subjects, Mimi
+  for Malay, Coco for English. The turtle is the headmaster. On the map the heroes look as always.
+- The Academy opens at the chapter the child is in; the chapter list leads back to finished chapters.
+- Fixed: the stone guardian of Chapter 1 stayed a little transparent after he was calmed.
+- A quiet tune of its own for the dunes, made with the game's music tool.
+- Prepared: one place for recorded words and sounds for all worlds. No recording is in the game yet; the tablet reads.
+- Worlds 1 and 2, the Guardian Saga, Chapter 1 and all saves are unchanged.
+
 ## 2.26.0-world3-ch1-beta.1 (2026-12-24)
 - New: World 3 Ancient Desert, Chapter 1 Sunrise Gate, for testing. World Map → Ancient Desert. Four maths lessons in Mandarin
   (three open the gate), three missions, a hidden chest, a stone guardian who is calmed, stars, gold, compass and baby camel.

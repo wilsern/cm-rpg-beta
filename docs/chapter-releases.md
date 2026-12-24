@@ -15,11 +15,19 @@ For every chapter:
 8. **Unfinished chapters** stay locked and say "Coming soon".
 9. **The next chapter** is built after the one before has been validated. Its proposal may be prepared earlier.
 
+**Teachers (owner's decision, 24 December 2026):** Luna teaches 华文, 数学, 世界与我, 体育 and 道德教育, all in Mandarin. Mimi teaches Bahasa
+Melayu. Coco teaches English. Master Turtle stays headmaster of the Learning Academy.
+
+**Not part of a chapter release:** the Parent Panel, the Knowledge Stars and the Star Shop. They have their own gate:
+`docs/parent-panel-gate.md`, checked by `tests/game/gate.test.mjs`.
+
+**Sounds:** no letter sound enters a game before the owner has heard and approved it. Malay candidates: `content/malay-voice.json`.
+
 The Learning Academy, the teacher characters, audio, curriculum, rewards, Parent Panel and adventure systems are shared by all
 worlds.
 
 | Chapter | Proposal | Beta | Tablets | Live |
 |---|---|---|---|---|
 | World 3, 1 Sunrise Gate | approved 24 Dec 2026 | 2.26.0-world3-ch1-beta.1 | waiting for the owner | not yet |
-| World 3, 2 Whispering Dunes | waiting for approval | – | – | – |
+| World 3, 2 Whispering Dunes | approved 24 Dec 2026 | 2.27.0-world3-ch2-beta.1 | waiting for the owner | not yet |
 | World 3, 3–10 | lessons drafted, not approved | – | – | – |

@@ -10,6 +10,7 @@ test('music: every place has its own tune', () => {
   eq(ids, ['theme', 'kingdom', 'island', 'forest', 'think']); eq(at({ area: 'somewhere new' }), 'theme');
   for (let i = 0; i < RELEASED_CHAPTERS; i++) { eq(at({ area: 'world2', saga: { chapter: i } }), 'saga-' + (i + 1)); eq(at({ area: 'world2', saga: { chapter: i, boss: true } }), 'guardian'); }
   for (let i = RELEASED_CHAPTERS; i < CHAPTERS.length; i++) ok(TRACKS[at({ saga: { chapter: i } })], 'a later chapter without a tune still gets one');
+  eq([at({ world3: 'dunes' }), at({ world3: 'kingdom' }), at({ world3: 'not made yet' })], ['dunes', 'kingdom', 'theme']);
   for (const id of ids) ok(TRACKS[id] > 30);
 });
 test('music: silent at bedtime, when switched off, when a chapter is muted, and on the second tablet', () => {

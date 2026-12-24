@@ -1,7 +1,7 @@
 // How Chapter 1 looks: paths, places, plants and buildings. Only for the eye; what blocks a hero is in c01.js.
 // `stands`: [picture, x, y, size]; x, y is where it touches the ground.
 export const LOOK = Object.freeze({
-  horizon: 566, ground: 'w3-c01-ground', atlas: ['w3-c01-places', 'w3-c01-scenery'], people: 'w3-c01-people', guardian: 'w3-c01-guardian', pet: 'w3-pet-baby-camel', tiny: 'w3-c01-small',
+  horizon: 566, ground: 'w3-c01-ground', atlas: ['w3-c01-places', 'w3-c01-scenery'], people: 'w3-c01-people', guardian: 'w3-c01-guardian', pet: 'w3-pet-baby-camel', tiny: 'w3-c01-small', view: { x: 940, bottom: 1225, w: 1460, hero: [1420, 960] },
   paths: [
     { w: 156, at: [[884, 1960], [888, 1760], [930, 1600], [1040, 1470], [1120, 1340], [1150, 1200], [1220, 1060], [1330, 960], [1391, 880]] }, { w: 118, at: [[1330, 960], [1480, 962], [1650, 948], [1800, 900], [1930, 820], [2060, 740], [2187, 610]] },
     { w: 112, at: [[1130, 1300], [1010, 1255], [880, 1200], [760, 1100], [700, 1030]] }, { w: 116, at: [[1030, 1480], [880, 1500], [720, 1510], [560, 1520]] }, { w: 108, at: [[1120, 1360], [1210, 1395], [1330, 1395], [1480, 1350]] }, { w: 84, at: [[1010, 1520], [1180, 1580], [1500, 1650], [1720, 1800], [1960, 1790], [2190, 1730]] }
