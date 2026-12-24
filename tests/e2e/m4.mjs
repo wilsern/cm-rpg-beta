@@ -64,7 +64,7 @@ export async function m4Checks({ newPage, BASE, check, waitQ, answerRight, answe
     const pet = await ev(() => ({ cards: window.__cmrpg.G.store.players[0].cards, pet: window.__cmrpg.G.store.players[0].pet, screen: !!document.getElementById('petCv') }));
     check('The fourth monster card unlocks the pet, with its own screen', pet.pet === 'star' && pet.cards.includes('ghost') && pet.screen, JSON.stringify(pet));
     await page.click('[data-act="close"]'); await page.waitForTimeout(300);
-    await ev(() => { const p = window.__cmrpg.G.store.players[0]; p.hp = 2; p.xp = 0; });   // no level-up, which would refill life anyway
+    await ev(() => { const p = window.__cmrpg.G.store.players[0]; p.hp = 2; p.xp = 0; window.__cmrpg.G.healT = 0; });   // no level-up, which would refill life anyway; and the town's own healing (1 heart every 1.5 s) starts to count now, not in the middle of this check
     await fight(1, { lvl: 1 }); await waitQ(page); await answerRight(page); await page.waitForTimeout(400);
     const healed = await ev(() => ({ hp: window.__cmrpg.G.store.players[0].hp, msg: document.getElementById('msg')?.textContent || '' }));
     check('The pet gives back 1 heart after a battle won, and says so', healed.hp === 3 && /小星|Little Star|Bintang/.test(healed.msg), JSON.stringify(healed));

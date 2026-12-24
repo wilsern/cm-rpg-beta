@@ -18,4 +18,5 @@ try{
    await p.click('[data-act="sagaStoryClose"]');await p.click('[data-act="sagaStart"]');await p.waitForSelector('#sagaEnding');await fits(p,at+' ending');if(i===9)await p.screenshot({path:`test-artifacts/ending-fits-${size.height}-${lang}.png`});await p.click('[data-act="sagaList"]');}
   await ctx.close();}
  assert.deepEqual(errors,[]);console.log('PASS story pages and endings of chapters 2 to 10 fit four screen sizes in three languages, also with wider letters, all buttons visible');
+}catch(e){const p=browser.contexts().at(-1)?.pages().at(-1);console.error('What was on the screen:',await p?.evaluate(()=>({mode:window.__cmrpg?.G.mode,area:window.__cmrpg?.G.area,hidden:document.hidden,buttons:[...document.querySelectorAll('#card button')].map(b=>b.dataset.act+' '+(b.dataset.arg||'')),card:document.getElementById('card')?.innerText.slice(0,240)})).catch(String),errors);await p?.screenshot({path:'test-artifacts/story-fits-failed.png'}).catch(()=>{});throw e;
 }finally{await browser.close();server.close();}

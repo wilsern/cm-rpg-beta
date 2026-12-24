@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.25.0-smooth-twin-beta.1 (2026-12-24)
+- Guardian Saga is smoother for the joining player. Walking, turning, attacks and skills of the own hero start in the next
+  drawn frame instead of after the trip to the first tablet and back. Arrows, magic and hit effects move in every frame
+  (before: about 10 times a second). The twin, the monsters and the guardian glide evenly.
+- The first tablet sends its picture 20 times a second (before 10) and on a second lane of the same connection, where one
+  lost Wi-Fi packet no longer holds back everything behind it.
+- When the first player opens the map, the joining player is no longer frozen: a hero whose tablet shows the map is safe and
+  the twin plays on. Only when both read the map does the game wait.
+- The joining tablet is no longer sent back to 30 frames a second when it can draw 36 or more.
+- The first tablet still decides everything: damage, life, mana, potions, gold, rewards and saves are unchanged.
+
+  Measured with two real browsers and imitated Wi-Fi (three recordings of 26 s each; not the real tablets):
+
+  | What the joining child sees | home Wi-Fi before | now | busy Wi-Fi before | now |
+  |---|---|---|---|---|
+  | jerks of the own hero, per minute | 114 | 10 | 361 | 31 |
+  | a skill is shown after | 110 ms | 5 ms | 170 ms | 4 ms |
+  | frames in which arrows stand still | 77 % | 0 % | 78 % | 0 % |
+  | frames in which effects stand still | 88 % | 0 % | 89 % | 0 % |
+  | unevenness of the twin (px/s) | 80 | 12 | 88 | 12 |
+
 ## 2.24.1-host-lost-fix-beta.1 (2026-12-23)
 - Fix: when the first tablet suddenly closes, sleeps, leaves the chapter or is somewhere else, the joining tablet is no
   longer stuck. After about 6 seconds (at once when the first child leaves the chapter) it offers "Continue alone": same

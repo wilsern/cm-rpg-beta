@@ -1,6 +1,7 @@
 // Guest presentation only. Never alter simulation, input cadence or network traffic.
 // Begin at the existing lightweight resolution, but allow 60 draws/sec.
-// Sustained slow rendering reduces pixels first; only then use a 30 FPS fallback.
+// Sustained slow rendering reduces pixels first. The even 30 FPS fallback is only for a tablet that cannot reach 36:
+// before, one that managed 45 was sent back to 30 again and again, for 12 seconds each time.
 export function createGuestRenderPolicy(){
  const widths=[768,640],heights=[432,360];
  let tier=0,target=60,nextAt=null,windowAt=null,frames=0,slowWindows=0,fallbackAt=0;
@@ -26,7 +27,7 @@ export function createGuestRenderPolicy(){
    if(elapsed<2000)return;
    const fps=frames*1000/elapsed;windowAt=now;frames=0;
    if(target!==60)return;
-   slowWindows=fps<50?slowWindows+1:0;
+   slowWindows=fps<(tier<widths.length-1?50:36)?slowWindows+1:0;
    if(slowWindows<2)return;
    if(tier<widths.length-1)tier++;
    else{target=30;fallbackAt=now;}

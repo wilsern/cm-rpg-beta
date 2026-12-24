@@ -21,7 +21,9 @@ export function createRun(index,char,checkpoint=null,options={}){
 const BOSS_HP=[0,320,400,480,560,640,720,800,880,960];
 const SHIELDS=[null,['moonPhase',.65,.30],['tidePhase',.70,.35],['prismPhase',.70,.35],['emberPhase',.75,.40],['frostPhase',.75,.40],['runePhase',.75,.40],['wingPhase',.75,.40],['weavePhase',.75,.40],['dawnPhase',.75,.50,.25]];
 const targetList=s=>[...s.foes.filter(x=>x.hp>0),...(s.phase==='boss'&&s.boss.hp>0&&!s.boss.shielded?[s.boss]:[]),...(s.phase==='boss'&&s.index===8&&s.boss.shielded?s.boss.prisms.filter(a=>a.hp>0):[])];
-function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle});}
+// `own` marks what the joining hero does itself: tablet B shows those at once (guest-view.js) and skips the host's copy.
+function effect(s,x,y,kind,r=40,duration=.55,angle=0){if(s.fx.length>180)s.fx.shift();s.fx.push({x,y,kind,r,t:duration,max:duration,angle,...(s.own?{own:true}:{})});}
+function as(s,h,act){const hero=s.hero,own=s.own;s.hero=h;s.own=!!s.partner&&h===s.partner;try{return act();}finally{s.hero=hero;s.own=own;}}
 function hurt(s,e,d,stun=0){if(e.doll){e.hp=0;return;}if(e.hp<=0||e===s.boss&&e.shielded)return;
  const shield=e===s.boss&&s.chapterOne&&SHIELDS[s.index],floor=shield&&e[shield[0]]<shield.length-1?e.max*shield[1+e[shield[0]]]:0;
  e.hp=Math.max(floor,e.hp-d);e.stun=Math.max(e.stun,stun);e.hitFlash=.17;effect(s,e.x,e.y,e.hp?'strike':'clear',40);if(e.hp===0&&e!==s.boss){if(s.chapterOne){earn(s.hero,e.light?e.bonus||0:e.elite?5:3,e.light?e.bonus?2:0:e.elite?12:6);const other=s.hero===s.partner?s.primary:s.partner;if(other&&other.hp>0&&dist(other,e)<500)earn(other,e.light?e.bonus||0:3,e.light?e.bonus?2:0:6);return;}s.hero.mp=Math.min(s.hero.maxMp,s.hero.mp+14);s.hero.hp=Math.min(s.hero.maxHp,s.hero.hp+9);}}
@@ -128,8 +130,9 @@ function threat(s,b){
  else s.hazards.push({x:h.x,y:h.y,kind:'circle',t:1.1,r:98});
 }
 function hazardHits(a,h){if(a.kind==='circle')return hit(a,h,a.r+12);const x=h.x-a.x,y=h.y-a.y,d=x*a.dx+y*a.dy;return d>=-12&&d<=a.len+12&&Math.abs(x*a.dy-y*a.dx)<a.r+12;}
-function stepHero(s,dt,input,hero){
- const primary=s.hero;s.hero=hero;const h=hero;if(h.hp<=0){h.move=0;s.hero=primary;return false;}const cls=HEROES[h.char],before={x:h.x,y:h.y};
+export const stepHero=(s,dt,input,hero)=>as(s,hero,()=>heroFrame(s,dt,input,hero));
+function heroFrame(s,dt,input,h){
+ if(h.hp<=0){h.move=0;return false;}const cls=HEROES[h.char],before={x:h.x,y:h.y};
  h.cool=h.cool.map(t=>Math.max(0,t-dt));h.inv=Math.max(0,h.inv-dt);h.shield=Math.max(0,h.shield-dt);h.potionCd=Math.max(0,(h.potionCd||0)-dt);if(!s.chapterOne)h.mp=Math.min(h.maxMp,h.mp+dt*6);
  let x=Number(input.x)||0,y=Number(input.y)||0;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;}
  h.move=l>.12?1:0;if(h.move){if(!h.motion)aimHero(h,unit(x,y));move(s,h,h.x+x*cls.speed*dt,h.y+y*cls.speed*dt);}
@@ -137,7 +140,7 @@ function stepHero(s,dt,input,hero){
  const moved=dist(before,h)>Math.max(.05,cls.speed*dt*.06);if(moved)h.walk+=dt;else h.move=0;
  if(h.motion){const a=h.motion;a.elapsed+=dt;if(!a.released&&a.elapsed>=a.release){a.released=true;release(s,a);}if(a.elapsed>=a.duration)h.motion=null;}
  if(input.attack)cast(s,0);
- const active=moved||h.acted;h.acted=false;s.hero=primary;return active;
+ const active=moved||h.acted;h.acted=false;return active;
 }
 // Star lifts (Chapter 8). A hero is moved once when stepping on; to go back, step off and on again.
 function useLifts(s,h){
@@ -171,7 +174,12 @@ export function takeOver(s){
  for(const a of s.boss.prisms||[])if('by' in a)a.by=a.by==='twin'?'host':null;
  return s;
 }
-export function castFor(s,h,k){const old=s.hero;s.hero=h;try{return cast(s,k);}finally{s.hero=old;}}
+export function castFor(s,h,k){return as(s,h,()=>cast(s,k));}
+export function flyBolts(s,dt){
+ for(const a of s.bolts){a.x+=a.vx*dt;a.y+=a.vy*dt;a.t-=dt;if(a.target&&a.target.hp>0&&hit(a,a.target,a.target===s.boss?55:28)){as(s,a.owner||s.hero,()=>hurt(s,a.target,a.d));a.t=0;}}
+ s.bolts=s.bolts.filter(a=>a.t>0);
+}
+export function fadeFx(s,dt){s.fx=s.fx.filter(a=>(a.t-=dt)>0);}
 export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
  if(!['explore','approach','boss'].includes(s.phase))return;
  dt=clamp(dt,0,.05);s.time+=dt;const h=s.hero,p=s.partner;s.primary=h;
@@ -340,11 +348,10 @@ export function step(s,dt,input={x:0,y:0,attack:false},partnerInput={}){
   }
  }
  if(s.chapterOne&&s.index===0&&b.hp<=b.max*.6&&!b.summoned){b.summoned=true;for(let j=0;j<2;j++){const e=enemy(s,b.x+(j?90:-90),b.y+105,0,false,2,1);e.x=b.x+(j?90:-90);e.y=b.y+105;e.homeX=e.x;e.homeY=e.y;s.foes.push(e);}}b.hitFlash=Math.max(0,b.hitFlash-dt);b.stun=Math.max(0,b.stun-dt);b.clock-=dt;if(b.stun<=0){const target=nearestHero(b),d=dist(b,target);if(!b.shielded&&d>115&&d<800){const v=unit(target.x-b.x,target.y-b.y),nx=b.x+v.x*(62+s.index*4)*dt,ny=b.y+v.y*(62+s.index*4)*dt;if(Math.hypot(nx-s.map.boss.x,ny-s.map.boss.y)<s.map.arenaRadius-55)move(s,b,nx,ny);}if(b.clock<=0&&d<740){s.hero=target;threat(s,b);s.hero=h;b.clock=(s.index>=8&&s.chapterOne?3:Math.max(2.25,3.5-s.index*.12))*(b.hp<b.max/2?.82:1);}}}
- for(const a of s.bolts){a.x+=a.vx*dt;a.y+=a.vy*dt;a.t-=dt;if(a.target&&a.target.hp>0&&hit(a,a.target,a.target===s.boss?55:28)){s.hero=a.owner||h;hurt(s,a.target,a.d);s.hero=h;a.t=0;}}
- s.bolts=s.bolts.filter(a=>a.t>0);
+ flyBolts(s,dt);
  for(const a of s.hazards){a.t-=dt;if(a.t<=0)for(const target of live)if(hazardHits(a,target)){s.hero=target;heroHurt(s,a.damage??(17+s.index*2));s.hero=h;}}
  s.hazards=s.hazards.filter(a=>a.t>0);
- s.fx=s.fx.filter(a=>(a.t-=dt)>0);
+ fadeFx(s,dt);
  if(h.hp<=0&&(!p||p.hp<=0)){s.phase='lost';return;}
  if(s.phase==='boss'&&s.boss.hp<=0){s.phase='won';s.hazards=[];s.bolts=[];effect(s,s.boss.x,s.boss.y,'heal',190);}
 }

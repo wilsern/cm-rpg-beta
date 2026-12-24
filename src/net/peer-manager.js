@@ -26,12 +26,13 @@ export function serverOpts(server) {
 }
 
 const ATTEMPT_TIMEOUT = 8000, HEARTBEAT = 1000, DEAD_AFTER = 3500;   // three missed pings = disconnected
+const LANE_QUIET = 3000;   // nothing on the fast lane for this long: use the main one
 
 export class PeerManager {
   constructor(handlers = {}) {
     this.h = handlers;          // onMsg(msg), onOpen(), onClose(), onStatus(status, n, reason)
     this.status = 'off'; this.n = 0; this.reason = '';
-    this.peer = null; this.conn = null; this.gen = 0; this.alive = false; this.timers = new Set();
+    this.peer = null; this.conn = null; this.fast = null; this.fastAt = -1e9; this.gen = 0; this.alive = false; this.timers = new Set();
     this.rtt = null; this.lastSeen = 0; this.muteUntil = 0; this.retry = new Retry();
   }
   get connected() { return !!this.conn?.open && this.status === 'connected'; }
@@ -46,14 +47,33 @@ export class PeerManager {
     this.alive = false; this.gen++; this._teardown();
     if (!quiet) this._status('off');
   }
-  send(m) {
+  send(m, lane = null) {
     if (!this.conn?.open || performance.now() < this.muteUntil) return false;
-    try { this.conn.send(m); return true; } catch (e) { return false; }
+    try { if (lane) lane.send(JSON.stringify(m)); else this.conn.send(m); return true; } catch (e) { return false; }
   }
   // Movement/snapshot updates are replaceable; never pile stale ones behind reliable actions.
   sendRealtime(m) {
-    if ((this.conn?.bufferSize || 0) > 0 || (this.conn?.dataChannel?.bufferedAmount || 0) > 65536) return false;
-    return this.send(m);
+    const lane = this.fast?.readyState === 'open' && performance.now() - this.fastAt < LANE_QUIET ? this.fast : null;
+    if (lane ? lane.bufferedAmount > 32768 : (this.conn?.bufferSize || 0) > 0 || (this.conn?.dataChannel?.bufferedAmount || 0) > 65536) return false;
+    return this.send(m, lane);
+  }
+  // The second lane of the same connection, for pictures and movement that are replaced many times a second. A packet the
+  // Wi-Fi loses here is simply gone; on the main lane everything behind it has to wait until it was sent again.
+  // Both tablets open their end with the same number. It is used only while the other tablet is heard on it ("hi" with
+  // every heartbeat); otherwise the main lane carries everything, as before.
+  _openFast(conn) {
+    this.fast = null; this.fastAt = -1e9;
+    try {
+      const ch = conn.peerConnection.createDataChannel('fast', { negotiated: true, id: 100, ordered: false, maxRetransmits: 0 });
+      ch.onopen = () => this._hi();
+      ch.onmessage = e => {
+        if (this.conn !== conn || performance.now() < this.muteUntil) return;
+        this.fastAt = performance.now(); if (e.data === 'hi') return;
+        let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+        this._in(conn, m);
+      };
+      this.fast = ch;
+    } catch (e) { /* the main lane is enough */ }
   }
   // Test hook: behave as if the router were off for ms (nothing in or out), so the heartbeat notices.
   muteForTest(ms) { this.muteUntil = performance.now() + ms; }
@@ -65,6 +85,7 @@ export class PeerManager {
   _teardown() {
     for (const t of this.timers) { clearTimeout(t); clearInterval(t); }
     this.timers.clear();
+    this.fast = null;
     if (this.conn) { const c = this.conn; this.conn = null; c.removeAllListeners?.(); try { c.close(); } catch (e) { /* already closed */ } }
     if (this.peer) { const p = this.peer; this.peer = null; p.removeAllListeners?.(); try { p.destroy(); } catch (e) { /* already gone */ } }
   }
@@ -123,30 +144,35 @@ export class PeerManager {
     conn.on('open', () => {
       if (gen !== this.gen || this.conn !== conn) return;
       this.lastSeen = performance.now(); this.retry.reset(); this._status('connected');
+      this._openFast(conn);
       this._every(() => this._beat(conn), HEARTBEAT);
       this.h.onOpen?.();
     });
-    conn.on('data', raw => {
-      if (this.conn !== conn || performance.now() < this.muteUntil) return;
-      this.lastSeen = performance.now();
-      const m = clean(raw); if (!m) return;
-      if (m.t === 'ping') { this.send({ t: 'pong', k: m.k }); return; }
-      if (m.t === 'pong') {const r=performance.now()-m.k;if(r>=0&&r<10000)this.rtt=Math.round(r);return;}
-      this.h.onMsg?.(m);
-    });
+    conn.on('data', raw => this._in(conn, raw));
     conn.on('close', () => this._lost(conn));
     conn.on('error', () => this._lost(conn));
   }
 
+  _hi() { if (this.fast?.readyState === 'open' && performance.now() >= this.muteUntil) { try { this.fast.send('hi'); } catch (e) { /* next time */ } } }
+
+  _in(conn, raw) {
+    if (this.conn !== conn || performance.now() < this.muteUntil) return;
+    this.lastSeen = performance.now();
+    const m = clean(raw); if (!m) return;
+    if (m.t === 'ping') { this.send({ t: 'pong', k: m.k }); return; }
+    if (m.t === 'pong') {const r=performance.now()-m.k;if(r>=0&&r<10000)this.rtt=Math.round(r);return;}
+    this.h.onMsg?.(m);
+  }
+
   _beat(conn) {
     if (this.conn !== conn) return;
-    this.send({ t: 'ping', k: Math.round(performance.now()) });
+    this.send({ t: 'ping', k: Math.round(performance.now()) }); this._hi();
     if (performance.now() - this.lastSeen > DEAD_AFTER) this._lost(conn);
   }
 
   _lost(conn) {
     if (conn !== this.conn) return;
-    this.conn = null; conn.removeAllListeners?.(); try { conn.close(); } catch (e) { /* ignore */ }
+    this.conn = null; this.fast = null; conn.removeAllListeners?.(); try { conn.close(); } catch (e) { /* ignore */ }
     for (const t of this.timers) { clearInterval(t); } // stop the heartbeat; retries set new timers
     this.timers.clear();
     this.h.onClose?.();

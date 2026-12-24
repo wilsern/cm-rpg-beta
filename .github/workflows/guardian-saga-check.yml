@@ -1,7 +1,7 @@
 name: Guardian Saga checks
 on:
   push:
-    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass, feature/sunken-ruins, feature/moonlit-heights, feature/open-chapters-switch, feature/world-map, feature/music, feature/shadow-labyrinth, feature/heart-of-dawn, fix/story-fits-tablet]
+    branches: [guardian-saga-beta, guardian-realms-beta, guardian-journey-beta, feature/guardian-chapter1-coop, feature/mushroom-moon, feature/mission-guide, feature/moving-monsters, feature/river-echoes, feature/crystal-cavern, feature/ember-trail, feature/frostwind-pass, feature/sunken-ruins, feature/moonlit-heights, feature/open-chapters-switch, feature/world-map, feature/music, feature/shadow-labyrinth, feature/heart-of-dawn, fix/story-fits-tablet, feature/saga-guest-smooth]
   pull_request:
     branches: [main]
     paths:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/saga-story.mjs && node tests/saga-take-over.mjs && node tests/saga-render-policy.mjs && node tests/saga-guest-view.mjs && node tests/saga-compact-wire.mjs && node tests/sunken-ruins.mjs && node tests/hero-sheets.mjs && node tests/world2-sheets.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/chapter-six.mjs && node tests/chapter-six-journey.mjs && node tests/chapter-seven.mjs && node tests/chapter-seven-journey.mjs && node tests/chapter-eight.mjs && node tests/chapter-eight-journey.mjs && node tests/chapter-nine.mjs && node tests/chapter-nine-journey.mjs && node tests/chapter-ten.mjs && node tests/chapter-ten-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
+      - run: node tools/make-precache.mjs && git diff --exit-code -- precache-list.js && node tools/check-precache.mjs && node tests/saga-story.mjs && node tests/saga-take-over.mjs && node tests/saga-render-policy.mjs && node tests/saga-guest-view.mjs && node tests/saga-guest-smooth.mjs && node tests/saga-compact-wire.mjs && node tests/sunken-ruins.mjs && node tests/hero-sheets.mjs && node tests/world2-sheets.mjs && node tests/saga.mjs && node tests/saga-guide.mjs && node tests/saga-waves.mjs && node tests/chapter-one.mjs && node tests/chapter-one-journey.mjs && node tests/chapter-two.mjs && node tests/chapter-two-journey.mjs && node tests/chapter-three.mjs && node tests/chapter-three-journey.mjs && node tests/chapter-four.mjs && node tests/chapter-four-journey.mjs && node tests/chapter-five.mjs && node tests/chapter-five-journey.mjs && node tests/chapter-six.mjs && node tests/chapter-six-journey.mjs && node tests/chapter-seven.mjs && node tests/chapter-seven-journey.mjs && node tests/chapter-eight.mjs && node tests/chapter-eight-journey.mjs && node tests/chapter-nine.mjs && node tests/chapter-nine-journey.mjs && node tests/chapter-ten.mjs && node tests/chapter-ten-journey.mjs && node tests/saga-realms-navigation.mjs && node tests/world2-expedition.mjs && node tests/world2-painted.mjs && node tests/pet-care.mjs
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
       - run: node tests/e2e/saga-waves.mjs && node tests/e2e/saga.mjs && node tests/e2e/chapter-one-coop.mjs && node tests/e2e/chapter-two.mjs && node tests/e2e/chapter-two-coop.mjs && node tests/e2e/chapter-three.mjs && node tests/e2e/chapter-three-coop.mjs && node tests/e2e/chapter-four.mjs && node tests/e2e/chapter-four-coop.mjs && node tests/e2e/chapter-five.mjs && node tests/e2e/chapter-five-coop.mjs && node tests/e2e/chapter-six.mjs && node tests/e2e/chapter-six-coop.mjs && node tests/e2e/chapter-seven.mjs && node tests/e2e/chapter-seven-coop.mjs && node tests/e2e/chapter-eight.mjs && node tests/e2e/chapter-eight-coop.mjs && node tests/e2e/chapter-nine.mjs && node tests/e2e/chapter-nine-coop.mjs && node tests/e2e/chapter-ten.mjs && node tests/e2e/chapter-ten-coop.mjs && node tests/e2e/world2-room-map.mjs
@@ -57,7 +57,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
       - run: npx playwright-core install --with-deps chromium
-      - run: node tests/e2e/hero-sheets.mjs && node tests/e2e/saga-twin-lost.mjs && node tests/e2e/saga-host-lost.mjs
+      - run: node tests/e2e/hero-sheets.mjs && node tests/e2e/saga-guest-smooth.mjs && node tests/e2e/saga-twin-lost.mjs && node tests/e2e/saga-host-lost.mjs
   story:
     runs-on: ubuntu-latest
     timeout-minutes: 20
