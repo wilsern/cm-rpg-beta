@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.30.0-world3-ch8-beta.3 (2026-12-25)
+- New: the Main Theme is played by an orchestra. The melody is the one the menu has always had; Luna, Mimi and Coco each have
+  their own call in it. It repeats without a gap, changes softly into the tune of the next place and works without internet.
+- The music volume in the Parent Panel, the music button and "only on the first tablet" work as before. Effects and the reading
+  voice have the same loudness as before.
+- Nothing else has changed: worlds, chapters, saves and two-tablet play are the same as in beta.2.
+
 ## 2.30.0-world3-ch8-beta.2 (2026-12-25)
 - New: World 3, Chapter 7 Moonlight Bazaar, for testing. Four maths lessons with Luna: knowing money, counting it, exchanging it
   and, as an extra, picture charts. The twins bring four parcels to the stall with the right money, pay exactly 45 sen, 70 sen and

@@ -21,7 +21,7 @@ are no music licences to keep. The one exception is `theme`, see below the table
 | bazaar | World 3, Chapter 7 | warm evening: guitar, ukulele, ocarina, a hand drum between the stalls |
 | stars | World 3, Chapter 8 | night on a hill: celesta, flute, harp and a soft choir |
 
-The orchestral `theme` is made with the score `music/scores/theme-main.py` in `cm-rpg-world3`: own melody, instruments from VSCO 2 Community Edition and the Versilian Community Sample Library (both
+The orchestral `theme` is made with the score `music/scores/theme-loop.py` (the approved Main Theme, whose last bar leads back to the first one) in `cm-rpg-world3`: own melody, instruments from VSCO 2 Community Edition and the Versilian Community Sample Library (both
 CC0, no credit needed), register in `music/licences.md` there. The melody is the one the menu has always played. The earlier version stays in `tunes.py` as `theme-first`.
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):

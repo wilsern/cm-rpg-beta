@@ -1,6 +1,6 @@
 # World 3, Chapter 7 Moonlight Bazaar and Chapter 8 Starlight Observatory: beta test
 
-Version 2.30.0-world3-ch8-beta.2. World Map → Ancient Desert. Chapter 7 opens for learning once Chapter 6 is finished, Chapter 8
+Version 2.30.0-world3-ch8-beta.3. World Map → Ancient Desert. Chapter 7 opens for learning once Chapter 6 is finished, Chapter 8
 once Chapter 7 is finished; three lessons open the story of each. Chapters 9 and 10 stay locked and say "Coming soon".
 
 Both were ordered by the owner on 25 December 2026. Their designs were written the same day and wait for the owner's look. The
@@ -47,7 +47,7 @@ questions follow the KP2027 textbook 《数字星河》 (units 4, 5 and 7) and c
 
 ## Test list for the two tablets
 
-1. Reload both tablets. The Parent Panel shows 2.30.0-world3-ch8-beta.2 on both.
+1. Reload both tablets. The Parent Panel shows 2.30.0-world3-ch8-beta.3 on both.
 2. Coins, pets, equipment, the Guardian Saga and Chapters 1 to 6 are as before.
 3. Chapter 7: one child learns the three lessons. The story opens only after the third one.
 4. Bring a parcel to a wrong stall on purpose: it stays in the hand, and the game says how much money is there.
