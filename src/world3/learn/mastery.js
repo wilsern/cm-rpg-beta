@@ -54,15 +54,20 @@ export const masteredAt = (lesson, record) => (lessonDone(lesson, record) ? Math
 
 // The next question: the first idea not yet understood, a question this child has not seen. When every question of that idea
 // has been seen, the one seen longest ago comes back, never the same question twice in a row. Null when the lesson is done.
-export function nextQuestion(lesson, record, rand = Math.random) {
-  const open = lesson.concepts.filter(id => !ideaDone(lesson, record, id)); if (!open.length) return null;
+// hard (Chapter 10, which only repeats): how difficult a question was for this child, 0 to 1. The hard ones come first.
+export function nextQuestion(lesson, record, rand = Math.random, hard = null) {
+  const most = list => Math.max(0, ...list.map(hard)), open = lesson.concepts.filter(id => !ideaDone(lesson, record, id)); if (!open.length) return null; if (hard) open.sort((a, b) => most(lesson.questions.filter(q => q.concept === b)) - most(lesson.questions.filter(q => q.concept === a)));
   const last = record.seen.at(-1), lastQ = lesson.questions.find(q => q.id === last);
   const idea = lastQ && open.includes(lastQ.concept) ? lastQ.concept : open[0];          // stay on an idea until it is understood
   const pool = lesson.questions.filter(q => q.concept === idea), fresh = pool.filter(q => !record.seen.includes(q.id));
+  if (fresh.length && hard) { const top = most(fresh), best = fresh.filter(q => hard(q) >= top); return { question: best[Math.floor(rand() * best.length)], fresh: true }; }
   if (fresh.length) return { question: fresh[Math.floor(rand() * fresh.length)], fresh: true };
   const old = pool.filter(q => q.id !== last).sort((a, b) => record.seen.lastIndexOf(a.id) - record.seen.lastIndexOf(b.id));
   return { question: old[0] ?? pool[0], fresh: false };
 }
+
+// How often the idea behind a repeated question (from: 'w03.c04.l02:take') went wrong for this child: 0 never, 1 always.
+export function hardness(learn, from) { const [id, idea] = String(from ?? '').split(':'), o = learn?.[id]?.ideas?.[idea], n = int(o?.ok, 9999) + int(o?.miss, 9999); return n ? int(o.miss, 9999) / n : 0; }
 
 export function isRight(question, given) {
   if (question.type === 'order') return Array.isArray(given) && given.length === question.answer.length && given.every((v, i) => v === question.answer[i]);

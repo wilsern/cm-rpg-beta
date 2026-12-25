@@ -2,8 +2,9 @@
 // (cloud/migrations/0002, table star_rule, holds the same star amounts; cloud/tests/security.test.mjs compares both).
 // Every reward has a reason. A reason is paid once: first try or fifth try, the reward is the same, and mistakes never pay.
 export const STARS = Object.freeze({ lesson: 10, mastery: 15, mission: 20, chapter: 30, world: 100, revise: 5 });
+// world: once, when all ten chapters are finished (amounts approved by the owner on 25 December 2026).
 // Gold: about a third of the package's proposal, so World 1 and 2 prices keep their meaning. Change it here and nowhere else.
-export const GOLD = Object.freeze({ lesson: 10, mastery: 15, mission: 12, chapter: 60, world: 200, revise: 5 });
+export const GOLD = Object.freeze({ lesson: 10, mastery: 15, mission: 12, chapter: 60, world: 300, revise: 5 });
 export const REVISION = Object.freeze({ answers: 5, roundsPerDay: 3 });
 
 const CHAPTER_REWARDS = { 'w03.c01': ['compass', 'baby-camel'], 'w03.c02': ['wind-boots', 'desert-fox'], 'w03.c03': ['healing-amulet', 'oasis-spirit'], 'w03.c04': ['sigil-light', 'crystal-dragon'], 'w03.c05': ['treasure-detector'], 'w03.c06': ['sigil-courage', 'desert-gear'], 'w03.c07': ['lantern', 'collar-moon'], 'w03.c08': ['sigil-wisdom', 'starlight-owl'], 'w03.c09': ['golden-key'], 'w03.c10': ['golden-scarab', 'certificate'] };

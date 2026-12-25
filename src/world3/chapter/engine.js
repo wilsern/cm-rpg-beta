@@ -3,8 +3,8 @@
 // Inputs per hero: { x, y } where to walk (-1..1), act: the big button was pressed. Everything a hero does is also possible
 // alone; bells and targets stay done, nothing runs against the clock, and resting costs nothing.
 // The map of a chapter (c01.js, c02.js) names its story rules: ch.rules.
-import { TUNE, dist, walkHero, stand, free, inside, place } from './core.js';
-export { TUNE, free, inside, walkHero, place };
+import { TUNE, dist, walkHero, stand, free, gone, inside, place } from './core.js';
+export { TUNE, free, gone, inside, walkHero, place };
 // treasures that help inside World 3: fast (Wind Boots, Chapter 2), heal (Healing Amulet, Chapter 3), find (Treasure Detector,
 // Chapter 5: shows the way to an open extra mission), veil (Desert Gear, Chapter 6: a ring on the ground hurts less),
 // glow (Lantern, Chapter 7: a warm light walks with the hero; only to look at)

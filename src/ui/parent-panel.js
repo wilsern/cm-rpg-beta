@@ -15,6 +15,7 @@ import { hud, questHud } from './hud.js';
 import { fillNotices, markRead, clearNotices } from '../systems/notices.js';
 import { BED_TIMES, WAKE_TIMES, cleanBed, bedPlus, bedSkip, bedSummary, askNotify } from '../systems/bedtime.js';
 import { wakeSupported } from '../systems/wake-lock.js';
+import { hasVoice, speak } from '../systems/voice.js';
 import { net, startNet, statusText } from '../net/session.js';
 import { newFamilyCode, normCode, validCode } from '../net/protocol.js';
 import { useRenderer, rendererKind, webglOk, stats, active } from '../render/renderer.js';
@@ -63,6 +64,7 @@ function showPanel() {
 <label class="f">${esc(t('pp.max'))} <select data-change="max">${[10, 20, 50, 100].map(v => opt(v, v, s.max)).join('')}</select></label>
 <label class="f">${esc(t('pp.time'))} <select data-change="time">${[0, 10, 15, 20, 30].map(v => opt(v, v ? t('pp.secs', { n: v }) : t('pp.noTimer'), s.time)).join('')}</select></label><p class="tip" style="margin-top:-4px">${esc(t('pp.timeTip'))}</p>
 <label class="chk"><input type="checkbox" data-change="read" ${s.read ? 'checked' : ''}> ${esc(t('pp.read'))}</label>
+<div id="ppMalay"></div>
 <label class="chk"><input type="checkbox" data-change="world2RunAway" ${s.world2RunAway === true ? 'checked' : ''}> ${esc(({en:'World 2 · Allow Run Away',ms:'Dunia 2 · Benarkan lari',zh:'世界二 · 允许逃跑'})[s.lang] || 'World 2 · Allow Run Away')}</label>
 <p class="tip">${esc(({en:'Off by default. Finish each battle or puzzle you start. Applies to both heroes on this tablet.',ms:'Dimatikan secara lalai. Selesaikan setiap pertempuran atau teka-teki yang dimulakan. Untuk kedua-dua pemain pada tablet ini.',zh:'默认关闭。开始战斗或答题后必须完成。适用于本平板上的两位玩家。'})[s.lang] || 'Off by default. Finish each battle or puzzle you start.')}</p>
 ${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openChapters" ${s.openChapters === true ? 'checked' : ''}> ${esc(t('pp.openCh'))}</label><p class="tip" style="margin-top:-4px">${esc(t('pp.openChTip'))}</p>` : ''}
@@ -98,7 +100,7 @@ ${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openCh
 <h3>${esc(t('pp.sec.app'))}</h3><div class="kv"><b>${esc(t('pp.version'))}</b><span id="ppVer"></span><b>${esc(t('pp.renderer'))}</b><span id="ppRend"></span><b>${esc(t('pp.storage'))}</b><span id="ppStore">…</span><b>${esc(t('pp.offline'))}</b><span id="ppOff">…</span><b>${esc(t('pp.wake'))}</b><span>${esc(t(wakeSupported() ? 'pp.wake.ok' : 'pp.wake.no'))}</span></div><div class="row" id="ppAppBtns" style="justify-content:flex-start"></div>
 <div class="row"><button type="button" class="btn2" data-act="pin-change">${esc(t('pp.changePin'))}</button><button type="button" class="btn" data-act="close">${esc(t('pp.done'))}</button></div></div>`);
   $('ppVer').textContent = `${BUILD.version} (${BUILD.date})`;
-  fillNotices($('ppNotices')); fillIsland(); meter(); $('bedSum').textContent = bedSummary(); $('netSt').textContent = statusText();
+  fillNotices($('ppNotices')); fillMalay(); setTimeout(fillMalay, 900); fillIsland(); meter(); $('bedSum').textContent = bedSummary(); $('netSt').textContent = statusText();
   persist().then(ok => { const el = $('ppStore'); if (el) el.textContent = t(ok ? 'pp.storage.ok' : 'pp.storage.no'); });
   offlineReady().then(ok => { const el = $('ppOff'); if (el) el.textContent = t(ok ? 'pp.offline.ok' : 'pp.offline.no'); });
   appButtons();
@@ -151,6 +153,12 @@ onAct('change:renderer', async el => {
 });
 onAct('change:gfx', el => { G.store.settings.gfx = el.value; save(); active().setQuality?.(); meter(); });
 onAct('change:controls', el => { G.store.settings.controls = el.value; save(); showPad(); });
+// Malay is read only by a Malay voice; what is missing is said here, with the way to install it.
+function fillMalay() {
+  const d = $('ppMalay'), has = hasVoice('ms-MY'); if (!d) return; if (has === null) { d.innerHTML = ''; return; }
+  d.innerHTML = `<p class="tip"><b>${esc(t('pp.malay'))}:</b> ${esc(t(has ? 'pp.malayYes' : 'pp.malayNo'))}${has ? '' : ' ' + esc(t('pp.malayHow'))}</p>${has ? `<div class="row" style="justify-content:flex-start"><button type="button" class="btn2 small" data-act="malay-test">${esc(t('pp.malayTest'))}</button></div>` : ''}`;
+}
+onAct('malay-test', () => speak({ say: 'Selamat datang. Buku, bola, baju dan kerusi.', lang: 'ms-MY' }));
 onAct('nt-read', () => { markRead(); fillNotices($('ppNotices')); });
 onAct('nt-clear', () => { clearNotices(); fillNotices($('ppNotices')); });
 onAct('change:bed', el => {

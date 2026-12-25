@@ -104,6 +104,8 @@ export default {
   'pp.timeTip': 'Running out of time counts as wrong; in the boss trial it restarts the trial.',
   'btn.music': 'Music', 'music.on': 'On', 'music.off': 'Off', 'pp.sec.music': 'Music', 'pp.music': 'Play background music', 'pp.musicVol': 'Music volume', 'vol.low': 'Quiet', 'vol.mid': 'Medium', 'vol.high': 'Loud', 'pp.musicHost': 'When playing together, music only from the first tablet', 'pp.musicTip': 'The music gets softer for questions and when the game reads aloud, and it stops at bedtime. Two tablets side by side play the tune out of step, so by default only the tablet that starts the game plays it.',
   'pp.openCh': 'Beta test: open all finished Guardian Saga chapters', 'pp.openChTip': 'For trying new chapters. Test chapters give no rewards and do not change your children\u2019s real progress. To play together, turn it on on both tablets.',
+  'pp.malay': 'Reading Malay aloud', 'pp.malayYes': 'This tablet has a Malay voice (Malaysia).', 'pp.malayNo': 'This tablet has no Malay voice, so Malay is shown as text only. The game never uses an Indonesian voice instead.',
+  'pp.malayHow': 'How to install one: open the tablet’s Settings, search for “text-to-speech”, choose “Google Speech Services”, open its settings, tap “Install voice data” and choose “Malay (Malaysia)”. Then close the game and open it again.', 'pp.malayTest': 'Hear the Malay voice',
   'pp.read': 'Read questions aloud (adds 2 s)', 'pp.bright': 'Brightness',
   'bright.dark': 'Dark', 'bright.mid': 'Standard', 'bright.bright': 'Bright',
   'pp.sec.stats': 'Answer record (correct / total)', 'pp.statLine': 'Level {lvl} · {k} monsters · {b} bosses', 'pp.correct': '{c}/{t} correct',

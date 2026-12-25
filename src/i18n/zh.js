@@ -104,6 +104,8 @@ export default {
   'pp.timeTip': '时间到算答错；魔王试炼时间到要从头再来。',
   'btn.music': '音乐', 'music.on': '开', 'music.off': '关', 'pp.sec.music': '音乐', 'pp.music': '播放背景音乐', 'pp.musicVol': '音乐音量', 'vol.low': '小声', 'vol.mid': '中等', 'vol.high': '大声', 'pp.musicHost': '一起玩时，只有第一台平板播放音乐', 'pp.musicTip': '答题和朗读时音乐会变小声，睡觉时间会停止。两台平板放在一起，音乐会不同步，所以默认只由开始游戏的那台平板播放。',
   'pp.openCh': '测试版：打开所有已完成的守护者传奇章节', 'pp.openChTip': '用来试玩新章节。测试章节没有奖励，也不会改变孩子真正的进度。要一起玩，请在两台平板上都打开。',
+  'pp.malay': '马来语朗读', 'pp.malayYes': '这台平板有马来语声音（马来西亚）。', 'pp.malayNo': '这台平板没有马来语声音，所以马来文只显示文字。游戏不会用印尼语声音代替。',
+  'pp.malayHow': '安装方法：打开平板的“设置”，搜索“文字转语音”，选“Google 语音服务”，打开它的设置，点“安装语音数据”，再选“马来语（马来西亚）”。装好后，关掉游戏，再打开。', 'pp.malayTest': '听一听马来语',
   'pp.read': '出题时自动读出来（会多给 2 秒）', 'pp.bright': '画面亮度',
   'bright.dark': '暗黑风', 'bright.mid': '标准', 'bright.bright': '明亮',
   'pp.sec.stats': '答题记录（对 / 总题数）', 'pp.statLine': '等级 {lvl} · 打败 {k} 只怪 · 魔王 {b} 只', 'pp.correct': '{c}/{t} 对',

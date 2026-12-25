@@ -13,6 +13,7 @@ import { drawMon, drawPet } from '../render-2d/canvas-renderer.js';
 import { fanfare } from '../systems/audio.js';
 import { openModal, closeModal } from './dialogs.js';
 import { onAct } from './actions.js';
+import { toast } from './hud.js';
 import { net, partnerHere } from '../net/session.js';
 import { mountPetScene } from '../render-2d/pet-activity.js';
 import { HOME_W, HOME_H, mountPetHome } from '../render-2d/pet-home-art.js';
@@ -52,7 +53,7 @@ export function openPetNew() {
   requestAnimationFrame(tick);
 }
 
-onAct('say-card', arg => { const [id, l] = String(arg).split('|'); if (ALL_CARDS.includes(id) && VOICES[l]) speak({ say: cardName(id, l), lang: VOICES[l] }); });
+onAct('say-card', arg => { const [id, l] = String(arg).split('|'); if (ALL_CARDS.includes(id) && VOICES[l] && !speak({ say: cardName(id, l), lang: VOICES[l] })) toast(t('voice.none')); });
 onAct('cards', () => openCards());
 onAct('bag', () => import('./inventory.js').then(m => m.openBag()));
 export { closeModal, G };

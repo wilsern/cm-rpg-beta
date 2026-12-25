@@ -32,7 +32,10 @@ export function finish(player, ref, world, now, newId) {
   const extra = c.extra.some(k => ref === `${c.id}.m${String(k).padStart(2, '0')}`); if (!done.has(ref) && (ref === c.id ? !!first : !extra && ref !== first)) return { player, error: 'order' };
   if (done.has(ref)) return { player, reward: { gold: 0, stars: 0 }, items: [], again: true };
   const kind = kindOf(ref), items = kind === 'chapter' ? chapterReward(ref) : []; let next = { ...player, w3: { ...w3, story: { ...w3.story, done: [...done, ref].sort() }, own: { ...w3.own, ...Object.fromEntries(items.map(i => [i, [...new Set([...(w3.own[i] ?? []), 'story'])].sort()])) } } };
-  const x = payAll(note(next, storyItem(ref, now), newId), [[`${kind}:${ref}`, STARS[kind], GOLD[kind]]]); return { player: x.player, reward: { gold: x.gold, stars: x.stars }, items };
+  next = note(next, storyItem(ref, now), newId); const reasons = [[`${kind}:${ref}`, STARS[kind], GOLD[kind]]], id = ref.slice(0, 3), all = new Set(next.w3.story.done);
+  // the last chapter of a world finishes the world, once
+  const whole = kind === 'chapter' && world.chapters.length >= 10 && !all.has(id) && world.chapters.every(q => all.has(q.id)); if (whole) { next = note({ ...next, w3: { ...next.w3, story: { ...next.w3.story, done: [...all, id].sort() } } }, storyItem(id, now), newId); reasons.push([`world:${id}`, STARS.world, GOLD.world]); }
+  const x = payAll(next, reasons); return { player: x.player, reward: { gold: x.gold, stars: x.stars }, items, ...(whole ? { world: id } : {}) };
 }
 // The adventure a child is in the middle of. Every chapter keeps its own, so playing an old chapter again never touches the new one.
 // Chapter 1 stays where the first beta put it (story.run); the others are in story.runs.

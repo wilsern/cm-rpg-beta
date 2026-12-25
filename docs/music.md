@@ -20,6 +20,8 @@ are no music licences to keep. The one exception is `theme`, see below the table
 | maze | World 3, Chapter 6 | bright morning: kalimba, ukulele, a whistle over the wall |
 | bazaar | World 3, Chapter 7 | warm evening: guitar, ukulele, ocarina, a hand drum between the stalls |
 | stars | World 3, Chapter 8 | night on a hill: celesta, flute, harp and a soft choir |
+| pyramid | World 3, Chapter 9 | warm stone halls: ocarina, harp, a horn that answers |
+| temple | World 3, Chapter 10 | white stone and gold: harp, flute, horn and soft strings; the ending brings back the Main Theme |
 
 The orchestral `theme` is made with the score `music/scores/theme-loop.py` (the approved Main Theme, whose last bar leads back to the first one) in `cm-rpg-world3`: own melody, instruments from VSCO 2 Community Edition and the Versilian Community Sample Library (both
 CC0, no credit needed), register in `music/licences.md` there. The melody is the one the menu has always played. The earlier version stays in `tunes.py` as `theme-first`.

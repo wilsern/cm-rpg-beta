@@ -104,6 +104,8 @@ export default {
   'pp.timeTip': 'Masa habis dikira salah; dalam ujian bos, ujian bermula semula.',
   'btn.music': 'Muzik', 'music.on': 'Hidup', 'music.off': 'Mati', 'pp.sec.music': 'Muzik', 'pp.music': 'Mainkan muzik latar', 'pp.musicVol': 'Kuat muzik', 'vol.low': 'Perlahan', 'vol.mid': 'Sederhana', 'vol.high': 'Kuat', 'pp.musicHost': 'Semasa main bersama, muzik dari tablet pertama sahaja', 'pp.musicTip': 'Muzik menjadi perlahan semasa soalan dan semasa permainan membaca, dan berhenti pada waktu tidur. Dua tablet yang dekat tidak berbunyi serentak, jadi hanya tablet yang memulakan permainan memainkan muzik.',
   'pp.openCh': 'Ujian Beta: buka semua bab Saga Penjaga yang siap', 'pp.openChTip': 'Untuk mencuba bab baharu. Bab ujian tiada ganjaran dan tidak mengubah kemajuan sebenar anak. Untuk main bersama, hidupkan pada kedua-dua tablet.',
+  'pp.malay': 'Bacaan Bahasa Melayu', 'pp.malayYes': 'Tablet ini ada suara Bahasa Melayu (Malaysia).', 'pp.malayNo': 'Tablet ini tiada suara Bahasa Melayu, jadi teks sahaja. Permainan ini tidak menggunakan suara bahasa Indonesia.',
+  'pp.malayHow': 'Cara memasang: buka Tetapan tablet, cari “teks ke pertuturan”, pilih “Google Speech Services”, buka tetapannya, tekan “Pasang data suara”, kemudian pilih “Melayu (Malaysia)”. Selepas itu tutup permainan dan buka semula.', 'pp.malayTest': 'Dengar suara Melayu',
   'pp.read': 'Bacakan soalan (tambah 2 saat)', 'pp.bright': 'Kecerahan',
   'bright.dark': 'Gelap', 'bright.mid': 'Biasa', 'bright.bright': 'Cerah',
   'pp.sec.stats': 'Rekod jawapan (betul / jumlah)', 'pp.statLine': 'Tahap {lvl} · {k} raksasa · {b} bos', 'pp.correct': '{c}/{t} betul',

@@ -21,6 +21,9 @@ Melayu. Coco teaches English. Master Turtle stays headmaster of the Learning Aca
 **Not part of a chapter release:** the Parent Panel, the Knowledge Stars and the Star Shop. They have their own gate:
 `docs/parent-panel-gate.md`, checked by `tests/game/gate.test.mjs`.
 
+**Malay voice (owner's decision, 25 December 2026):** Malay is never read by an Indonesian voice. Without a Malay voice the game
+shows text only, and the Parent Panel says how to install one.
+
 **Sounds:** no letter sound enters a game before the owner has heard and approved it. Malay candidates: `content/malay-voice.json`.
 
 The Learning Academy, the teacher characters, audio, curriculum, rewards, Parent Panel and adventure systems are shared by all
@@ -34,9 +37,10 @@ worlds.
 | World 3, 4 Crystal Canyon | approved 25 Dec 2026 | 2.28.0-world3-ch4-beta.1 | passed by the owner, 25 Dec 2026 | 2.19.0, 25 Dec 2026 |
 | World 3, 5 Buried Ruins | ordered by the owner, 25 Dec 2026; passed with the beta | 2.29.0-world3-ch6-beta.2 | passed by the owner, 25 Dec 2026 | 2.20.0, 25 Dec 2026 |
 | World 3, 6 Scarab Labyrinth | ordered by the owner, 25 Dec 2026; passed with the beta | 2.29.0-world3-ch6-beta.2 | passed by the owner, 25 Dec 2026 | 2.20.0, 25 Dec 2026 |
-| World 3, 7 Moonlight Bazaar | ordered by the owner, 25 Dec 2026; waits for his look | 2.30.0-world3-ch8-beta.3 | – | – |
-| World 3, 8 Starlight Observatory | ordered by the owner, 25 Dec 2026; waits for his look | 2.30.0-world3-ch8-beta.3 | – | – |
-| World 3, 9–10 | lessons of 9 drafted, not approved | – | – | – |
+| World 3, 7 Moonlight Bazaar | ordered by the owner, 25 Dec 2026; passed with the beta | 2.30.0-world3-ch8-beta.3 | passed by the owner, 25 Dec 2026 | 2.21.0, 25 Dec 2026 |
+| World 3, 8 Starlight Observatory | ordered by the owner, 25 Dec 2026; passed with the beta | 2.30.0-world3-ch8-beta.3 | passed by the owner, 25 Dec 2026 | 2.21.0, 25 Dec 2026 |
+| World 3, 9 Sunspire Pyramid | approved 25 Dec 2026 | 2.31.0-world3-ch10-beta.1 | – | – |
+| World 3, 10 Temple of the Golden Sun | approved 25 Dec 2026 | 2.31.0-world3-ch10-beta.1 | – | – |
 
 **World 3 is open from the start** (owner's decision, 25 December 2026): neither World 2 nor the Guardian Saga is needed, in the live
 game (2.18.1) and in the beta. Inside World 3 the chapters follow each other, and three lessons open the story of each.

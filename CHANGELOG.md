@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.31.0-world3-ch10-beta.1 (2026-12-25)
+- New: World 3, Chapter 9 Sunspire Pyramid, for testing. Four lessons with Luna: duty and self-discipline, care and working
+  together, safety and warming up and, as an extra, a revision of the three languages. The three sigils open the pyramid. Its three
+  halls can be played in any order: six things go back to their place, the twins warm up, find three safe ways and cool down, and
+  both lift a heavy stone table on "three" (alone, Mili the mouse helps). Shishi the lion guards the Golden Key all alone until
+  the twins bring him a blanket and water. Extra: three chests that open for the right word. Reward: the Golden Key.
+- New: World 3, Chapter 10 Temple of the Golden Sun, for testing: the end of World 3. Four lessons repeat the most important
+  questions of Chapters 1 to 9 word for word. The Golden Key and the number 42 open the temple; three halls ask for numbers,
+  characters and sounds; Yaoyao, the guardian of the sun, wakes up; then three pieces make the Heart of the Sun whole. A film of
+  15 seconds, which can be skipped, brings all friends of the desert together, and the Main Theme returns. Extra: five riddles of
+  the legendary treasure. Rewards: the golden scarab Jindou as a pet and a certificate (without a real name). Finishing World 3
+  pays 300 gold and 100 stars, once.
+- The questions a child found difficult come first in the lessons of Chapter 10.
+- Malay is read only by a Malay voice. The Indonesian voice is no longer used as a stand-in. If the tablet has no Malay voice,
+  the game says so instead of reading, and the Parent Panel shows whether the voice is there and how to install it.
+- Two new tunes: ocarina, harp and horn for the pyramid, harp, flute and strings for the temple.
+- World 4 is not part of this version. Worlds 1 and 2, the Guardian Saga, Chapters 1 to 8 and all saves are unchanged.
+
 ## 2.30.0-world3-ch8-beta.3 (2026-12-25)
 - New: the Main Theme is played by an orchestra. The melody is the one the menu has always had; Luna, Mimi and Coco each have
   their own call in it. It repeats without a gap, changes softly into the tune of the next place and works without internet.

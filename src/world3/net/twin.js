@@ -17,14 +17,14 @@ export function cleanRun(ch, v) {
   return s;
 }
 // What is kept in the save: always as if this child had played alone.
-export function ownRun(ch, s, mine) { const o = copy(s), pal = o[ch.rules.pal]; o.heroes = { me: { ...o.heroes[mine], id: 'me' } }; pal.by = pal.by ? 'me' : null; o.warn = []; return o; }
+export function ownRun(ch, s, mine) { const o = copy(s), pal = o[ch.rules.pal]; o.heroes = { me: { ...o.heroes[mine], id: 'me' } }; pal.by = pal.by ? 'me' : null; ch.rules.ids?.(o, id => (id === mine ? 'me' : null)); o.warn = []; return o; }
 
 export function createTwin({ ch, s, port, char, onJoin = () => {}, onLeave = () => {}, ...own_ }) {
   let role = null, seen = 0, clock = 0, sendAt = 0, hereAt = 0, q = 0, n = 0, heardN = 0, off = false, press = 0, used = 0, pose = null, busy = false, target = null, sums = [], early = []; const pal = ch.rules.pal, far_ = (a, b) => rank(ch, a) < rank(ch, b); const say = (t, more = {}, fast = false) => port.send({ t, ch: ch.id, ...more }, fast), mine = () => (role === 'guest' ? 'twin' : 'me');
   const take = o => { for (const k of ['t', 'stage', 'open', 'done', 'guard', 'warn', ...ch.rules.fields]) s[k] = o[k]; };
   const packed = () => { const o = copy(s), r = v => Math.round(v * 10) / 10; for (const p of [...Object.values(o.heroes), o[pal], o.guard, ...o.warn]) if (p) { p.x = r(p.x); p.y = r(p.y); } return o; }, picture = fast => say('w3-snap', { q: ++q, s: packed() }, fast);
   function join(m) {
-    const other = cleanRun(ch, m.run); if (!other) return; if (role !== 'host') { if (far_(other, s)) take({ ...other, warn: [], [pal]: { ...other[pal], by: other[pal].by ? 'twin' : null } }); const h = other.heroes.me; s.heroes.twin = { id: 'twin', char: m.char, x: h?.x ?? ch.start[0], y: h?.y ?? ch.start[1], dir: 'front', hp: 100, cool: 0, inv: 1, move: false, hit: 0, warp: 0, ...gearOf(h), ...(h?.carry ? { carry: h.carry } : {}) }; role = 'host'; pose = null; press = used = 0; onJoin(role); }
+    const other = cleanRun(ch, m.run); if (!other) return; if (role !== 'host') { ch.rules.ids?.(other, id => (id === 'me' ? 'twin' : null)); if (far_(other, s)) take({ ...other, warn: [], [pal]: { ...other[pal], by: other[pal].by ? 'twin' : null } }); const h = other.heroes.me; s.heroes.twin = { id: 'twin', char: m.char, x: h?.x ?? ch.start[0], y: h?.y ?? ch.start[1], dir: 'front', hp: 100, cool: 0, inv: 1, move: false, hit: 0, warp: 0, ...gearOf(h), ...(h?.carry ? { carry: h.carry } : {}) }; role = 'host'; pose = null; press = used = 0; onJoin(role); }
     seen = clock; picture(false);
   }
   function follow(m) {

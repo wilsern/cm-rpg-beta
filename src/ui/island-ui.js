@@ -59,7 +59,7 @@ export function openTalk(id, keys, onEnd, vars) {
   show();
 }
 onAct('talkNext', () => talk && talk.next());
-onAct('talkSay', () => talk && speak({ say: talk.txt(), lang: VOICE[getLang()] || 'en-US' }));
+onAct('talkSay', () => { if (talk && !speak({ say: talk.txt(), lang: VOICE[getLang()] || 'en-US' })) toast(t('voice.none')); });
 
 // ---- trials: questions in a row (the island's challenges until step I3 adds its battles and puzzles) ----
 const critTime = () => G.store.settings.time ? Math.max(8, Math.round(G.store.settings.time * .75)) : 15;

@@ -216,3 +216,23 @@ t(id='stars',key=60,mode='lydian',bpm=70,meter=4,room=3.8,air=6600,form=['A','A2
   'A2':dict(tune='A2',harm='A2',lead=[('flute',.18,-.1,0,{'send':.55}),('celesta',.11,.35,1,{'echo':.32})],acc=[('arp','harp',.13,.35,{'lo':55}),('bass','bass',.33,0,{'pat':'long'}),('pad','strings',.06,0),('pad','choir',.022,0)]),
   'B':dict(tune='B',lead=[('harp',.24,.1,0,{'send':.5}),('glass',.08,-.3,0),('bell',.035,.4,1)],acc=[('arp','celesta',.06,.35,{'lo':64,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.07,0),('pad','choir',.035,0)],drums=[('shake',.05,.4,'..x...x.')]),
   'A3':dict(tune='A2',harm='A2',lead=[('flute',.16,-.15,0,{'send':.55}),('celesta',.15,.3,1,{'echo':.3}),('glass',.05,-.3,0,{'third':1})],acc=[('arp','harp',.14,.35,{'lo':55}),('bass','bass',.35,0,{'pat':'two'}),('pad','strings',.07,0),('pad','choir',.030,0)],drums=[('shake',.05,.4,'..x...x.')])})
+# World 3, Chapter 9, Sunspire Pyramid: warm stone halls and light from above; an ocarina walks through them, a horn answers like the lion.
+t(id='pyramid',key=62,mode='mixo',bpm=88,meter=4,room=3.2,air=6600,form=['A','A2','B','A3'],
+ tunes={'A':"1:1.5 2:.5 3 5 | 6:1.5 5:.5 3:2 | 4:1.5 3:.5 2 4 | 5:3 - | 1:1.5 2:.5 3 5 | 7:1.5 6:.5 5:2 | 4:.5 5:.5 4 2 7_ | 1:3 -",
+  'A2':"1:1.5 2:.5 3 5 | 6:1.5 5:.5 3:2 | 4:1.5 5:.5 6 1^ | 5:3 - | 1^:1.5 7:.5 6 5 | 4:1.5 6:.5 5:2 | 3:.5 4:.5 5 4 2 | 1:3 -",
+  'B':"6:1.5 7:.5 1^ 6 | 5:1.5 3:.5 5:2 | 4:1.5 5:.5 6 1^ | 2^:3 - | 3^:1.5 2^:.5 1^ 6 | 5:1.5 7:.5 1^:2 | 6:.5 5:.5 6 4 2 | 5:3 -"},
+ harm={'A':"1|6|2|1|1|5|4,7|1",'A2':"1|6|4|1|6,1|4,1|1,7|1",'B':"4|1|4|7|6|1|4,2|5"},
+ parts={'A':dict(tune='A',lead=[('ocarina',.21,-.1,0,{'send':.5}),('harp',.10,.3,0)],acc=[('arp','harp',.12,.35,{'lo':50,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.34,0,{'pat':'long'}),('pad','strings',.050,0)],drums=[('hand',.09,-.3,'x.....o.')]),
+  'A2':dict(tune='A2',harm='A2',lead=[('flute',.19,-.1,0,{'send':.5}),('guitar',.12,.3,0)],acc=[('arp','harp',.14,.35,{'lo':50,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.38,0,{'pat':'two'}),('pad','strings',.060,0)],drums=[('hand',.13,-.3,'x..o..o.'),('shake',.07,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('horn',.21,.1,0,{'send':.5}),('celesta',.07,-.35,1)],acc=[('arp','guitar',.13,.35,{'lo':54}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.075,0),('pad','choir',.020,0)],drums=[('boom',.17,0,'x.......'),('hand',.12,-.3,'x..o..o.')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('ocarina',.18,-.15,0,{'send':.5}),('horn',.11,.2,0,{'third':1}),('celesta',.07,.35,1,{'echo':.3})],acc=[('arp','harp',.14,.35,{'lo':50}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.075,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.08,.4,'x-o-x-o-'),('boom',.12,0,'x.......')])})
+# World 3, Chapter 10, Temple of the Golden Sun: white stone and gold; quiet and waiting at first, and in the end the whole orchestra of the desert.
+t(id='temple',key=65,mode='major',bpm=94,meter=4,room=3.0,air=6900,form=['A','A2','B','A3'],
+ tunes={'A':"5:1.5 3:.5 5 6 | 1^:2 5:2 | 6:1.5 5:.5 4 2 | 3:3 - | 5:1.5 3:.5 5 1^ | 2^:2 7:2 | 1^:.5 7:.5 6 5 2 | 1:3 -",
+  'A2':"5:1.5 3:.5 5 6 | 1^:2 3^:2 | 2^:1.5 1^:.5 6 4 | 5:3 - | 6:1.5 5:.5 6 1^ | 3^:2 2^:2 | 1^:.5 7:.5 6 5 2 | 1:3 -",
+  'B':"3^:1.5 2^:.5 1^ 6 | 5:2 1^:2 | 4^:1.5 3^:.5 2^ 6 | 7:3 - | 3^:1.5 2^:.5 1^ 6 | 1^:1.5 6:.5 5:2 | 6 1^ 2^ 6 | 5:3 -"},
+ harm={'A':"1|1|4,2|1|1|5|4,5|1",'A2':"1|1|2|1|4|1,5|4,5|1",'B':"6|1|4,2|5|6|1|4,2|5"},
+ parts={'A':dict(tune='A',lead=[('harp',.27,-.1,0,{'send':.45}),('celesta',.08,.35,1)],acc=[('arp','harp',.12,.35,{'lo':53,'pat':[0,1,2,3,2,1,2,1]}),('bass','bass',.32,0,{'pat':'long'}),('pad','strings',.050,0),('pad','choir',.022,0)]),
+  'A2':dict(tune='A2',harm='A2',lead=[('flute',.20,-.1,0,{'send':.5}),('celesta',.11,.35,1,{'echo':.3})],acc=[('arp','harp',.16,.35,{'lo':53}),('bass','bass',.37,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('hand',.10,-.3,'x..o..o.'),('shake',.07,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('horn',.22,.1,0,{'send':.5}),('bell',.05,-.35,1)],acc=[('arp','harp',.15,.35,{'lo':55,'pat':[0,2,1,3,2,4,3,2]}),('bass','bass',.38,0,{'pat':'two'}),('pad','strings',.080,0),('pad','choir',.028,0)],drums=[('boom',.20,0,'x...x...'),('tamb',.08,.4,'..x...x.')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('flute',.18,-.15,0,{'send':.5}),('horn',.14,.2,0,{'third':1}),('celesta',.10,.35,1)],acc=[('arp','harp',.16,.35,{'lo':53}),('bass','bass',.40,0,{'pat':'two'}),('pad','strings',.085,0),('pad','choir',.020,0)],drums=[('boom',.24,0,'x...x.x.'),('tamb',.10,.4,'x.x.x.x.'),('hand',.12,-.3,'x..o..o.')])})
