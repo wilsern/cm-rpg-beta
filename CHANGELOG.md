@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.30.0-world3-ch8-beta.1 (2026-12-25)
+## 2.30.0-world3-ch8-beta.2 (2026-12-25)
 - New: World 3, Chapter 7 Moonlight Bazaar, for testing. Four maths lessons with Luna: knowing money, counting it, exchanging it
   and, as an extra, picture charts. The twins bring four parcels to the stall with the right money, pay exactly 45 sen, 70 sen and
   RM1, light five lanterns from the smallest value to the biggest, and Dengdeng the lantern spirit shines again. Extra: the
