@@ -1,7 +1,8 @@
 TR=[]
 def t(**k):TR.append(k)
-# 1 Main theme: two friends set off. Menu and World Map.
-t(id='theme',key=62,mode='major',bpm=112,meter=4,room=2.0,form=['A','A2','B','A3'],
+# 1 Main theme, first version (menu until beta 2.30.0): two friends set off. Its melody lives on in the orchestral theme, which is made in cm-rpg-world3/music;
+# assets/music/theme.opus is copied from there. This one is only kept as a source and is not in the game.
+t(id='theme-first',key=62,mode='major',bpm=112,meter=4,room=2.0,form=['A','A2','B','A3'],
  tunes={'A':"1 3 5:1.5 6:.5 | 5:1.5 4:.5 2:2 | 3 5 1^:1.5 7:.5 | 6:3 5 | 5 3 1^:1.5 7:.5 | 6 4 2:2 | 4:.5 3:.5 2 5 7_ | 1:3 -",
   'A2':"1 3 5:1.5 6:.5 | 5:1.5 4:.5 2:2 | 3 5 1^:1.5 2^:.5 | 1^:3 6 | 5 3 1^:1.5 7:.5 | 6 1^ 4:2 | 5:.5 6:.5 5 4 2 | 1:3 -",
   'B':"6 1^ 1^:.5 7:.5 6 | 5:1.5 3:.5 3:2 | 4 6 1^:1.5 6:.5 | 5:3 - | 6 1^ 3^:1.5 2^:.5 | 1^:1.5 6:.5 5:2 | 4 6 2^ 1^ | 7:2 5:2"},

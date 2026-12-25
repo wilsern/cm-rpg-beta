@@ -4,6 +4,8 @@ import {mkdirSync} from 'node:fs';
 import {chromium} from 'playwright-core';
 import {startServer} from '../../tools/serve.mjs';
 import {enterRealm} from './saga-enter.mjs';
+// The menu theme is a piece with an ending (approved like this on 25 December 2026): it closes, breathes for a moment and starts again.
+const ENDS=['theme'];
 mkdirSync('test-artifacts',{recursive:true});
 const server=await startServer(8797),browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']}),errors=[];
 async function open({time=[15,0],bed=false}={}){
@@ -52,7 +54,7 @@ try{
  // Every tune decodes on this browser, has the right length and joins its own start without a gap or a click.
  const loops=await b.evaluate(async()=>{const {TRACKS,LEAD}=await import('/src/systems/music-rules.js'),out=[];for(const [id,sec] of Object.entries(TRACKS)){const buf=await new OfflineAudioContext(2,1,32000).decodeAudioData(await (await fetch(`/assets/music/${id}.opus`)).arrayBuffer());const x=new OfflineAudioContext(1,32000*3,32000),s=x.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=LEAD;s.loopEnd=LEAD+sec;s.connect(x.destination);s.start(0,LEAD+sec-1.5);const d=(await x.startRendering()).getChannelData(0);let jump=0,usual=0,low=1;for(let i=1;i<d.length;i++){const q=Math.abs(d[i]-d[i-1]);if(Math.abs(i-48000)<40)jump=Math.max(jump,q);else usual=Math.max(usual,q);}
   for(let i=47000;i<49000;i+=400){let e=0;for(let j=0;j<400;j++)e+=d[i+j]**2;low=Math.min(low,Math.sqrt(e/400));}let peak=0;for(const v of buf.getChannelData(0))peak=Math.max(peak,Math.abs(v));out.push({id,extra:buf.duration-sec,jump:jump/usual,low,peak});}return out;});
- for(const l of loops){assert(l.extra>=.75&&l.extra<.9,`${l.id} length ${l.extra}`);assert(l.jump<=1.05,`${l.id} click ${l.jump}`);assert(l.low>.0004,`${l.id} gap ${l.low}`);assert(l.peak<1,`${l.id} peak ${l.peak}`);}
+ for(const l of loops){assert(l.extra>=.75&&l.extra<.9,`${l.id} length ${l.extra}`);assert(l.jump<=1.05,`${l.id} click ${l.jump}`);assert(l.low>.0004||ENDS.includes(l.id),`${l.id} gap ${l.low}`);assert(l.peak<1,`${l.id} peak ${l.peak}`);}
  console.log(loops.map(l=>`${l.id} ${l.jump.toFixed(2)} ${l.low.toFixed(4)} ${l.peak.toFixed(2)}`).join('\n'));
  assert.deepEqual(errors,[]);console.log('PASS music: starts on a tap, one tune per place, soft for questions and reading, silent at bedtime / hidden / off / second tablet, seamless loops');
 }finally{await browser.close();server.close();}

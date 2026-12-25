@@ -2,11 +2,11 @@
 
 All tunes are original. They were written for this game as notes in `tools/music/tunes.py` and played by small
 instruments made from sine waves and noise (`tools/music/synth.py`). Nothing is sampled, copied or downloaded, so there
-are no music licences to keep.
+are no music licences to keep. The one exception is `theme`, see below the table.
 
 | Tune | Where | Feeling |
 |---|---|---|
-| theme | hero menu, World Map | two friends set off |
+| theme | hero menu, World Map | two friends set off; since December 2026 played by an orchestra, with a call for Luna, Mimi and Coco |
 | kingdom | World 1, forest | village walk: clarinet, ukulele, plucked bass |
 | island | Paradise Island | steel drums on the beach |
 | forest | World 2, Saga chapter list | magic waltz: celesta, harp, flute |
@@ -20,6 +20,9 @@ are no music licences to keep.
 | maze | World 3, Chapter 6 | bright morning: kalimba, ukulele, a whistle over the wall |
 | bazaar | World 3, Chapter 7 | warm evening: guitar, ukulele, ocarina, a hand drum between the stalls |
 | stars | World 3, Chapter 8 | night on a hill: celesta, flute, harp and a soft choir |
+
+The orchestral `theme` is made with the score `music/scores/theme-main.py` in `cm-rpg-world3`: own melody, instruments from VSCO 2 Community Edition and the Versilian Community Sample Library (both
+CC0, no credit needed), register in `music/licences.md` there. The melody is the one the menu has always played. The earlier version stays in `tunes.py` as `theme-first`.
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
 - Starts after the first tap (browser rule). Fades from tune to tune when the place changes.
