@@ -1,6 +1,6 @@
 // The frame around all World 3 screens: one root element, one click listener, one clock for the moving figures, one voice.
 // A screen is { html(), on: { action(argument, button) }, open(), close() }. It never touches the page outside the root.
-import { CSS } from './style.js'; import { say } from '../i18n/text.js'; import { esc } from './pictures.js'; import { speaker } from './icons.js'; import { pose } from './art.js'; import { createStage } from '../chapter/stage.js'; import { createVoice } from '../voice.js'; import { cleanW3, starsOf } from '../cloud/w3save.js';
+import { CSS } from './style.js'; import { say } from '../i18n/text.js'; import { esc } from './pictures.js'; import { speaker } from './icons.js'; import { pose } from './art.js'; import { createStage } from '../chapter/stage.js'; import { createVoice, letterOf } from '../voice.js'; import { cleanW3, starsOf } from '../cloud/w3save.js';
 const VOICE = { zh: 'zh', ms: 'ms', en: 'en' };
 // who stands in a window: [sheet, name there, size, what a mood is called there, pictures a second]
 const CAST = { guardian: ['w3-c01-guardian', 'guardian', .92, { calm: 'calmed', '*': 'rest' }, 3], batu: ['w3-c02-batu', 'batu', .82, { calm: 'happy', sad: 'sad', '*': 'rest' }, 2.4], bayu: ['w3-pet-desert-fox', 'fox', 1.25, { '*': 'sit' }, 2.4], heron: ['w3-c03-people', 'heron', 1.3, {}, 3], xiaolu: ['w3-c03-xiaolu', 'xiaolu', .9, { calm: 'happy', sad: 'ask', '*': 'afraid' }, 2.4], drop: ['w3-pet-oasis-spirit', 'drop', 1.25, { '*': 'rest' }, 2.4], mole: ['w3-c04-people', 'mole', 1.3, {}, 3], ajing: ['w3-c04-ajing', 'ajing', .8, { calm: 'happy', '*': 'sad' }, 2.4], dragon: ['w3-pet-crystal-dragon', 'dragon', 1.25, { '*': 'rest' }, 2.4], shasha: ['w3-c05-people', 'shasha', 1.3, {}, 3], bean: ['w3-pet-golden-scarab', 'bean', 1.35, { '*': 'rest' }, 2.4], ashou: ['w3-c05-ashou', 'ashou', .74, { calm: 'happy', sad: 'sad', '*': 'rest' }, 2.4], gigi: ['w3-c06-people', 'gigi', 1.3, {}, 3], sunny: ['w3-c06-sunny', 'sunny', .74, { calm: 'happy', sad: 'sad', '*': 'rest' }, 2.4], ...Object.fromEntries(['luna', 'mimi', 'coco'].map(n => ['teach-' + n, ['w3-teachers', n, .95, {}, 2.6]])) }, FOLK = ['w3-c01-people', null, 1.42, {}, 3];
@@ -14,7 +14,7 @@ export function createFrame({ mount, port, data, art, sounds = {}, sync = null, 
     t: (key, v) => say(port.lang(), key, v), lang: () => port.lang(), w3: () => cleanW3(port.player().w3), stars: () => starsOf(cleanW3(port.player().w3)),
     // one change = one save; if the tablet cannot save, the child is told and nothing has changed
     save(change, quiet = false) { let refused = false; const ok = port.commit(p => { const r = change(p); refused = r === false; return r; }); if (!ok && !refused && !quiet) x.toast(x.t('nosave')); return ok; },
-    read(text, lang = port.lang()) { return voice.say(text, VOICE[lang] ?? lang); }, hush() { voice.stop(); port.hush(); }, letter(id, text, lang) { return voice.letter(id, text, lang); },
+    read(text, lang = port.lang()) { return voice.say(text, VOICE[lang] ?? lang); }, hush() { voice.stop(); port.hush(); }, letter(id, text, lang) { return voice.letter(id, text, lang); }, letterOn(text, lang) { const l = letterOf(text, lang); return l && voice.knows(l.id) ? { ...l, lang } : null; },
     speaker: (text, lang) => `<button class="say" data-do="say" data-arg="${esc(text)}" data-lang="${lang ?? port.lang()}" aria-label="${esc(x.t('listen'))}">${speaker()}</button>`,
     figure: (who, anim = 'idle', cls = '') => `<canvas class="fig ${cls}" width="${cls.includes('mini') ? 160 : 480}" height="${cls.includes('mini') ? 160 : 480}" data-figure="${who}" data-anim="${anim}" aria-hidden="true"></canvas>`,
     show(next) { x.closeBox(); x.hush(); screen?.close?.(); screen = next; x.draw(); root.scrollTop = 0; next.open?.(); },
@@ -31,7 +31,7 @@ export function createFrame({ mount, port, data, art, sounds = {}, sync = null, 
   };
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-do]'); if (!b || b.disabled || !root.contains(b)) return; const { do: what, arg, lang } = b.dataset;
-    if (what === 'say') { if (!x.read(arg, lang)) x.toast(x.t('novoice')); return; } const on = over.contains(b) ? overOn : screen?.on; if (on?.[what]) { port.tap(); on[what](arg, b); }
+    if (what === 'say') { if (!x.read(arg, lang)) x.toast(x.t('novoice')); return; } if (what === 'letter') { x.letter(arg, b.dataset.word, lang); return; } const on = over.contains(b) ? overOn : screen?.on; if (on?.[what]) { port.tap(); on[what](arg, b); }
   });
   // moving figures in the screens: the hero with the game's own pictures, people of World 3 with ours, twelve times a second
   const calm = matchMedia?.('(prefers-reduced-motion:reduce)').matches; let last = 0;

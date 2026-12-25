@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.29.0-world3-ch6-beta.1 (2026-12-25)
+## 2.29.0-world3-ch6-beta.2 (2026-12-25)
 - New: World 3, Chapter 5 Buried Ruins, for testing. Four Chinese lessons with Luna: pinyin, strokes, first characters and, as an
   extra, words and sentences. The twins dig by an old map written in pinyin, write 大, 山 and 火 on stone slabs stroke by stroke,
   find four pairs in eight jars and teach the stone lion Ah Shou to read again. Extra: three stone figures for the museum.
@@ -9,6 +9,9 @@
   under and, as an extra, simple sentences. Little scarabs spell "sun" and "map", two old classrooms hide sun stones on, in or
   under things, and Sunny the big golden scarab gets her courage back. An arrow leads round every corner. Extra: three hidden
   chambers. Courage Sigil and Desert Gear.
+- The first approved recordings are in the game: a card with a pinyin letter or an English letter can be tapped, and a real
+  recording says it (17 pinyin sounds, 6 English letters, 7 English words). They work without internet. Whole sentences
+  are still read by the tablet. Sources: `assets/sounds/CREDITS.txt`.
 - The Treasure Detector shows in all chapters of World 3 where the extra mission still has something to find.
 - Two new tunes: guitar and ocarina for the ruins, kalimba, ukulele and a whistle for the labyrinth.
 - Two achievements more, for Ah Shou and Sunny.

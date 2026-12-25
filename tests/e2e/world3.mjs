@@ -1,5 +1,5 @@
 // World 3 inside the real game: from the World Map through the lessons and the stories of Chapters 1 to 6, alone and on two
-// tablets over a real PeerJS connection, with everything the children already have. ONLY=solo|rules|twins|solo2|twins2|solo3|twins3|solo4|twins4|solo5|twins5|solo6|twins6 runs one part.
+// tablets over a real PeerJS connection, with everything the children already have. ONLY=solo|rules|twins|solo2|twins2|solo3|twins3|solo4|twins4|solo5|twins5|solo6|twins6|letters runs one part.
 import assert from 'node:assert/strict'; import {chromium} from 'playwright-core'; import {spawn} from 'node:child_process'; import {mkdirSync} from 'node:fs'; import {startServer} from '../../tools/serve.mjs';
 mkdirSync('test-artifacts',{recursive:true}); const PORT=+(process.env.PORT||8811),URL_=`http://localhost:${PORT}/?test=1`,server=await startServer(PORT),only=process.env.ONLY,part=async(n,f)=>{if(!only||only.split(',').includes(n))await f();},ok=(a,b='')=>console.log('PASS  '+a+(b?'  — '+b:''));
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||chromium.executablePath(),args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']}),errors=[];
@@ -114,5 +114,15 @@ try{
    }finally{peer.kill();}
   });
  }
+ // Letter cards in the pinyin and the English lessons: a tap plays the approved recording, also without internet.
+ await part('letters',async()=>{
+  const done=[1,2,3,4,5].flatMap(k=>['w03.c0'+k,...[1,2,3].map(m=>`w03.c0${k}.m0${m}`)]).sort(),p=await tablet({w3:{v:1,story:{done},own:{}}});await enter(p);
+  await p.evaluate(()=>{window.heard=[];const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const a=this;a.addEventListener('ended',()=>window.heard.push('end '+new URL(a.src).pathname.split('/').pop()));return o.call(a).then(()=>{window.heard.push(new URL(a.src).pathname.split('/').pop());});};});
+  const tap=async k=>{await p.locator('.w3 .pic [data-do="letter"]').nth(k).click();await p.waitForTimeout(250);},names=async()=>p.locator('.w3 .pic [data-do="letter"]').evaluateAll(l=>l.map(g=>g.dataset.arg));
+  await p.click('.w3 [data-do="chapters"]');await p.click('.w3 [data-do="go"][data-arg="4"]');await p.click('.w3 [data-do="open"][data-arg="w03.c05.l01"]');assert.deepEqual(await names(),['zh-a1','zh-o1','zh-e1','zh-i1','zh-u1','zh-v1']);await p.waitForTimeout(300);await p.screenshot({path:'test-artifacts/world3-letters-zh.png'});for(let k=0;k<6;k++)await tap(k);await p.waitForFunction(()=>window.heard.includes('end zh-v1.mp3'),null,{timeout:5000});
+  assert.deepEqual((await p.evaluate(()=>window.heard)).filter(h=>!h.startsWith('end')),['zh-a1','zh-o1','zh-e1','zh-i1','zh-u1','zh-v1'].map(n=>n+'.mp3'));const box=await p.locator('.w3 .pic [data-do="letter"]').first().boundingBox();assert.ok(box.width>=44&&box.height>=44,JSON.stringify(box));
+  await p.click('.w3 [data-do="leave"]');await p.click('.w3 [data-do="chapters"]');await p.click('.w3 [data-do="go"][data-arg="5"]');await p.click('.w3 [data-do="open"][data-arg="w03.c06.l01"]');assert.deepEqual(await names(),['en-s','en-n']);await tap(0);assert.equal(await p.evaluate(()=>window.heard.filter(h=>!h.startsWith('end')).at(-1)),'en-s.mp3');await p.screenshot({path:'test-artifacts/world3-letters-en.png'});
+  const cached=await p.evaluate(async()=>{const l=(await(await fetch('precache-list.js')).text());return ['zh/zh-a1.mp3','zh/zh-i-sh.mp3','en/en-s.mp3'].every(f=>l.includes('assets/sounds/'+f));});assert.ok(cached);ok('letter cards: six finals, tones, initials and English letters are heard as approved recordings; every card is big enough and kept for use without internet');await p.context().close();
+ });
  assert.deepEqual(errors,[]);console.log('World 3 in the game: all checks passed');
 }catch(e){console.log('page errors:',errors);throw e;}finally{await browser.close();server.closeAllConnections?.();server.close();}

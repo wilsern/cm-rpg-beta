@@ -1,1 +1,2 @@
 Piper (cori, British English), public domain, AI voice "cori" of Piper, trained on public-domain recordings
+Chen Wang, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn

@@ -1,6 +1,6 @@
 # World 3, Chapter 5 Buried Ruins and Chapter 6 Scarab Labyrinth: beta test
 
-Version 2.29.0-world3-ch6-beta.1. World Map → Ancient Desert. Chapter 5 opens for learning once Chapter 4 is finished, Chapter 6
+Version 2.29.0-world3-ch6-beta.2. World Map → Ancient Desert. Chapter 5 opens for learning once Chapter 4 is finished, Chapter 6
 once Chapter 5 is finished; three lessons open the story of each. Chapters 7 to 10 stay locked and say "Coming soon".
 
 Both were ordered by the owner on 25 December 2026. Their designs were written the same day and wait for the owner's look. The
@@ -32,6 +32,8 @@ questions follow the KP2027 textbooks and contain no text or picture of them.
 - Chinese tasks are read in Mandarin and English tasks in English, whatever language the game is set to.
 - Two children: one opens a jar and the other finds its partner; in Chapter 6 each twin takes one classroom.
 - A twin who has already finished a chapter helps from the beginning: nobody stands behind a gate that is still shut.
+- Letter cards with a small loudspeaker can be tapped in the lessons: an approved recording says the pinyin or the English letter.
+  The recordings were approved on 24 December 2026; sentences are read by the tablet's own voice.
 - Music: `ruins` (guitar, ocarina) and `maze` (kalimba, ukulele, whistle).
 - The stroke drawings come from hanzi-writer-data (Arphic Public License, `assets/world3/ARPHICPL.TXT`).
 - Save: `players[i].w3.story.runs['w03.c05']` and `['w03.c06']` hold an unfinished chapter.
@@ -44,18 +46,19 @@ questions follow the KP2027 textbooks and contain no text or picture of them.
 
 ## Test list for the two tablets
 
-1. Reload both tablets. The Parent Panel shows 2.29.0-world3-ch6-beta.1 on both.
+1. Reload both tablets. The Parent Panel shows 2.29.0-world3-ch6-beta.2 on both.
 2. Coins, pets, equipment, the Guardian Saga and Chapters 1 to 4 are as before.
 3. Chapter 5: one child learns the three lessons. The story opens only after the third one.
-4. Tap the loudspeaker while digging: the voice says the word, in Mandarin. Is it clear?
-5. Dig at a wrong picture on purpose: nothing is lost, the game says what it is.
-6. Write 山 and start with the wrong stroke: it waits and says which stroke comes first.
-7. Close the app at the jars and open it again: it goes on at the same place.
-8. Calm Ah Shou, teach him the three characters, then put the stone figures on their shelves.
-9. Chapter 6: touch a wrong scarab, then spell "sun" and "map". Is the English voice clear?
-10. Walk through the labyrinth by the arrow only: does it lead you there?
-11. In a classroom, open a wrong parcel, then the right one; carry the stone to the sun plate.
-12. Calm Sunny, answer her three questions, then look for the three chambers with the Treasure Detector.
-13. Both children, both tablets, same chapter: both heroes are on both screens; each child gets the rewards once.
-14. Switch the Wi-Fi of one tablet off in the middle: each child can go on alone.
-15. Is walking smooth in the labyrinth, does a tablet get hot?
+4. In the first lesson, tap the letter cards a, o, e, i, u, ü: a real voice says each one. Do the same in Chapter 6 with s and n.
+5. Tap the loudspeaker while digging: the voice says the word, in Mandarin. Is it clear?
+6. Dig at a wrong picture on purpose: nothing is lost, the game says what it is.
+7. Write 山 and start with the wrong stroke: it waits and says which stroke comes first.
+8. Close the app at the jars and open it again: it goes on at the same place.
+9. Calm Ah Shou, teach him the three characters, then put the stone figures on their shelves.
+10. Chapter 6: touch a wrong scarab, then spell "sun" and "map". Is the English voice clear?
+11. Walk through the labyrinth by the arrow only: does it lead you there?
+12. In a classroom, open a wrong parcel, then the right one; carry the stone to the sun plate.
+13. Calm Sunny, answer her three questions, then look for the three chambers with the Treasure Detector.
+14. Both children, both tablets, same chapter: both heroes are on both screens; each child gets the rewards once.
+15. Switch the Wi-Fi of one tablet off in the middle: each child can go on alone.
+16. Is walking smooth in the labyrinth, does a tablet get hot?
