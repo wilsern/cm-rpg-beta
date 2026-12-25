@@ -2,7 +2,7 @@
 // The first tablet (host) runs the rules for both. The second walks its own hero itself, so walking never waits for the
 // Wi-Fi, and shows everything else as the first tablet sees it. If one stops, the other goes on alone where they were.
 // Each child still learns alone: this file cannot open a gate, and rewards are paid by each tablet to its own child.
-import { createRun, step, walkHero, chance, leave as leaveRun, answerPuzzle, TUNE, GEAR } from '../chapter/engine.js';
+import { createRun, step, walkHero, chance, leave as leaveRun, answerPuzzle, TUNE, GEAR } from '../chapter/engine.js'; import { finish } from '../chapter/core.js';   // finish: a mission that was heard counts, even if the Wi-Fi breaks before the next picture
 export const EVERY = .066, GONE = 3.5;
 const copy = v => JSON.parse(JSON.stringify(v)), CHARS = ['luna', 'mimi', 'coco'], FACE = ['front', 'back', 'sideL', 'sideR', 'frontL', 'frontR', 'backL', 'backR'];
 // How far a run is. The pair starts with the one that is less far, so nobody misses a mission.
@@ -39,7 +39,7 @@ export function createTwin({ ch, s, port, char, onJoin = () => {}, onLeave = () 
   function receive(m) {
     if (off || m.ch !== ch.id) return; const net = port.role(); if (m.t === 'w3-bye') return apart('bye');
     if (net === 'host') { if (m.t === 'w3-here') join(m); else if (role === 'host') { seen = clock; if (m.t === 'w3-me') { pose = m; if (m.a > press) press = Math.min(m.a, used + 3); busy = m.b; } else if (m.t === 'w3-sum') sums.push(m.c); } }
-    else if (net === 'guest') { if (m.t === 'w3-snap') follow(m); else if (m.t === 'w3-ev' && role === 'guest' && m.n > heardN) { heardN = m.n; seen = clock; early.push(...m.list.filter(e => !(e.t === 'strike' && e.hero === 'twin'))); } }
+    else if (net === 'guest') { if (m.t === 'w3-snap') follow(m); else if (m.t === 'w3-ev' && role === 'guest' && m.n > heardN) { heardN = m.n; seen = clock; for (const e of m.list) if (e.t === 'mission' && [ch.id, ...[...ch.missions, ...ch.extra].map(k => `${ch.id}.m0${k}`)].includes(e.ref)) finish(s, [], e.ref); early.push(...m.list.filter(e => !(e.t === 'strike' && e.hero === 'twin'))); } }
   }
   const tell = list => { if (role === 'host' && list.length) say('w3-ev', { n: ++n, list }); };
   // One moment of play. input: { x, y, act, busy }. Returns what happened, for the screen of this tablet.

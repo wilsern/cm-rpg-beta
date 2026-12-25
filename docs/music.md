@@ -18,6 +18,8 @@ are no music licences to keep.
 | canyon | World 3, Chapter 4 | blue hour: celesta, glass, ocarina |
 | ruins | World 3, Chapter 5 | warm afternoon: guitar, ocarina, a soft hand drum |
 | maze | World 3, Chapter 6 | bright morning: kalimba, ukulele, a whistle over the wall |
+| bazaar | World 3, Chapter 7 | warm evening: guitar, ukulele, ocarina, a hand drum between the stalls |
+| stars | World 3, Chapter 8 | night on a hill: celesta, flute, harp and a soft choir |
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
 - Starts after the first tap (browser rule). Fades from tune to tune when the place changes.

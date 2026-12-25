@@ -3,7 +3,7 @@
 //   subject badges   Bronze: first lesson mastered · Silver: half · Gold: all lessons of the subject in World 3
 //                    Diamond: Gold, and revision rounds on `DIAMOND_DAYS` different days
 import { cleanRecord, lessonDone, chapterLearned } from '../learn/mastery.js';
-export const DIAMOND_DAYS = 5, DEEDS = Object.freeze(['first', 'gate', 'brave', 'camel', 'chest', 'chapter', 'bayu', 'batu', 'xiaolu', 'ajing', 'ashou', 'sunny', 'revise']);
+export const DIAMOND_DAYS = 5, DEEDS = Object.freeze(['first', 'gate', 'brave', 'camel', 'chest', 'chapter', 'bayu', 'batu', 'xiaolu', 'ajing', 'ashou', 'sunny', 'dengdeng', 'beibei', 'revise']);
 const mastered = (id, lessons, learn) => !!lessons[id] && lessonDone(lessons[id], cleanRecord(lessons[id], learn?.[id]));
 export const revisionDays = w3 => new Set([...w3.ledger, ...w3.wait].map(e => /^revise:(\d{4}-\d{2}-\d{2}):/.exec(e[0])?.[1]).filter(Boolean)).size;
 
@@ -15,6 +15,6 @@ export function badge(subject, map, lessons, w3) {
 }
 export function deeds(chapter, lessons, w3) {
   const done = new Set(w3.story.done), known = Object.values(lessons).filter(l => mastered(l.id, lessons, w3.learn));
-  const is = { first: known.length > 0, gate: chapterLearned(chapter, lessons, w3.learn), brave: known.some(l => Object.values(cleanRecord(l, w3.learn[l.id]).ideas).some(i => i.miss > 0)), camel: done.has(chapter.id + '.m03'), chest: done.has(chapter.id + '.m04'), chapter: done.has(chapter.id), bayu: done.has('w03.c02.m01'), batu: done.has('w03.c02'), xiaolu: done.has('w03.c03'), ajing: done.has('w03.c04'), ashou: done.has('w03.c05'), sunny: done.has('w03.c06'), revise: revisionDays(w3) >= 3 };
+  const is = { first: known.length > 0, gate: chapterLearned(chapter, lessons, w3.learn), brave: known.some(l => Object.values(cleanRecord(l, w3.learn[l.id]).ideas).some(i => i.miss > 0)), camel: done.has(chapter.id + '.m03'), chest: done.has(chapter.id + '.m04'), chapter: done.has(chapter.id), bayu: done.has('w03.c02.m01'), batu: done.has('w03.c02'), xiaolu: done.has('w03.c03'), ajing: done.has('w03.c04'), ashou: done.has('w03.c05'), sunny: done.has('w03.c06'), dengdeng: done.has('w03.c07'), beibei: done.has('w03.c08'), revise: revisionDays(w3) >= 3 };
   return DEEDS.map(id => ({ id, done: is[id] }));
 }

@@ -12,11 +12,11 @@ const gone = (ch, now, b) => b.until && typeof now === 'object' && ch.rules.stag
 export const free = (ch, now, x, y, m = TUNE.radius) => inside(ch.area, x, y) && !ch.blocks.some(b => inBlock(b, x, y, m) && !gone(ch, now, b)) && ((typeof now === 'object' ? now.open : now) || !inBlock(ch.gate, x, y, m));
 
 const facing = (x, y, old) => (Math.abs(x) < .05 && Math.abs(y) < .05 ? old : Math.abs(x) > Math.abs(y) * 2.2 ? (x > 0 ? 'sideR' : 'sideL') : Math.abs(y) > Math.abs(x) * 2.2 ? (y > 0 ? 'front' : 'back') : y > 0 ? (x > 0 ? 'frontR' : 'frontL') : x > 0 ? 'backR' : 'backL');
-// Walls stop a hero, corners do not: whoever only just touches one slides around it.
-const SLIDE = [5, -5, 13, -13];
+// Walls stop a hero, corners do not: whoever only just touches one slides around it, to the side where the child is steering.
+const DOWN = [5, 13, -5, -13], UP = [-5, -13, 5, 13], slide = d => (d < 0 ? UP : DOWN);
 function walk(ch, now, h, dx, dy) {
-  if (free(ch, now, h.x + dx, h.y)) h.x += dx; else if (Math.abs(dx) > Math.abs(dy)) for (const o of SLIDE) { const m = Math.sign(o) * Math.min(Math.abs(o), Math.abs(dx)); if (free(ch, now, h.x + dx, h.y + o) && free(ch, now, h.x, h.y + m)) { h.y += m; break; } }
-  if (free(ch, now, h.x, h.y + dy)) h.y += dy; else if (Math.abs(dy) >= Math.abs(dx)) for (const o of SLIDE) { const m = Math.sign(o) * Math.min(Math.abs(o), Math.abs(dy)); if (free(ch, now, h.x + o, h.y + dy) && free(ch, now, h.x + m, h.y)) { h.x += m; break; } }
+  if (free(ch, now, h.x + dx, h.y)) h.x += dx; else if (Math.abs(dx) > Math.abs(dy)) for (const o of slide(dy)) { const m = Math.sign(o) * Math.min(Math.abs(o), Math.abs(dx)); if (free(ch, now, h.x + dx, h.y + o) && free(ch, now, h.x, h.y + m)) { h.y += m; break; } }
+  if (free(ch, now, h.x, h.y + dy)) h.y += dy; else if (Math.abs(dy) >= Math.abs(dx)) for (const o of slide(dx)) { const m = Math.sign(o) * Math.min(Math.abs(o), Math.abs(dy)); if (free(ch, now, h.x + o, h.y + dy) && free(ch, now, h.x + m, h.y)) { h.x += m; break; } }
 }
 // fast: the Wind Boots of Chapter 2, ten per cent, in World 3 only
 export function walkHero(ch, s, h, i, dt) { if (h.fly > 0) { h.move = false; return; } const len = Math.hypot(i.x ?? 0, i.y ?? 0), k = len > 1 ? 1 / len : 1, vx = (i.x ?? 0) * k, vy = (i.y ?? 0) * k, v = TUNE.speed * (h.fast ? TUNE.boots : 1); h.dir = facing(vx, vy, h.dir); h.move = len > .12; if (h.move) walk(ch, s, h, vx * v * dt, vy * v * .82 * dt); }

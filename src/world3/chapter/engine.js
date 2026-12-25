@@ -6,8 +6,9 @@
 import { TUNE, dist, walkHero, stand, free, inside, place } from './core.js';
 export { TUNE, free, inside, walkHero, place };
 // treasures that help inside World 3: fast (Wind Boots, Chapter 2), heal (Healing Amulet, Chapter 3), find (Treasure Detector,
-// Chapter 5: shows the way to an open extra mission), veil (Desert Gear, Chapter 6: a ring on the ground hurts less)
-export const GEAR = ['fast', 'heal', 'find', 'veil'];
+// Chapter 5: shows the way to an open extra mission), veil (Desert Gear, Chapter 6: a ring on the ground hurts less),
+// glow (Lantern, Chapter 7: a warm light walks with the hero; only to look at)
+export const GEAR = ['fast', 'heal', 'find', 'veil', 'glow'];
 
 export function createRun(ch, heroes, saved = null) {
   const s = saved?.id === ch.id ? JSON.parse(JSON.stringify(saved)) : { id: ch.id, t: 0, ...ch.rules.begin(ch), heroes: {}, guard: null, warn: [], done: [], open: false };
@@ -17,7 +18,8 @@ export function createRun(ch, heroes, saved = null) {
 export function leave(s, id, pal = s.camel ?? s.fox) { if (Object.keys(s.heroes).length > 1) { delete s.heroes[id]; if (pal?.by === id) pal.by = Object.keys(s.heroes)[0]; } }
 
 // What the big button does for this hero right now: { what, id, at } or null (then it is the attack).
-export function chance(ch, s, h) { if (h.fly > 0) return null; const list = []; ch.rules.chance(ch, s, h, (what, id, p, r = TUNE.near) => { const d = dist(h, p); if (d < r) list.push({ what, id, d, x: p.x, y: p.y }); }); return list.sort((a, b) => a.d - b.d)[0] ?? null; }
+// slack: the hero of the other tablet may stand a hair farther away here than there; what its button showed must still work.
+export function chance(ch, s, h, slack = 0) { if (h.fly > 0) return null; const list = []; ch.rules.chance(ch, s, h, (what, id, p, r = TUNE.near) => { const d = dist(h, p); if (d < r + slack) list.push({ what, id, d, x: p.x, y: p.y }); }); return list.sort((a, b) => a.d - b.d)[0] ?? null; }
 
 export function step(ch, s, inputs, dt) {
   const ev = [], heroes = Object.values(s.heroes); dt = Math.min(.05, Math.max(0, dt)); s.t += dt;
@@ -25,7 +27,7 @@ export function step(ch, s, inputs, dt) {
     const i = inputs[h.id] ?? {}; h.cool = Math.max(0, h.cool - dt); h.inv = Math.max(0, h.inv - dt); h.hit = Math.max(0, h.hit - dt); if (h.fly > 0) h.fly = Math.max(0, h.fly - dt); if (i.busy) h.inv = Math.max(h.inv, .3);   // whoever reads or counts is safe
     if (i.at) stand(ch, s, h, i.at); else walkHero(ch, s, h, i, dt);
     if (!s.guard || s.guard.calm >= 100) h.hp = Math.min(100, h.hp + TUNE.heal * dt); else if (h.heal) h.hp = Math.min(100, h.hp + TUNE.amulet * dt);
-    if (i.act && !(h.fly > 0)) { const c = chance(ch, s, h); if (c) ch.rules.use(ch, s, h, c, ev); else if (h.cool <= 0) { h.cool = TUNE.hit.every; h.hit = .3; ev.push({ t: 'strike', hero: h.id }); ch.rules.strike(ch, s, h, ev); } }
+    if (i.act && !(h.fly > 0)) { const c = chance(ch, s, h, i.at ? 4 : 0); if (c) ch.rules.use(ch, s, h, c, ev); else if (h.cool <= 0) { h.cool = TUNE.hit.every; h.hit = .3; ev.push({ t: 'strike', hero: h.id }); ch.rules.strike(ch, s, h, ev); } }
   }
   ch.rules.tick(ch, s, heroes, dt, ev); return ev;
 }

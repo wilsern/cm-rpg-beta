@@ -195,3 +195,23 @@ t(id='maze',key=67,mode='major',bpm=106,meter=4,room=2.2,air=7000,form=['A','A2'
   'A2':dict(tune='A2',harm='A2',lead=[('whistle',.26,-.1,1,{'send':.4}),('kalimba',.13,.3,0)],acc=[('arp','uke',.16,.35,{'lo':57}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.045,0)],drums=[('shake',.14,.4,'x-o-x-o-'),('hand',.12,-.3,'x..o..o.')]),
   'B':dict(tune='B',lead=[('flute',.21,.1,0,{'send':.45}),('bell',.04,-.35,1)],acc=[('arp','harp',.16,.35,{'lo':57}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('tamb',.10,.4,'..x...x.'),('hand',.12,-.3,'x.....o.')]),
   'A3':dict(tune='A2',harm='A2',lead=[('whistle',.24,-.1,1,{'send':.4}),('kalimba',.17,.3,0,{'third':1}),('celesta',.07,-.35,1)],acc=[('arp','uke',.17,.35,{'lo':57}),('bass','bass',.41,0,{'pat':'two'}),('pad','strings',.06,0)],drums=[('shake',.15,.4,'x-o-x-o-'),('hand',.13,-.3,'x..o..o.'),('tamb',.08,.4,'x.x.x.x.')])})
+# World 3, Chapter 7, Moonlight Bazaar: a warm evening; plucked strings between the stalls, a hand drum, an ocarina that hums along.
+t(id='bazaar',key=62,mode='dorian',bpm=98,meter=4,room=2.4,air=6600,swing=.08,form=['A','A2','B','A3'],
+ tunes={'A':"5:.5 3:.5 1 5 6 | 7:1.5 6:.5 5:2 | 4:.5 5:.5 6 4 2 | 3:3 - | 5:.5 3:.5 1 5 1^ | 7:.5 6:.5 5 4:2 | 3:.5 4:.5 5 2 7_ | 1:3 -",
+  'A2':"5:.5 3:.5 1 5 6 | 7:1.5 6:.5 5:2 | 4:.5 5:.5 6 1^ 6 | 5:3 - | 1^:.5 7:.5 6 5 3 | 4:1.5 6:.5 5:2 | 3:.5 4:.5 5 4 2 | 1:3 -",
+  'B':"1^:1.5 2^:.5 3^ 1^ | 7:1.5 5:.5 7:2 | 6:1.5 7:.5 1^ 6 | 5:3 - | 1^:1.5 2^:.5 3^ 5^ | 4^:1.5 2^:.5 1^:2 | 7:.5 6:.5 5 6 7 | 5:3 -"},
+ harm={'A':"1|7|4|1|1|7,4|5,7|1",'A2':"1|7|4|1|6,1|4,1|1,7|1",'B':"1|5|4|1|1|4|7|5"},
+ parts={'A':dict(tune='A',lead=[('guitar',.27,-.1,0,{'send':.4}),('kalimba',.07,.35,1)],acc=[('arp','uke',.13,.35,{'lo':55,'pat':[0,2,1,2,3,2,1,2]}),('bass','bass',.35,0,{'pat':'two'}),('pad','strings',.035,0)],drums=[('hand',.14,-.3,'x..o..o.')]),
+  'A2':dict(tune='A2',harm='A2',lead=[('ocarina',.21,-.1,0,{'send':.45}),('guitar',.13,.3,0)],acc=[('arp','uke',.15,.35,{'lo':55,'pat':[0,2,1,2,3,2,1,2]}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.045,0)],drums=[('hand',.16,-.3,'x..o.xo.'),('tamb',.07,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('flute',.20,.1,0,{'send':.45}),('glass',.05,-.35,0)],acc=[('arp','harp',.16,.35,{'lo':55,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.38,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('hand',.13,-.3,'x.....o.'),('shake',.09,.4,'x-o-x-o-')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('ocarina',.19,-.15,0,{'send':.45}),('guitar',.16,.25,0,{'third':1}),('bell',.035,-.35,1)],acc=[('arp','uke',.16,.35,{'lo':55,'pat':[0,2,1,2,3,2,1,2]}),('bass','bass',.41,0,{'pat':'two'}),('pad','strings',.055,0)],drums=[('hand',.17,-.3,'x..o.xo.'),('tamb',.08,.4,'x.x.x.x.'),('shake',.09,.4,'..x...x.')])})
+# World 3, Chapter 8, Starlight Observatory: night on a hill; a celesta counts the stars, a soft choir holds the sky.
+t(id='stars',key=60,mode='lydian',bpm=70,meter=4,room=3.8,air=6600,form=['A','A2','B','A3'],
+ tunes={'A':"3:2 5 6 | 7:1.5 6:.5 5:2 | 6:2 1^ 6 | 5:3 - | 3:2 5 1^ | 2^:1.5 1^:.5 7:2 | 6 5 3 2 | 1:3 -",
+  'A2':"3:1.5 2:.5 3 5 | 7:1.5 6:.5 5:2 | 6:1.5 5:.5 6 1^ | 5:3 - | 3^:1.5 2^:.5 1^ 5 | 6:1.5 1^:.5 7:2 | 6:.5 5:.5 3 2 5_ | 1:3 -",
+  'B':"6:1.5 7:.5 1^ 3^ | 2^:1.5 1^:.5 7:2 | 6:1.5 5:.5 6 1^ | 5:3 - | 6:1.5 7:.5 1^ 3^ | 5^:1.5 3^:.5 2^:2 | 1^ 7 6 2 | 5:3 -"},
+ harm={'A':"1|3|6|1|1|5|6,2|1",'A2':"1|3|6|1|1|6,3|6,5|1",'B':"6|5|6|1|6|5|6,2|5"},
+ parts={'A':dict(tune='A',lead=[('celesta',.20,-.1,0,{'send':.55,'echo':.34}),('glass',.04,.3,1)],acc=[('arp','harp',.10,.35,{'lo':55,'pat':[0,1,2,3],'step':1}),('bass','bass',.30,0,{'pat':'long'}),('pad','strings',.05,0),('pad','choir',.030,0)]),
+  'A2':dict(tune='A2',harm='A2',lead=[('flute',.18,-.1,0,{'send':.55}),('celesta',.11,.35,1,{'echo':.32})],acc=[('arp','harp',.13,.35,{'lo':55}),('bass','bass',.33,0,{'pat':'long'}),('pad','strings',.06,0),('pad','choir',.022,0)]),
+  'B':dict(tune='B',lead=[('harp',.24,.1,0,{'send':.5}),('glass',.08,-.3,0),('bell',.035,.4,1)],acc=[('arp','celesta',.06,.35,{'lo':64,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.07,0),('pad','choir',.035,0)],drums=[('shake',.05,.4,'..x...x.')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('flute',.16,-.15,0,{'send':.55}),('celesta',.15,.3,1,{'echo':.3}),('glass',.05,-.3,0,{'third':1})],acc=[('arp','harp',.14,.35,{'lo':55}),('bass','bass',.35,0,{'pat':'two'}),('pad','strings',.07,0),('pad','choir',.030,0)],drums=[('shake',.05,.4,'..x...x.')])})

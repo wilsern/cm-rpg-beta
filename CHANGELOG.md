@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.30.0-world3-ch8-beta.1 (2026-12-25)
+- New: World 3, Chapter 7 Moonlight Bazaar, for testing. Four maths lessons with Luna: knowing money, counting it, exchanging it
+  and, as an extra, picture charts. The twins bring four parcels to the stall with the right money, pay exactly 45 sen, 70 sen and
+  RM1, light five lanterns from the smallest value to the biggest, and Dengdeng the lantern spirit shines again. Extra: the
+  festival rack. Lantern (a warm light that walks along) and Moon Collar.
+- New: World 3, Chapter 8 Starlight Observatory, for testing. Four maths lessons with Luna: full hours, days and calendar, parts of
+  the day and, as an extra, measuring in centimetres. The twins set three stone clocks, find three days on a calendar of March 2027
+  and send moonlight over three mirrors to Beibei, the Great Bear. Extra: three moon crystals. Wisdom Sigil and the Starlight Owl.
+- Both chapters play at night: the ground gets brighter with every light that comes back.
+- In all chapters of World 3 a hero now slides around a corner to the side where the child is steering, and the button of the
+  second tablet also works at the very edge of a ring.
+- Two new tunes: guitar, ocarina and hand drum for the bazaar, celesta and a soft choir for the stars.
+- Two achievements more, for Dengdeng and Beibei.
+- Chapters 9 and 10 stay locked and say "Coming soon". Worlds 1 and 2, the Guardian Saga, Chapters 1 to 6 and all saves are unchanged.
+
 ## 2.29.0-world3-ch6-beta.2 (2026-12-25)
 - New: World 3, Chapter 5 Buried Ruins, for testing. Four Chinese lessons with Luna: pinyin, strokes, first characters and, as an
   extra, words and sentences. The twins dig by an old map written in pinyin, write 大, 山 and 火 on stone slabs stroke by stroke,
