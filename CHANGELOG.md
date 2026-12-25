@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.28.0-world3-ch4-beta.1 (2026-12-25)
+- New: World 3, Chapter 3 Palm Oasis, for testing. Four science lessons in Mandarin with Luna (three open the story). The twins
+  carry water to living things, heal three plants, open three water gates and comfort the water spirit Xiao Lu. With every gate
+  one part of the dry oasis turns green. Extra: three animals look for their homes. Healing Amulet and little oasis spirit.
+- New: World 3, Chapter 4 Crystal Canyon, for testing. Four maths lessons up to 18 with Luna (three open the story). Planks with
+  numbers repair the bridge, three carts light the mine, shapes wake two platforms, and Ah Jing gets his heart back. Extra: a
+  crystal cave with a chest. Light Sigil and little crystal dragon.
+- World 3 is open for every child from the start, as in the live game 2.18.1: World 2 and the Guardian Saga are not needed. The
+  three lessons still open the story of each chapter, and the chapters follow each other.
+- Two new tunes: harp and small bells for the oasis, celesta and glass for the canyon.
+- Two achievements more: Xiao Lu's friend, Light of the canyon.
+- Two tablets: each twin carries a thing of its own, both see it. A twin who has already finished a chapter starts beside the other.
+- Chapters 5 to 10 stay locked and say "Coming soon". Worlds 1 and 2, the Guardian Saga, Chapters 1 and 2 and all saves are unchanged.
+
 ## 2.27.0-world3-ch2-beta.2 (2026-12-24)
 - New: World 3, Chapter 2 Whispering Dunes, for testing. Four Malay lessons (three open the story), paw prints with first
   letters, three wind stones with syllables, the sand golem who has lost his name, a hidden cave, stars, gold, Wind Boots and

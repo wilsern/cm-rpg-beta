@@ -13,6 +13,9 @@ are no music licences to keep.
 | think | World 2 puzzle rooms | soft and slow |
 | saga-1 … saga-10 | Guardian Saga chapters, story pages, result page | one tune per chapter |
 | guardian | Saga guardian battles | brave and quick |
+| dunes | World 3, Chapter 2 | late sun: flute, harp, a wind that answers |
+| oasis | World 3, Chapter 3 | clear morning: harp and small bells |
+| canyon | World 3, Chapter 4 | blue hour: celesta, glass, ocarina |
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
 - Starts after the first tap (browser rule). Fades from tune to tune when the place changes.
