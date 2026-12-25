@@ -39,5 +39,5 @@ export function finish(player, ref, world, now, newId) {
 export const runOf = (w3, id) => (w3.story.run?.id === id ? w3.story.run : w3.story.runs?.[id]?.id === id ? w3.story.runs[id] : null);
 export function keepRun(w3, id, run) { const story = { ...w3.story }; if (id === 'w03.c01') { if (run) story.run = run; else delete story.run; } else { const runs = { ...story.runs }; if (run) runs[id] = run; else delete runs[id]; if (Object.keys(runs).length) story.runs = runs; else delete story.runs; } return { ...w3, story }; }
 // treasures that help inside World 3: the Wind Boots make a hero faster, the Healing Amulet gives lost hearts back slowly
-export const gearOf = w3 => ({ ...(owns(w3, 'wind-boots') ? { fast: true } : {}), ...(owns(w3, 'healing-amulet') ? { heal: true } : {}) });
+export const gearOf = w3 => ({ ...(owns(w3, 'wind-boots') ? { fast: true } : {}), ...(owns(w3, 'healing-amulet') ? { heal: true } : {}), ...(owns(w3, 'treasure-detector') ? { find: true } : {}), ...(owns(w3, 'desert-gear') ? { veil: true } : {}) });
 export { owns };

@@ -1,2 +1,2 @@
 // Made by cm-rpg-world3/tools/to-game.mjs: the approved recordings. Without one the tablet reads the text itself.
-export default {};
+export default {"en-w-s":{"lang":"en","text":"sun","file":"en/en-w-s.mp3"},"en-w-a":{"lang":"en","text":"ant","file":"en/en-w-a.mp3"},"en-w-t":{"lang":"en","text":"tent","file":"en/en-w-t.mp3"},"en-w-p":{"lang":"en","text":"pen","file":"en/en-w-p.mp3"},"en-w-n":{"lang":"en","text":"nest","file":"en/en-w-n.mp3"},"en-w-m":{"lang":"en","text":"map","file":"en/en-w-m.mp3"},"en-w-d":{"lang":"en","text":"dog","file":"en/en-w-d.mp3"}};

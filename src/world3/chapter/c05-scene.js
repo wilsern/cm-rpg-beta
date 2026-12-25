@@ -1,0 +1,38 @@
+// What moves and changes in Chapter 5: sand in the gate, heaps with picture stones, characters written in stone, jars, fires, Ah Shou.
+import { pose } from '../ui/art.js'; import { bubble, note, hand } from './marks.js'; import { FIG } from './c05-rules.js'; import { SIZE } from './c05.js'; import { strokesOf } from '../ui/pictures-more.js';
+const TAU = Math.PI * 2, PATHS = new Map(), paths = ch => { if (!PATHS.has(ch) && strokesOf(ch).length) PATHS.set(ch, strokesOf(ch).map(d => new Path2D(d))); return PATHS.get(ch) ?? []; }, FIGURE = ['figfish', 'figstar', 'fighorse'];
+const inks = new WeakMap();   // when a stroke was written: only for the eye, every tablet notices it by itself
+// One character on a slab. Strokes that are written shine; the newest one grows out of the place where it begins.
+function character(c, o, n, t, s, i, still) {
+  let m = inks.get(s); if (!m) inks.set(s, m = {}); const was = m[i] ??= { n, t0: -9 }; if (was.n !== n) { was.t0 = n > was.n ? t : -9; was.n = n; } const [x, y] = o.at, k = SIZE / 1024;
+  paths(o.char).forEach((p, q) => { const on = q < n, age = (t - was.t0) / .8; c.save(); if (on && q === n - 1 && age < 1 && !still) { c.beginPath(); c.ellipse(o.dots[q][0], o.dots[q][1], 30 + age * SIZE, (30 + age * SIZE) * .62, 0, 0, TAU); c.clip(); } c.translate(x - SIZE / 2, y - SIZE * .31); c.scale(k, k * .62); c.translate(0, 900); c.scale(1, -1); c.lineJoin = 'round'; if (on) { c.lineWidth = 34; c.strokeStyle = '#8a4d10'; c.stroke(p); c.fillStyle = '#ffd04a'; c.fill(p); c.save(); c.clip(p); c.lineWidth = 26; c.strokeStyle = 'rgba(255,248,205,.75)'; c.translate(8, -14); c.stroke(p); c.restore(); } else { c.save(); c.translate(-5, -13); c.fillStyle = 'rgba(255,246,214,.75)'; c.fill(p); c.restore(); c.fillStyle = '#94683f'; c.fill(p); c.lineWidth = 9; c.strokeStyle = 'rgba(74,42,20,.55)'; c.stroke(p); } c.restore(); });
+}
+export function scene({ c, ch, s, t, S, look, view, put, see, thing, ring, heroes, people, big, under, calmEye }) {
+  const words = S('w3-words'), pet = S(look.pet), lion = S(look.guardian), done = s.stage === 'clear', lit = done || (s.stage === 'view' && !!s.whole), at = ch.rules.stages.indexOf(s.stage), two = heroes.length > 1, near = (p, r) => heroes.some(h => Math.hypot(h.x - p[0], h.y - p[1]) < r), high = y => Math.max(y, view.y + 128), over = at >= 2 || lit;
+  put(652, () => { if (!lit) thing('fallen', 500, 654); });
+  // 1. the sand in the gate gets less with every right place
+  if (!over) put(1261, () => thing('sand' + Math.min(3, s.dug), 1200, 1258)); if (s.stage === 'dig') { const py = ch.digs[s.dug]?.py; if (py) { if (see(1200, 1200)) put(9e4, () => note(c, py, 1200, high(1128 + s.dug * 24), t, 46)); if (see(300, 1500)) put(9e4, () => note(c, py, 300, high(1404), t, 40)); } }
+  ch.heaps.forEach(([id, , , x, y], k) => { if (!see(x, y)) return; const open = s.hole[k] || (over && ch.digs.some(d => d.heap === k)); put(y - 36, () => { thing('stele', x, y - 36); const f = words.meta.frames[id]; if (f) { const q = Math.min(54 / f[2], 56 / f[3]); c.drawImage(words.img, f[0], f[1], f[2], f[3], x - f[2] * q / 2, y - 89 - f[3] * q / 2, f[2] * q, f[3] * q); } }); if (open) under(() => thing('mound1', x, y)); else put(y - 2, () => { if (s.stage === 'dig') ring(c, x, y, t + k); thing('mound0', x, y); }); });
+  // 2. three characters on stone slabs
+  ch.slabs.forEach((o, i) => { const [x, y] = o.at, n = lit || at > 2 ? o.strokes.length : s.ink[i], full = n >= o.strokes.length; if (!see(x, y)) return; under(() => { thing('slab', x, y); character(c, o, n, t, s, i, calmEye); if (s.stage === 'write' && !full) o.dots.forEach(([a, b], k) => { if (k < n) return; if (near([a, b], 150)) ring(c, a, b, t + k); thing('dot0', a, b); }); }); });
+  // 3. eight jars; a fire burns for every pair
+  ch.jars.forEach(([x, y, p, kind], k) => { if (!see(x, y)) return; const pair = lit || at > 3 || s.pair[p], open = s.jars.includes(k); put(y, () => { if (s.stage === 'pairs' && !pair && !open) ring(c, x, y, t + k); thing(pair ? 'jar2' : open ? 'jar1' : 'jar0', x, y); }); if (open || (pair && s.stage === 'pairs')) put(9e4 + y, () => { const [pic, sign] = ch.pairs[p]; if (kind) note(c, sign, x, high(y - 142), t, 44); else bubble(c, words, pic, x, high(y - 158), t); }); });
+  ch.fires.forEach(([x, y], i) => put(y, () => thing(lit || at > 3 || s.pair[i] ? 'fire1' : 'fire0', x, y)));
+  put(715, () => thing(lit ? 'hall1' : 'hall0', 2070, 716)); ch.arena.bells.forEach(([x, y], i) => put(y - 18, () => { if (s.guard?.shield && !s.guard.bells[i]) ring(c, x, y, t); if (near([x, y - 60], 74) && heroes.some(h => h.y < y - 18)) c.globalAlpha = .55; thing(s.guard?.broken || s.guard?.bells?.[i] || lit ? 'bowl1' : 'bowl0', x, y - 18); c.globalAlpha = 1; }));
+  // extra: old stone figures and the shelves of the museum
+  ch.figs.forEach((o, i) => { const [x, y] = o.at; if (s.shelf[i] || heroes.some(h => h.carry === FIG + i) || !see(x, y)) return; put(y - 2, () => { if (at > 0 && near(o.at, 260)) ring(c, x, y, t); thing(FIGURE[i], x, y); }); });
+  ch.shelves.forEach((o, k) => { const [x, y] = o.at; if (!see(x, y)) return; put(y - 34, () => { if (heroes.some(h => h.carry >= FIG)) ring(c, x, y, t + k); thing('shelf', x, y - 34); if (s.shelf[o.fig]) thing(FIGURE[o.fig], x, y - 74); }); if (at > 0 && near(o.at, 250)) put(9e4 + k, () => note(c, s.shelf[o.fig] ? `${o.says}${ch.figs[o.fig].word}` : `${o.says}＿`, x, high(y - 158 - (k % 2) * 52), t, 27)); });
+  for (const h of heroes) if (h.carry >= FIG && FIGURE[h.carry - FIG]) { const p = hand(h); put(p.row, () => thing(FIGURE[h.carry - FIG], p.x, p.y + 8 + Math.sin(t * 5) * 2)); }
+  people();
+  // Jindou
+  if (s.bean?.mode === 'follow') { const b = s.bean, a = done ? (Math.floor(t / 2) % 2 ? 'cheer' : 'rest') : b.walk ? 'run' : 'rest'; put(b.y + .4, () => pose(c, pet, 'bean', a, Math.floor(t * (a === 'run' ? 11 : a === 'cheer' ? 6 : 2.2)), b.x, b.y, .60, b.left)); }
+  // dust in the evening light; in the end it comes out of the library like gold
+  if (!calmEye) put(9.1e4, () => { c.save(); for (let i = 0; i < 26; i++) { const v = .012 + (i % 5) * .004, x = view.x + (((i * 137.5 + t * 14 * (1 + (i % 3))) % (view.w + 60)) - 30), y = view.y + view.h * ((i * .381 + t * v) % 1), a = .35 + .3 * Math.sin(t * 1.7 + i * 2); c.globalAlpha = Math.max(0, a); c.fillStyle = i % 3 ? '#fff2c0' : '#ffd36a'; c.beginPath(); c.arc(x, y, 2 + (i % 3), 0, TAU); c.fill(); } if (lit) for (let i = 0; i < 16; i++) { const p = (t * .22 + i / 16) % 1, a = i * 2.4; c.globalAlpha = Math.sin(Math.PI * p) * .9; c.fillStyle = i % 2 ? '#fff0a8' : '#ffc53d'; c.beginPath(); c.arc(2070 + Math.sin(a) * (30 + p * 170), 690 - 50 * Math.sin(p * 3) + p * 160, 5 * (1 - p) + 2, 0, TAU); c.fill(); } c.restore(); });
+  // Ah Shou
+  if (!s.guard) put(ch.arena.at[1], () => pose(c, lion, 'ashou', lit ? 'happy' : 'sleep', Math.floor(t * 1.2), ch.arena.at[0], ch.arena.at[1], .92)); else {
+    const g = s.guard, a = done ? (Math.floor(t / 3) % 3 === 0 ? 'cheer' : 'happy') : s.stage === 'read' ? 'sad' : !g.awake ? 'sleep' : g.act ? 'act' : 'rest', i = a === 'act' ? Math.min(5, Math.floor((1 - g.act / 2) * 5.2)) : Math.floor(t * (a === 'sleep' ? 1.2 : a === 'cheer' ? 5 : 2.6)); big(lion, 'ashou', a, i, .92, false);
+    if (g.shield) for (const [dx, dy, k] of [[-138, -16, 0], [138, -16, 1], [-84, 26, 2], [84, 26, 3], [0, 44, 4]]) put(g.y + dy, () => { c.save(); if (heroes.some(h => h.y < g.y + dy && Math.hypot(h.x - g.x - dx, h.y - g.y - dy) < 70)) c.globalAlpha = .6; thing('stele', g.x + dx + Math.sin(t * 9 + k * 2) * (g.hit > 0 ? 3 : 0), g.y + dy, 1.12); c.restore(); });
+    if (s.stage === 'read') put(9e4, () => note(c, '木 ?', g.x, high(g.y - 262), t, 38));
+  }
+  void two;
+}

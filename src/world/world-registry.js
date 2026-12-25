@@ -19,7 +19,7 @@ export const REGIONS = [
 
 // World 3 is released chapter by chapter (docs/chapter-releases.md). It is open for every child from the start;
 // neither World 2 nor the Guardian Saga is needed (owner's decision, 25 December 2026). Its own three lessons open each chapter.
-export const W3_READY = 4, W3_CHAPTERS = 10;
+export const W3_READY = 6, W3_CHAPTERS = 10;
 export const world3Done = p => { const done = p?.w3?.story?.done; return Array.isArray(done) ? Array.from({ length: W3_CHAPTERS }, (_, i) => `w03.c${String(i + 1).padStart(2, '0')}`).filter(c => done.includes(c)).length : 0; };
 export const world3Unlocked = () => true;
 const kingdomDone = p => (p.round || 1) > 1 && paradiseComplete(p);

@@ -10,7 +10,7 @@ export const RULES = Object.freeze({
   stages: ['hello', 'fountain', 'jugs', 'garden', 'gates', 'spirit', 'friends', 'clear'], fields: ['given', 'well', 'turn', 'flow', 'home', 'drop'], pal: 'drop',
   begin: ch => ({ stage: 'hello', given: ch.spots.map(() => 0), well: ch.plants.map(() => 0), turn: ch.gates.map((g, i) => (g.right + 1 + (i & 1)) % 3), flow: ch.gates.map(() => 0), home: ch.animals.map(() => 0), drop: { x: ch.places.fountain[0], y: ch.places.fountain[1] - 40, mode: 'hidden', by: null } }),
   rank: s => sum(s.given) * 20 + sum(s.well) * 25 + sum(s.flow) * 25 + Math.round(s.guard?.calm ?? 0),
-  extraDone: s => s.home.every(Boolean),
+  extraDone: s => s.home.every(Boolean), extraAt: (ch, s, h) => { if (h.carry >= PET) return null; const i = ch.animals.findIndex((_, k) => !s.home[k] && !held(s, PET + k, h)); return i < 0 ? null : at(ch.animals[i].at); },
   chance(ch, s, h, add) {
     for (const f of ch.folk) add('talk', f.id, at(f.at), s.stage === 'hello' ? 112 : 72);
     if (s.stage === 'fountain') add('look', 0, at(ch.places.fountain), 130);

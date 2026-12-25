@@ -5,7 +5,7 @@ export const RULES = Object.freeze({
   stages: ['meet', 'train', 'supplies', 'find', 'bring', 'camel', 'lead', 'guardian', 'clear'], fields: ['targets', 'boxes', 'key', 'chest', 'camel'], pal: 'camel',
   begin: ch => ({ stage: 'meet', targets: ch.targets.map(() => 0), boxes: ch.boxes.map(() => 0), key: false, chest: false, camel: { x: ch.camel[0], y: ch.camel[1], mode: 'lost', by: null } }),
   rank: s => sum(s.targets) * 20 + sum(s.boxes) * 20 + (s.camel.mode === 'lost' ? 0 : 30) + Math.round(s.guard?.calm ?? 0),
-  extraDone: s => s.chest,
+  extraDone: s => s.chest, extraAt: (ch, s) => at(s.key ? ch.chest : ch.key),
   chance(ch, s, h, add) {
     const talk = TALK[s.stage]; for (const f of ch.folk) add('talk', f.id, at(f.at), f.id === talk ? 110 : 80);
     if (s.stage === 'find') ch.boxes.forEach((b, i) => { if (!s.boxes[i]) add('take', i, at(b), 80); }); if (!s.key) add('key', 0, at(ch.key), 80); if (!s.chest) add('chest', 0, at(ch.chest), 95); if (s.stage === 'lead' && s.camel.mode === 'lost') add('camel', 0, s.camel, 100);

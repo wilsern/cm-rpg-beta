@@ -9,7 +9,7 @@ export const RULES = Object.freeze({
   stages: ['hello', 'bridge', 'mine', 'shapes', 'guardian', 'heart', 'clear'], fields: ['gap', 'used', 'cart', 'lamps', 'roll', 'part', 'cave', 'dragon'], pal: 'dragon',
   begin: ch => ({ stage: 'hello', gap: 0, used: ch.planks.map(() => 0), cart: 0, lamps: ch.lamps.map(() => 0), roll: null, part: ch.platforms.map(() => 0), cave: false, dragon: { x: ch.places.cart[0], y: ch.places.cart[1], mode: 'asleep', by: null } }),
   rank: s => s.gap * 20 + s.cart * 30 + sum(s.part) * 20 + Math.round(s.guard?.calm ?? 0),
-  extraDone: s => s.cave,
+  extraDone: s => s.cave, extraAt: ch => at(ch.chest),
   chance(ch, s, h, add) {
     for (const f of ch.folk) add('talk', f.id, at(f.at), s.stage === 'hello' ? 112 : 76);
     if (s.stage === 'bridge') { if (h.carry >= PLANK) add('lay', 0, at(ch.places.bridge), 92); ch.planks.forEach(([x, y], k) => { if (!s.used[k] && h.carry !== PLANK + k && !held(s, PLANK + k, h)) add('plank', k, { x, y }, 72); }); }

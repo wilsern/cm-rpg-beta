@@ -16,6 +16,8 @@ are no music licences to keep.
 | dunes | World 3, Chapter 2 | late sun: flute, harp, a wind that answers |
 | oasis | World 3, Chapter 3 | clear morning: harp and small bells |
 | canyon | World 3, Chapter 4 | blue hour: celesta, glass, ocarina |
+| ruins | World 3, Chapter 5 | warm afternoon: guitar, ocarina, a soft hand drum |
+| maze | World 3, Chapter 6 | bright morning: kalimba, ukulele, a whistle over the wall |
 
 Rules (`src/systems/music-rules.js`, tested in `tests/unit/music.test.js`):
 - Starts after the first tap (browser rule). Fades from tune to tune when the place changes.

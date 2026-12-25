@@ -2,6 +2,7 @@
 // Everything is drawn from the lesson data. Painted things come from one sheet (art/paint/things.py).
 let sheet = null, strokes = { chars: {}, strokes: {} };
 export function supply({ things, strokeData }) { if (things) sheet = things; if (strokeData) strokes = strokeData; }
+export const strokesOf = char => strokes.chars[char] ?? [];   // for the stone slabs of Chapter 5
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const INK = '#1c2654', LAPIS = '#22357e', TEAL = '#0c7d77', EDGE = '#b9c4ec', SUN = '#ffc53d', BROWN = '#5a3a24', TERRA = '#c2410c';
 const n2 = v => Math.round(v * 10) / 10, wide = s => /[　-鿿＀-￯]/.test(s), len = s => [...String(s)].reduce((n, c) => n + (wide(c) ? 1 : /[MWmw—]/.test(c) ? .82 : /[ilj.,'’ ]/.test(c) ? .34 : .58), 0);

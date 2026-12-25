@@ -175,3 +175,23 @@ t(id='canyon',key=64,mode='lydian',bpm=78,meter=4,room=3.4,air=6800,form=['A','A
   'A2':dict(tune='A2',harm='A',lead=[('ocarina',.20,-.1,0,{'send':.55}),('celesta',.11,.35,1,{'echo':.32})],acc=[('arp','harp',.14,.35,{'lo':55}),('bass','bass',.36,0,{'pat':'long'}),('pad','strings',.065,0)],drums=[('hand',.08,-.3,'x.......')]),
   'B':dict(tune='B',lead=[('flute',.20,.1,0,{'send':.55}),('glass',.08,-.3,0),('bell',.04,.4,1)],acc=[('arp','celesta',.07,.35,{'lo':64,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.075,0),('pad','choir',.035,0)],drums=[('shake',.06,.4,'..x...x.'),('hand',.09,-.3,'x.....o.')]),
   'A3':dict(tune='A2',harm='A',lead=[('ocarina',.17,-.15,0,{'send':.55}),('celesta',.15,.3,1,{'echo':.3}),('glass',.05,-.3,0,{'third':1})],acc=[('arp','harp',.15,.35,{'lo':55}),('bass','bass',.37,0,{'pat':'two'}),('pad','strings',.075,0)],drums=[('hand',.10,-.3,'x..o..o.'),('shake',.06,.4,'..x...x.')])})
+# World 3, Chapter 5, Buried Ruins: golden late light; a guitar walks through old stones, a horn answers from the hall.
+t(id='ruins',key=57,mode='dorian',bpm=86,meter=4,room=3.0,air=6400,form=['A','A2','B','A3'],
+ tunes={'A':"1^:1.5 7:.5 5 3 | 4:1.5 5:.5 3:2 | 1:1.5 3:.5 4 5 | 5:3 - | 6:1.5 5:.5 4 6 | 5:1.5 3:.5 1:2 | 3:.5 4:.5 3 2 7_ | 1:3 -",
+  'A2':"1^:1.5 7:.5 5 3 | 4:1.5 5:.5 3:2 | 1:1.5 3:.5 5 7 | 1^:3 - | 2^:1.5 1^:.5 6 4 | 5:1.5 7:.5 5:2 | 3:.5 4:.5 5 2 3 | 1:3 -",
+  'B':"3^:1.5 2^:.5 1^ 7 | 6:1.5 1^:.5 6:2 | 5:1.5 7:.5 2^ 1^ | 7:3 - | 3^:1.5 2^:.5 1^ 6 | 5:1.5 4:.5 3:2 | 4 6 5 2 | 5:3 -"},
+ harm={'A':"1|4|1|5|4|1|3,7|1",'B':"3|4|5|7|3|1|4,2|5"},
+ parts={'A':dict(tune='A',lead=[('guitar',.26,-.1,0,{'send':.4}),('kalimba',.07,.35,1)],acc=[('arp','harp',.12,.35,{'lo':54,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.34,0,{'pat':'long'}),('pad','strings',.045,0)],drums=[('hand',.10,-.3,'x..o..o.')]),
+  'A2':dict(tune='A2',harm='A',lead=[('ocarina',.21,-.1,0,{'send':.5}),('guitar',.12,.3,0)],acc=[('arp','harp',.14,.35,{'lo':54}),('bass','bass',.38,0,{'pat':'two'}),('pad','strings',.055,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('horn',.21,.1,0,{'send':.5}),('celesta',.07,-.35,1)],acc=[('arp','guitar',.13,.35,{'lo':54,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.38,0,{'pat':'two'}),('pad','strings',.075,0),('pad','choir',.022,0)],drums=[('boom',.16,0,'x.......'),('hand',.12,-.3,'x.....o.')]),
+  'A3':dict(tune='A2',harm='A',lead=[('ocarina',.18,-.15,0,{'send':.5}),('horn',.11,.2,0,{'third':1}),('kalimba',.10,.35,1,{'echo':.3})],acc=[('arp','harp',.14,.35,{'lo':54}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.07,0)],drums=[('hand',.14,-.3,'x..o..o.'),('shake',.09,.4,'x-o-x-o-')])})
+# World 3, Chapter 6, Scarab Labyrinth: a bright morning; small quick steps round every corner, and a whistle over the wall.
+t(id='maze',key=67,mode='major',bpm=106,meter=4,room=2.2,air=7000,form=['A','A2','B','A3'],
+ tunes={'A':"1:.5 3:.5 5 3:.5 5:.5 6 | 5:1.5 3:.5 2:2 | 4:.5 6:.5 1^ 6:.5 5:.5 4 | 5:3 - | 1:.5 3:.5 5 3:.5 5:.5 1^ | 7:1.5 6:.5 5:2 | 4:.5 3:.5 2 5 7_ | 1:3 -",
+  'A2':"1:.5 3:.5 5 3:.5 5:.5 6 | 5:1.5 3:.5 2:2 | 4:.5 6:.5 1^ 6:.5 1^:.5 2^ | 1^:3 - | 3^:.5 2^:.5 1^ 6:.5 5:.5 6 | 5:1.5 6:.5 3:2 | 4:.5 5:.5 6 5 2 | 1:3 -",
+  'B':"6:1.5 5:.5 6 1^ | 5:1.5 4:.5 3:2 | 4:1.5 3:.5 4 6 | 5:3 - | 6:1.5 5:.5 6 2^ | 1^:1.5 7:.5 6:2 | 2 4 6 1^ | 7:2 5:2"},
+ harm={'A':"1|1,5|4|1|1|3,6|2,5|1",'A2':"1|1,5|4|1|6|1,6|4,5|1",'B':"4|1|2|5|4|6|2|5"},
+ parts={'A':dict(tune='A',lead=[('kalimba',.28,-.1,0,{'echo':.3}),('celesta',.06,.35,1)],acc=[('arp','uke',.15,.35,{'lo':57}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.035,0)],drums=[('shake',.12,.4,'x-o-x-o-')]),
+  'A2':dict(tune='A2',harm='A2',lead=[('whistle',.26,-.1,1,{'send':.4}),('kalimba',.13,.3,0)],acc=[('arp','uke',.16,.35,{'lo':57}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.045,0)],drums=[('shake',.14,.4,'x-o-x-o-'),('hand',.12,-.3,'x..o..o.')]),
+  'B':dict(tune='B',lead=[('flute',.21,.1,0,{'send':.45}),('bell',.04,-.35,1)],acc=[('arp','harp',.16,.35,{'lo':57}),('bass','bass',.39,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('tamb',.10,.4,'..x...x.'),('hand',.12,-.3,'x.....o.')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('whistle',.24,-.1,1,{'send':.4}),('kalimba',.17,.3,0,{'third':1}),('celesta',.07,-.35,1)],acc=[('arp','uke',.17,.35,{'lo':57}),('bass','bass',.41,0,{'pat':'two'}),('pad','strings',.06,0)],drums=[('shake',.15,.4,'x-o-x-o-'),('hand',.13,-.3,'x..o..o.'),('tamb',.08,.4,'x.x.x.x.')])})

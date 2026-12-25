@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.29.0-world3-ch6-beta.1 (2026-12-25)
+- New: World 3, Chapter 5 Buried Ruins, for testing. Four Chinese lessons with Luna: pinyin, strokes, first characters and, as an
+  extra, words and sentences. The twins dig by an old map written in pinyin, write 大, 山 and 火 on stone slabs stroke by stroke,
+  find four pairs in eight jars and teach the stone lion Ah Shou to read again. Extra: three stone figures for the museum.
+  Treasure Detector and a new little friend, the golden scarab Jindou.
+- New: World 3, Chapter 6 Scarab Labyrinth, for testing. Four English lessons with Coco: letters and sounds, words, on / in /
+  under and, as an extra, simple sentences. Little scarabs spell "sun" and "map", two old classrooms hide sun stones on, in or
+  under things, and Sunny the big golden scarab gets her courage back. An arrow leads round every corner. Extra: three hidden
+  chambers. Courage Sigil and Desert Gear.
+- The Treasure Detector shows in all chapters of World 3 where the extra mission still has something to find.
+- Two new tunes: guitar and ocarina for the ruins, kalimba, ukulele and a whistle for the labyrinth.
+- Two achievements more, for Ah Shou and Sunny.
+- Chapters 7 to 10 stay locked and say "Coming soon". Worlds 1 and 2, the Guardian Saga, Chapters 1 to 4 and all saves are unchanged.
+
 ## 2.28.0-world3-ch4-beta.1 (2026-12-25)
 - New: World 3, Chapter 3 Palm Oasis, for testing. Four science lessons in Mandarin with Luna (three open the story). The twins
   carry water to living things, heal three plants, open three water gates and comfort the water spirit Xiao Lu. With every gate

@@ -5,8 +5,9 @@
 // The map of a chapter (c01.js, c02.js) names its story rules: ch.rules.
 import { TUNE, dist, walkHero, stand, free, inside, place } from './core.js';
 export { TUNE, free, inside, walkHero, place };
-// treasures that help inside World 3: fast (Wind Boots, Chapter 2), heal (Healing Amulet, Chapter 3)
-export const GEAR = ['fast', 'heal'];
+// treasures that help inside World 3: fast (Wind Boots, Chapter 2), heal (Healing Amulet, Chapter 3), find (Treasure Detector,
+// Chapter 5: shows the way to an open extra mission), veil (Desert Gear, Chapter 6: a ring on the ground hurts less)
+export const GEAR = ['fast', 'heal', 'find', 'veil'];
 
 export function createRun(ch, heroes, saved = null) {
   const s = saved?.id === ch.id ? JSON.parse(JSON.stringify(saved)) : { id: ch.id, t: 0, ...ch.rules.begin(ch), heroes: {}, guard: null, warn: [], done: [], open: false };
@@ -32,4 +33,7 @@ export const answerPuzzle = (ch, s, choice) => ch.rules.answer(ch, s, choice);
 // Where to go next: for the tests and, unless the chapter hides the answer, for the arrow at the edge of the screen.
 // h: for whom, in chapters where a hero carries something.
 export const goal = (ch, s, h = Object.values(s.heroes)[0]) => ch.rules.goal(ch, s, h);
-export const arrowTo = (ch, s, h = Object.values(s.heroes)[0]) => ch.rules.arrow?.(ch, s, h) ?? goal(ch, s, h);
+// for the Treasure Detector: where the extra mission of this chapter goes on, or null.
+// While a guardian needs help it stays quiet: the mark would lie on the guardian.
+export const treasure = (ch, s, h) => (h?.find && ch.rules.stages.indexOf(s.stage) > 0 && !(s.guard && s.stage !== 'clear') && !ch.rules.extraDone(s) ? ch.rules.extraAt?.(ch, s, h) ?? null : null);
+export const arrowTo = (ch, s, h = Object.values(s.heroes)[0]) => { const a = ch.rules.arrow?.(ch, s, h); return a === false ? null : a ?? goal(ch, s, h); };   // false: no arrow, because it would show the answer

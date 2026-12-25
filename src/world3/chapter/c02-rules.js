@@ -6,7 +6,7 @@ export const RULES = Object.freeze({
   stages: ['hello', 'trail', 'dig', 'stones', 'batu', 'name', 'clear'], fields: ['fork', 'dug', 'lit', 'awake', 'cave', 'fox'], pal: 'fox',
   begin: ch => ({ stage: 'hello', fork: 0, dug: 0, lit: ch.stones.map(o => o.plates.map(() => 0)), awake: ch.stones.map(() => 0), cave: false, fox: { x: ch.pit[0], y: ch.pit[1], mode: 'stuck', by: null } }),
   rank: s => s.fork * 20 + s.dug * 5 + flat(s.awake) * 60 + flat(s.lit) * 10 + Math.round(s.guard?.calm ?? 0),
-  extraDone: s => s.cave,
+  extraDone: s => s.cave, extraAt: ch => at(ch.chest),
   chance(ch, s, h, add) {
     for (const f of ch.folk) add('talk', f.id, at(f.at), s.stage === 'hello' ? 112 : 80);
     if (s.stage === 'trail') ch.forks[s.fork].signs.forEach((p, i) => add('choose', i, at(p), 74)); if (s.stage === 'dig') add('dig', 0, at(ch.pit), 124);

@@ -1,6 +1,6 @@
 {
   "name": "cm-rpg",
-  "version": "2.28.0-world3-ch4-beta.1",
+  "version": "2.29.0-world3-ch6-beta.1",
   "private": true,
   "description": "小勇士大冒险 V2 — learning RPG for two tablets (standalone PWA). No build step: plain ES modules.",
   "type": "module",

@@ -1,6 +1,6 @@
 // Which tune plays where, and how loud. Pure rules without any sound, so they can be tested on their own.
 // The tunes are original, written for this game (docs/music.md). Values: length of the loop in seconds.
-export const TRACKS = { 'theme': 68.571429, 'kingdom': 73.846154, 'island': 72.45283, 'forest': 80.0, 'saga-1': 87.272727, 'saga-2': 76.8, 'saga-3': 91.428571, 'saga-4': 96.0, 'saga-5': 69.818182, 'saga-6': 80.0, 'saga-7': 91.428571, 'saga-8': 125.217391, 'saga-9': 78.367347, 'saga-10': 83.478261, 'dunes': 91.428571, 'oasis': 85.333333, 'canyon': 98.461538, 'guardian': 48.695652, 'think': 50.526316 };
+export const TRACKS = { 'theme': 68.571429, 'kingdom': 73.846154, 'island': 72.45283, 'forest': 80.0, 'saga-1': 87.272727, 'saga-2': 76.8, 'saga-3': 91.428571, 'saga-4': 96.0, 'saga-5': 69.818182, 'saga-6': 80.0, 'saga-7': 91.428571, 'saga-8': 125.217391, 'saga-9': 78.367347, 'saga-10': 83.478261, 'dunes': 91.428571, 'oasis': 85.333333, 'canyon': 98.461538, 'ruins': 89.302326, 'maze': 72.45283, 'guardian': 48.695652, 'think': 50.526316 };
 export const LEAD = .3;   // every file starts with the last .3 s of its own loop, so the loop has no gap
 export const VOLUMES = { low: .25, mid: .5, high: .9 };
 const PLACES = { forest: 'kingdom', island: 'island', world2: 'forest' };

@@ -1,6 +1,6 @@
 // What every chapter shares: free ground, walking, the danger circles, the big calm-down at the end, resting. No story here.
 // The story of a chapter is a set of rules of its own (c01-rules.js, c02-rules.js); engine.js puts both together.
-export const TUNE = Object.freeze({ speed: 235, radius: 20, near: 92, hit: { range: 104, every: .42, power: 2.5 }, slam: { every: 3.4, warn: 1.35, r: 112, hurt: 18 }, guard: { speed: 58, r: 62 }, follow: 74, heal: 9, fly: 1.15, boots: 1.1, amulet: 2.4 });
+export const TUNE = Object.freeze({ speed: 235, radius: 20, near: 92, hit: { range: 104, every: .42, power: 2.5 }, slam: { every: 3.4, warn: 1.35, r: 112, hurt: 18 }, guard: { speed: 58, r: 62 }, follow: 74, heal: 9, fly: 1.15, boots: 1.1, amulet: 2.4, veil: .6 });
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), at = ([x, y]) => ({ x, y });
 
 export const inside = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [p, q] = poly[j]; if ((b > y) !== (q > y) && x < ((p - a) * (y - b)) / (q - b) + a) c = !c; } return c; };
@@ -40,7 +40,7 @@ export function touch(ch, s, h, ev, full) {
 export function ring(s, c, ev) { s.guard.bells[c.id] = 1; ev.push({ t: 'bell', x: c.x, y: c.y }); if (s.guard.bells.every(Boolean)) { s.guard.shield = false; s.guard.broken = true; ev.push({ t: 'shield', on: false }); } }
 export function fight(ch, s, heroes, dt, ev, hello) {
   const g = s.guard; for (const w of s.warn) w.t -= dt; const now = s.warn.filter(w => w.t <= 0); s.warn = s.warn.filter(w => w.t > 0);
-  for (const w of now) { ev.push({ t: 'slam', x: w.x, y: w.y, r: w.r }); for (const h of heroes) if (h.inv <= 0 && dist(h, w) < w.r) { h.hp -= TUNE.slam.hurt; h.inv = 1; ev.push({ t: 'hurt', hero: h.id, x: h.x, y: h.y }); if (h.hp <= 0) rest(ch, s, h, ev); } }
+  for (const w of now) { ev.push({ t: 'slam', x: w.x, y: w.y, r: w.r }); for (const h of heroes) if (h.inv <= 0 && dist(h, w) < w.r) { h.hp -= TUNE.slam.hurt * (h.veil ? TUNE.veil : 1); h.inv = 1; ev.push({ t: 'hurt', hero: h.id, x: h.x, y: h.y }); if (h.hp <= 0) rest(ch, s, h, ev); } }
   if (!g) return; g.hit = Math.max(0, g.hit - dt); if (g.calm >= 100) return; const near = heroes.filter(h => dist(h, at(ch.arena.at)) < ch.arena.r + 60).sort((a, b) => dist(a, g) - dist(b, g))[0], warn = ch.arena.warn ?? TUNE.slam.warn;
   if (!near) { const d = dist(g, at(ch.arena.at)); if (d > 6) { g.x += ((ch.arena.at[0] - g.x) / d) * 70 * dt; g.y += ((ch.arena.at[1] - g.y) / d) * 70 * dt; } g.act = null; g.next = Math.max(g.next, 1.6); return; }
   if (!g.awake) { g.awake = true; ev.push({ t: 'talk', who: ch.boss, key: hello, hero: near.id }); g.next = 3; return; }
