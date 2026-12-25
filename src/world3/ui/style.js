@@ -25,7 +25,7 @@ export const CSS = `
 .w3 .ask{display:flex;align-items:center;gap:12px;font-size:clamp(22px,2.8vw,33px);font-weight:700;line-height:1.3}.w3 .say{flex:none;width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center}.w3 .say .ic{width:29px;height:29px}
 .w3 .pic{display:grid;place-items:center}.w3 .pic svg{width:100%;height:auto;max-height:min(240px,33vh)}
 .w3 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.w3 .answers.three{grid-template-columns:repeat(3,minmax(0,1fr))}.w3 .a{background:#fff;border:3px solid #c6d0f3;border-radius:18px;min-height:clamp(58px,9.5vh,86px);font-size:clamp(22px,2.6vw,32px);font-weight:700;padding:4px 8px;line-height:1.2;box-shadow:0 4px 0 #c6d0f3}.w3 .answers.faces{grid-template-columns:repeat(4,minmax(0,1fr))}
-.w3 .answers.faces.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.w3 .answers.faces.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.w3 .talk.sum.steps .answers{width:min(640px,100%);grid-template-columns:repeat(3,minmax(0,1fr))}.w3 .talk.steps .answers.faces .a{padding:6px;min-height:0}.w3 .talk.steps .face svg{height:min(118px,18vh);width:auto;max-width:100%}.w3 .talk.steps .slots{gap:8px}.w3 .talk.steps .slots i{width:16px;height:16px;border-radius:50%;border:3px solid #d9a63a;background:#fff}.w3 .talk.steps .slots i.on{background:#ffc53d}
 .w3 .faces .a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;font-size:clamp(16px,1.7vw,21px)}
 .w3 .face{display:grid;place-items:center;width:100%}
 .w3 .face svg{width:100%;height:auto;max-height:min(128px,17vh)}

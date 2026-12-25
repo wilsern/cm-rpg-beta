@@ -1,12 +1,9 @@
 // What moves and changes in Chapter 2: signs with letters, paw prints, the fox, syllable plates, wind streams, Batu in his storm.
-import { pose } from '../ui/art.js';
-const TAU = Math.PI * 2, INK = '#1c2654', FONT = '"Baloo 2","Noto Sans SC",system-ui,sans-serif';
-const label = (c, text, x, y, size, fill = INK, edge = null) => { c.font = `800 ${size}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (edge) { c.lineWidth = size / 6; c.lineJoin = 'round'; c.strokeStyle = edge; c.strokeText(text, x, y); } c.fillStyle = fill; c.fillText(text, x, y); c.textBaseline = 'alphabetic'; };
+import { pose } from '../ui/art.js'; import { label, bubble, INK } from './marks.js';
+const TAU = Math.PI * 2;
 // A paw print: four toes and a pad, pressed into the sand.
 function paw(c, x, y, a) { c.save(); c.translate(x, y); c.scale(1, .62); c.rotate(a); c.fillStyle = 'rgba(122,62,58,.62)'; for (const [px, py, r] of [[0, 3, 7], [-8, -7, 3.6], [-3, -11, 3.8], [3, -11, 3.8], [8, -7, 3.6]]) { c.beginPath(); c.arc(px, py, r, 0, TAU); c.fill(); } c.restore(); }
 function trail(c, P, see) { let k = 0; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax) + Math.PI / 2; for (let d = 26; d < L - 14; d += 34) { const s = k++ % 2 ? 8 : -8; if (see(ax + ((bx - ax) * d) / L, ay + ((by - ay) * d) / L, 20)) paw(c, ax + ((bx - ax) * d) / L + Math.cos(a) * s, ay + ((by - ay) * d) / L + Math.sin(a) * s * .6, a); } } }
-// A picture in a white bubble above a fork or a stone: the word the child is looking for.
-function bubble(c, sheet, id, x, y, t, small = '') { const f = sheet.meta.frames[id]; if (!f) return; const q = Math.min(74 / f[2], 66 / f[3]), w = f[2] * q, h = f[3] * q, up = Math.sin(t * 2) * 3; c.save(); c.translate(x, y + up); c.fillStyle = 'rgba(70,30,60,.22)'; c.beginPath(); c.ellipse(0, 4, 62, 50, 0, 0, TAU); c.fill(); c.fillStyle = '#fffaf0'; c.strokeStyle = '#a8653f'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 60, 48, 0, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-10, 45); c.lineTo(0, 62); c.lineTo(10, 45); c.fill(); c.beginPath(); c.moveTo(-10, 46); c.lineTo(0, 62); c.lineTo(10, 46); c.stroke(); c.drawImage(sheet.img, f[0], f[1], f[2], f[3], -w / 2, -h / 2 - (small ? 6 : 0), w, h); if (small) label(c, small, 0, 34, 19, INK, '#fffaf0'); c.restore(); }
 // The stream of wind between its two rings, high over the dune.
 function stream(c, [a, b], t, calm) {
   for (const [x, y] of [a, b]) { c.save(); c.translate(x, y); c.scale(1, .5); for (let i = 0; i < 3; i++) { const p = (t * .55 + i / 3) % 1; c.globalAlpha = .75 * (1 - p); c.strokeStyle = i % 2 ? '#dffffb' : '#4fd8d0'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 18 + p * 40, 0, TAU); c.stroke(); } c.globalAlpha = .9; c.fillStyle = 'rgba(127,245,234,.35)'; c.beginPath(); c.arc(0, 0, 40, 0, TAU); c.fill(); c.restore(); }

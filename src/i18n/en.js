@@ -87,7 +87,7 @@ export default {
   'cls.fighter': 'Fighter', 'cls.archer': 'Archer', 'cls.magician': 'Magician', 'menu.pickHero': 'Choose a hero',
   // World Map
   'world.kingdom': 'Adventure Kingdom', 'world.forest': 'Enchanted Forest', 'world.desert': 'Ancient Desert', 'world.frozen': 'Frozen Kingdom', 'world.celestial': 'Celestial Kingdom',
-  'wm.desert': '{c} chapters finished · {r} of {t} chapters open', 'wm.desertLocked': 'Finish the Guardian Saga first. Then this world opens.', 'wm.loading': 'Opening…', 'wm.failed': 'It could not be opened. Please try again.',
+  'wm.desert': '{c} chapters finished · {r} of {t} chapters open', 'wm.loading': 'Opening…', 'wm.failed': 'It could not be opened. Please try again.',
   'wm.open': 'World Map', 'wm.title': 'Twin Adventures World Map', 'wm.back': 'Back', 'wm.prev': 'Previous world', 'wm.next': 'Next world', 'wm.zoomIn': 'Zoom in', 'wm.zoomOut': 'Zoom out', 'wm.world': 'World {n}', 'wm.enter': 'Enter', 'wm.ready': 'Open', 'wm.done': 'Finished!', 'wm.locked': 'Locked', 'wm.here': 'You are here', 'wm.soon': 'Coming Soon', 'wm.soonLead': 'This world is still being built. Come back later!', 'wm.more': 'More Worlds Ahead', 'wm.moreLead': 'New islands are waiting beyond the golden clouds. More adventures will come!', 'wm.island': 'Paradise Island', 'wm.islandLocked': 'Beat the first boss to sail to Paradise Island.', 'wm.forestLocked': 'Finish the Paradise Island mission first. Then this world opens.', 'wm.kingdom': 'Stage {s} of {m}', 'wm.forest': 'Forest mission {m} of {n} · Guardian Saga {c} of {t}',
   'menu.world2Beta': 'Enter World 2 (Beta)',
   'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',

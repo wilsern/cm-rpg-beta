@@ -5,10 +5,12 @@
 // The map of a chapter (c01.js, c02.js) names its story rules: ch.rules.
 import { TUNE, dist, walkHero, stand, free, inside, place } from './core.js';
 export { TUNE, free, inside, walkHero, place };
+// treasures that help inside World 3: fast (Wind Boots, Chapter 2), heal (Healing Amulet, Chapter 3)
+export const GEAR = ['fast', 'heal'];
 
 export function createRun(ch, heroes, saved = null) {
   const s = saved?.id === ch.id ? JSON.parse(JSON.stringify(saved)) : { id: ch.id, t: 0, ...ch.rules.begin(ch), heroes: {}, guard: null, warn: [], done: [], open: false };
-  heroes.forEach((h, i) => { s.heroes[h.id] ??= { id: h.id, char: h.char, x: ch.start[0] + i * 60 - (heroes.length - 1) * 30, y: ch.start[1], dir: 'back', hp: 100, cool: 0, inv: 0, move: false, hit: 0 }; s.heroes[h.id].char = h.char; if (h.fast) s.heroes[h.id].fast = true; else delete s.heroes[h.id].fast; }); return s;
+  heroes.forEach((h, i) => { s.heroes[h.id] ??= { id: h.id, char: h.char, x: ch.start[0] + i * 60 - (heroes.length - 1) * 30, y: ch.start[1], dir: 'back', hp: 100, cool: 0, inv: 0, move: false, hit: 0 }; s.heroes[h.id].char = h.char; for (const g of GEAR) if (h[g]) s.heroes[h.id][g] = true; else delete s.heroes[h.id][g]; }); return s;
 }
 // Somebody joins or leaves at any time; the chapter goes on for the one who stays.
 export function leave(s, id, pal = s.camel ?? s.fox) { if (Object.keys(s.heroes).length > 1) { delete s.heroes[id]; if (pal?.by === id) pal.by = Object.keys(s.heroes)[0]; } }
@@ -21,12 +23,13 @@ export function step(ch, s, inputs, dt) {
   for (const h of heroes) {
     const i = inputs[h.id] ?? {}; h.cool = Math.max(0, h.cool - dt); h.inv = Math.max(0, h.inv - dt); h.hit = Math.max(0, h.hit - dt); if (h.fly > 0) h.fly = Math.max(0, h.fly - dt); if (i.busy) h.inv = Math.max(h.inv, .3);   // whoever reads or counts is safe
     if (i.at) stand(ch, s, h, i.at); else walkHero(ch, s, h, i, dt);
-    if (!s.guard || s.guard.calm >= 100) h.hp = Math.min(100, h.hp + TUNE.heal * dt);
+    if (!s.guard || s.guard.calm >= 100) h.hp = Math.min(100, h.hp + TUNE.heal * dt); else if (h.heal) h.hp = Math.min(100, h.hp + TUNE.amulet * dt);
     if (i.act && !(h.fly > 0)) { const c = chance(ch, s, h); if (c) ch.rules.use(ch, s, h, c, ev); else if (h.cool <= 0) { h.cool = TUNE.hit.every; h.hit = .3; ev.push({ t: 'strike', hero: h.id }); ch.rules.strike(ch, s, h, ev); } }
   }
   ch.rules.tick(ch, s, heroes, dt, ev); return ev;
 }
 export const answerPuzzle = (ch, s, choice) => ch.rules.answer(ch, s, choice);
 // Where to go next: for the tests and, unless the chapter hides the answer, for the arrow at the edge of the screen.
-export const goal = (ch, s) => ch.rules.goal(ch, s);
-export const arrowTo = (ch, s) => ch.rules.arrow?.(ch, s) ?? goal(ch, s);
+// h: for whom, in chapters where a hero carries something.
+export const goal = (ch, s, h = Object.values(s.heroes)[0]) => ch.rules.goal(ch, s, h);
+export const arrowTo = (ch, s, h = Object.values(s.heroes)[0]) => ch.rules.arrow?.(ch, s, h) ?? goal(ch, s, h);

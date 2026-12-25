@@ -18,7 +18,7 @@ import { fromGame } from './world3/port.js';
 let world = null, opening = false;
 export const inWorld3 = () => !!world || opening;
 // Which tune fits: a quiet one while a lesson is on the screen, the one of the chapter in the story, the theme in the Academy.
-const TUNES = { 'w03.c01': 'kingdom', 'w03.c02': 'dunes' };
+const TUNES = { 'w03.c01': 'kingdom', 'w03.c02': 'dunes', 'w03.c03': 'oasis', 'w03.c04': 'canyon' };
 export const world3Music = () => (!inWorld3() ? null : world?.root.querySelector('.sheet') ? 'think' : world?.root.querySelector('.play') ? TUNES[world.screen?.state?.s?.id] ?? 'kingdom' : 'theme');
 
 export async function enterWorld3(i, leave) {

@@ -14,10 +14,11 @@ test('world map: worlds 4 and 5 can never be entered, whatever the save says', (
   for (const id of ['frozen', 'celestial']) { const w = WORLDS.find(a => a.id === id); eq(worldStatus(w, p), 'soon'); for (const a of ['forest', 'island', 'world2', id, undefined]) ok(!canEnter(w, p, a)); }
   ok(!canEnter(null, p, 'forest')); eq(worldOf(p).id, 'kingdom');
 });
-test('world map: world 3 opens in the beta, follows World 2 in the live game, and is never "finished" before ten chapters', () => {
-  const w = WORLDS.find(a => a.id === 'desert'), p = newPlayer('A', '#fff', 'luna'), open = BUILD.betaDirectWorld3 === true;
-  eq(worldStatus(w, p), open ? 'open' : 'locked'); eq(canEnter(w, p, 'desert'), open); ok(!canEnter(w, p, 'forest')); ok(!canEnter(w, p, 'world2'));
+test('world map: world 3 is open for every child from the start, and is never "finished" before ten chapters', () => {
+  const w = WORLDS.find(a => a.id === 'desert'), p = newPlayer('A', '#fff', 'luna');
+  eq(worldStatus(w, p), 'open'); eq(canEnter(w, p, 'desert'), true); ok(!canEnter(w, p, 'forest')); ok(!canEnter(w, p, 'world2'));
   p.w3 = { story: { done: ['w03.c01', 'w03.c01.m01'] } }; eq(w.state(p).args, { c: 1, r: 1, t: 10 }); p.w3 = 'broken'; eq(w.state(p).args.c, 0); ok(worldStatus(w, p) !== 'done');
+  const q = newPlayer('B', '#fff', 'mimi'); for (const saga of [undefined, { cleared: 0 }, { cleared: 2 }, { cleared: 10 }]) { q.saga = saga; eq(worldStatus(w, q), 'open'); ok(canEnter(w, q, 'desert')); } eq(worldStatus(WORLDS.find(a => a.id === 'forest'), p), BUILD.betaDirectWorld2 ? 'open' : 'locked', 'World 2 keeps its own rule');
 });
 test('world map: worlds 1 and 2 follow the existing rules', () => {
   const [one, two] = WORLDS, p = newPlayer('A', '#fff', 'luna');

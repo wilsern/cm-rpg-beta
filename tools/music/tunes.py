@@ -155,3 +155,23 @@ t(id='dunes',key=62,mode='dorian',bpm=84,meter=4,room=3.2,air=6400,form=['A','A2
   'A2':dict(tune='A2',harm='A',lead=[('flute',.23,-.1,0,{'send':.5}),('kalimba',.13,.35,1,{'echo':.35})],acc=[('arp','harp',.15,.35,{'lo':57}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.055,0)],drums=[('hand',.13,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')]),
   'B':dict(tune='B',lead=[('ocarina',.24,.1,0,{'send':.5}),('glass',.07,-.3,1)],acc=[('arp','guitar',.14,.35,{'lo':55,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('shake',.09,.4,'x-o-x-o-'),('hand',.12,-.3,'x.....o.')]),
   'A3':dict(tune='A2',harm='A',lead=[('ocarina',.22,-.1,0,{'send':.5}),('flute',.10,.25,0,{'third':1}),('celesta',.07,.35,1)],acc=[('arp','harp',.16,.35,{'lo':57}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('hand',.13,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')])})
+# World 3, Chapter 3, Palm Oasis: a clear morning, water that runs over a harp, small bells for every drop.
+t(id='oasis',key=65,mode='major',bpm=90,meter=4,room=2.8,air=6600,form=['A','A2','B','A3'],
+ tunes={'A':"5:1.5 6:.5 5 3 | 2:1.5 3:.5 5:2 | 6:1.5 1^:.5 6 5 | 3:3 - | 5:1.5 6:.5 1^ 2^ | 1^:1.5 6:.5 5:2 | 3:.5 5:.5 3 2 1 | 2:3 -",
+  'A2':"5:1.5 6:.5 5 3 | 2:1.5 3:.5 5:2 | 6:1.5 1^:.5 6 5 | 3:3 - | 5:1.5 6:.5 1^ 2^ | 3^:1.5 1^:.5 6:2 | 5:.5 6:.5 5 2 3 | 1:3 -",
+  'B':"6:1.5 5:.5 6 1^ | 5:3 - | 4:1.5 3:.5 4 6 | 5:3 - | 6:1.5 5:.5 6 1^ | 2^:1.5 1^:.5 6:2 | 5:.5 6:.5 5 2 3 | 2:3 -"},
+ harm={'A':"1|5|4|1|1|4|1,5|5",'A2':"1|5|4|1|1|6|1,5|1",'B':"4|1|2|5|6|2|1,5|5"},
+ parts={'A':dict(tune='A',lead=[('harp',.30,-.1,0,{'send':.45}),('celesta',.07,.35,1)],acc=[('arp','harp',.13,.35,{'lo':57,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.30,0,{'pat':'long'}),('pad','strings',.045,0)]),
+  'A2':dict(tune='A2',harm='A2',lead=[('flute',.20,-.1,0,{'send':.5}),('celesta',.11,.35,1,{'echo':.3})],acc=[('arp','harp',.17,.3,{'lo':57,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.055,0)],drums=[('shake',.07,.4,'..x...x.')]),
+  'B':dict(tune='B',lead=[('kalimba',.24,.1,0,{'echo':.35}),('bell',.05,-.35,1)],acc=[('arp','harp',.16,-.3,{'lo':55,'pat':[0,2,1,3,2,4,3,2]}),('bass','bass',.34,0,{'pat':'two'}),('pad','strings',.065,0)],drums=[('shake',.08,.4,'x-o-x-o-'),('hand',.08,-.3,'x.....o.')]),
+  'A3':dict(tune='A2',harm='A2',lead=[('harp',.28,-.1,0,{'send':.45}),('flute',.15,.2,0,{'send':.5}),('celesta',.09,.35,1)],acc=[('arp','harp',.15,.35,{'lo':57,'pat':[0,1,2,3,4,3,2,1]}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.07,0)],drums=[('hand',.10,-.3,'x..o..o.'),('shake',.08,.4,'..x...x.')])})
+# World 3, Chapter 4, Crystal Canyon: the blue hour; glass and celesta sparkle over a deep, quiet ground.
+t(id='canyon',key=64,mode='lydian',bpm=78,meter=4,room=3.4,air=6800,form=['A','A2','B','A3'],
+ tunes={'A':"5:2 4 3 | 2:3 - | 3:1.5 5:.5 7:2 | 6:3 - | 5:2 1^ 7 | 6:1.5 5:.5 3:2 | 2 3 5 2 | 1:3 -",
+  'A2':"5:1.5 4:.5 3 5 | 2:2 4:.5 3:.5 2 | 3:1.5 5:.5 7:2 | 6:3 - | 5:1.5 7:.5 1^ 2^ | 3^:1.5 1^:.5 6:2 | 4 6 5 2 | 1:3 -",
+  'B':"3^:1.5 2^:.5 1^:2 | 7:1.5 5:.5 6:2 | 2^:1.5 1^:.5 7:2 | 6:3 - | 3^:1.5 2^:.5 1^ 5 | 6:1.5 7:.5 1^:2 | 2^ 1^ 7 5 | 5:3 -"},
+ harm={'A':"1|2|3|6|1|6|2,5|1",'B':"6|3|5|2|1|6|5|1"},
+ parts={'A':dict(tune='A',lead=[('celesta',.20,-.1,0,{'send':.55,'echo':.32}),('glass',.05,.3,1)],acc=[('arp','harp',.11,.35,{'lo':52,'pat':[0,2,1,3],'step':1}),('bass','bass',.32,0,{'pat':'long'}),('pad','strings',.06,0),('pad','choir',.028,0)]),
+  'A2':dict(tune='A2',harm='A',lead=[('ocarina',.20,-.1,0,{'send':.55}),('celesta',.11,.35,1,{'echo':.32})],acc=[('arp','harp',.14,.35,{'lo':55}),('bass','bass',.36,0,{'pat':'long'}),('pad','strings',.065,0)],drums=[('hand',.08,-.3,'x.......')]),
+  'B':dict(tune='B',lead=[('flute',.20,.1,0,{'send':.55}),('glass',.08,-.3,0),('bell',.04,.4,1)],acc=[('arp','celesta',.07,.35,{'lo':64,'pat':[0,2,1,3,2,1,3,2]}),('bass','bass',.36,0,{'pat':'two'}),('pad','strings',.075,0),('pad','choir',.035,0)],drums=[('shake',.06,.4,'..x...x.'),('hand',.09,-.3,'x.....o.')]),
+  'A3':dict(tune='A2',harm='A',lead=[('ocarina',.17,-.15,0,{'send':.55}),('celesta',.15,.3,1,{'echo':.3}),('glass',.05,-.3,0,{'third':1})],acc=[('arp','harp',.15,.35,{'lo':55}),('bass','bass',.37,0,{'pat':'two'}),('pad','strings',.075,0)],drums=[('hand',.10,-.3,'x..o..o.'),('shake',.06,.4,'..x...x.')])})

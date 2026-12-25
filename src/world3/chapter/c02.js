@@ -3,7 +3,7 @@
 import { RULES } from './c02-rules.js';
 const P = { start: [337, 1740], keeper: [470, 1408], pit: [1600, 1640], north: [2215, 660], cave: [2190, 1330] };
 export const C02 = Object.freeze({
-  id: 'w03.c02', no: 2, rules: RULES, boss: 'batu', size: [2400, 1880], places: P, start: P.start, checkpoint: [1480, 850],
+  id: 'w03.c02', no: 2, rules: RULES, boss: 'batu', thanks: 'named', size: [2400, 1880], places: P, start: P.start, checkpoint: [1480, 850],
   required: ['w03.c02.l01', 'w03.c02.l02', 'w03.c02.l03'], missions: [1, 2, 3], extra: [4],
   area: [[70, 720], [480, 660], [1500, 650], [2090, 640], [2130, 580], [2330, 580], [2345, 1830], [70, 1830]],
   blocks: [
