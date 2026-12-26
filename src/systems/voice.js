@@ -4,7 +4,7 @@
 // Malay voice the game shows the words only, and the Parent Panel says how to install one.
 const FALLBACK = { 'ms-MY': ['ms'], 'zh-CN': ['zh'], 'en-US': ['en'] };
 let voices = [], since = -1e9;
-export const speech = { changed: null };   // the music listens here and gets soft while the game reads
+export const speech = { changed: null, record: null, stop: null };   // changed: the music listens here and gets soft while the game reads; record, stop: hero-voice.js
 // A recorded voice (hero-voice.js, World 3) says when it begins and ends: the music gets soft for it as well.
 let clip = -1e9; export function recorded(on) { clip = on ? performance.now() : -1e9; speech.changed?.(); }
 // Some tablets never report the end of a sentence, so 40 seconds is the limit.
@@ -27,13 +27,14 @@ export const hasVoice = lang => (voiceFor(lang) ? true : voices.length ? false :
 // Returns false when this tablet has no voice for the language (the caller can show a note).
 export function speak(q) {
   try {
-    if (!q || !window.speechSynthesis) return false;
-    speechSynthesis.cancel();
-    const v = voiceFor(q.lang); if (!v && voices.length && isMalay(q.lang)) return false;   // no other language reads Malay
+    if (!q) return false;
+    hush(); if (speech.record?.(q)) return true;   // Mimi has said it
+    if (!window.speechSynthesis) return false;
+    const v = voiceFor(q.lang); if (!v && isMalay(q.lang)) return false;   // no other language reads Malay, not even before the list of voices is known
     const u = new SpeechSynthesisUtterance(q.say); u.lang = q.lang; u.rate = .85; if (v) u.voice = v;
     since = performance.now(); u.onstart = u.onend = u.onerror = () => speech.changed?.();
     speechSynthesis.speak(u);
     return !!v || !voices.length;   // before voices load we can't tell; assume yes
   } catch (e) { return false; }
 }
-export function hush() { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+export function hush() { speech.stop?.(); try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }

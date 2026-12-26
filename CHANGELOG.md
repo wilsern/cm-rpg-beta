@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.34.0-world3-ch10-beta.1 (2026-12-26)
+- Coco reads the English lessons with her own voice (Chapter 6 and the English part of Chapter 10).
+- Mimi reads all Malay lessons now, also the lines with letters and syllables (approved by the owner), and the 42 Malay words of
+  World 1 and the words of Chapter 2. Malay is never read by any other language, not even before the tablet knows its voices.
+- As in the live game 2.22.0 the desert clothes belong to Chapter 1 of World 3; in the beta they stay free for trying.
+- The Parent Panel says that Mimi reads the Malay lessons when the tablet has no Malay voice.
+- Unchanged: all saves, questions and rules.
+
 ## 2.33.0-world3-ch10-beta.1 (2026-12-26)
 - New: the desert clothes the owner has approved. Luna can be the Solar Knight, Mimi the Desert Ranger and Coco the Sun Sorceress.
   One tap on the round shirt beside the hero on the start screen changes them, for each child alone. The heroes wear them in

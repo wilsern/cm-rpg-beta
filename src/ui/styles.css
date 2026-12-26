@@ -537,7 +537,8 @@ canvas.pv{touch-action:none;cursor:grab}
 .start .pc{grid-template-columns:auto minmax(0,1fr);justify-items:stretch;align-items:center;gap:6px 14px;padding:12px 14px 14px;border:0;border-radius:24px;background:linear-gradient(#fffaf0,#ffefcf);color:#33264a;box-shadow:0 0 0 4px var(--me,#e2574c),0 0 0 7px #fff3cf,0 10px 22px #04264d80}
 .start .pc.luna{--me:#d8443c}.start .pc.mimi{--me:#5b9e3c}.start .pc.coco{--me:#7a4fd0}
 .pvbox{position:relative;display:grid}.start .pvbox{grid-row:1/5}
-.shirt{position:absolute;right:-6px;bottom:-4px;width:50px;height:50px;padding:0;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb347,#e06a12);box-shadow:0 3px 0 #8a2a06,0 5px 10px #04264d66;cursor:pointer}.shirt svg{width:28px;height:28px}.shirt:active{transform:translateY(3px);box-shadow:0 0 0 #8a2a06}
+.shirt{position:absolute;right:-6px;bottom:-4px;width:50px;height:50px;padding:0;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffb347,#e06a12);box-shadow:0 3px 0 #8a2a06,0 5px 10px #04264d66;cursor:pointer}.shirt svg{width:28px;height:28px}.shirt.shut{background:radial-gradient(circle at 40% 30%,#b9b4c4,#7d768c);box-shadow:0 3px 0 #4a4458,0 5px 10px #04264d66}.shirt .lk{position:absolute;right:-5px;bottom:-5px;width:23px;height:23px}
+.shirt:active{transform:translateY(3px);box-shadow:0 0 0 #8a2a06}
 .start .pc .pv{width:clamp(120px,14vw,156px);height:clamp(120px,14vw,156px);border:4px solid var(--me);background:#9ad3f5}
 .start .chname{color:#33264a;font-size:19px;font-weight:900;font-family:inherit;text-shadow:none;margin:0;text-align:center}
 .start .chars{gap:8px}

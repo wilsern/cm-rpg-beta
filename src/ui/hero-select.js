@@ -59,8 +59,9 @@ const DESERT = WORLDS.find(w => w.id === 'desert') ?? WORLDS.find(w => w.places?
 
 const charLabel = (id, wear) => `${t('char.' + id)} · ${t(cleanWear(wear) ? 'wear.' + lookOf(id, wear) : 'cls.' + CHARACTERS[id].cls)}`;
 // One tap on the shirt beside the hero: the next clothes. (The 3D model has only the usual ones, so there is no shirt in 3D.)
+// As long as there are no other clothes the shirt is grey with a lock, and a tap says how to get them.
 const wardrobe = p => ['', ...OUTFITS.filter(w => mayWear(p, w))];
-const shirt = (p, i) => (wardrobe(p).length > 1 && rendererKind() !== 'three' ? `<button type="button" class="shirt" data-act="wear" data-arg="${i}" aria-label="${esc(t('wear.change'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3.2 3 6.2l1.900 4.600 2.300-.8v10.800h9.600V10l2.300.8L21 6.200l-5.300-3c-.6 1.600-1.900 2.500-3.700 2.500S8.900 4.800 8.300 3.200z" fill="#fff" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/><path d="m12 9.300.95 1.95 2.150.3-1.550 1.500.37 2.130L12 14.170l-1.920 1.010.37-2.130-1.550-1.500 2.150-.3z" fill="var(--me,#d8443c)"/></svg></button>` : '');
+const shirt = (p, i) => (rendererKind() !== 'three' ? `<button type="button" class="shirt${wardrobe(p).length > 1 ? '' : ' shut'}" data-act="wear" data-arg="${i}" aria-label="${esc(t('wear.change'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3.2 3 6.2l1.900 4.600 2.300-.8v10.800h9.600V10l2.300.8L21 6.200l-5.300-3c-.6 1.600-1.900 2.500-3.700 2.500S8.900 4.800 8.300 3.200z" fill="#fff" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/><path d="m12 9.300.95 1.95 2.150.3-1.550 1.500.37 2.130L12 14.170l-1.920 1.010.37-2.130-1.550-1.500 2.150-.3z" fill="var(--me,#d8443c)"/></svg>${wardrobe(p).length > 1 ? '' : '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#4a3410" stroke-width="3"/><rect x="4" y="10.500" width="16" height="11" rx="3" fill="#f3bd3f" stroke="#4a3410" stroke-width="1.500"/></svg>'}</button>` : '');
 
 export function openMenu() {
   G.playing = false; questHud();
@@ -129,7 +130,9 @@ onAct('char', arg => {
   openMenu();
 });
 onAct('wear', i => {
-  const p = G.store.players[+i]; if (!p) return; const all = wardrobe(p); p.wear = all[(all.indexOf(cleanWear(p.wear)) + 1) % all.length]; save(); heroSays(p.char, p.wear ? 'good2' : 'hello');
+  const p = G.store.players[+i]; if (!p) return; const all = wardrobe(p);
+  if (all.length < 2) { const n = document.querySelector(`[data-pv="${+i}"]`)?.closest('.pc')?.querySelector('.chname'); if (n) { n.setAttribute('role', 'status'); n.textContent = t('wear.locked'); } return; }
+  p.wear = all[(all.indexOf(cleanWear(p.wear)) + 1) % all.length]; save(); heroSays(p.char, p.wear ? 'good2' : 'hello');
   openMenu(); document.querySelector(`.shirt[data-arg="${+i}"]`)?.focus({ preventScroll: true });
 });
 onAct('input:name', el => { const i = +el.dataset.arg; G.store.players[i].name = el.value.trim().slice(0, 10) || t('menu.defaultName', { n: i + 1 }); save(); });

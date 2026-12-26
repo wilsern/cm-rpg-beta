@@ -17,13 +17,14 @@ export const SHAPE = Object.freeze({
   fx: '(name, delay) => plays one of the real sounds swing, hit or block; false if the game has none (then World 3 beeps). May be missing',
   hero: '(canvas, { char, wear, dir, face, hp, move, motion }, x, y, height, time) => draws Luna, Mimi or Coco with the pictures and clothes of the game; false while they load',
   wear: "(mine) => the clothes of the own hero or of the hero on the other tablet: '' for the usual ones, 'desert'. May be missing",
+  prize: "(chapter) => something of the game that this chapter unlocks for the child, as the number of an item, or ''. May be missing",
   heroes: '() => the save records of both children, in the order of the save',
   write: '(slot, player) => saves the record of one child in one commit; false if it was not saved',
   role: "() => 'solo', 'host' or 'guest'",
   send: '(message, fast) => sends a w3- message to the other tablet; false if it was not sent. fast: a picture that may get lost',
   listen: '(function or null) => gets every checked w3- message of the other tablet'
 });
-export const missing = port => Object.keys(SHAPE).filter(k => !['fx', 'wear', 'talking'].includes(k) && typeof port?.[k] !== 'function');
+export const missing = port => Object.keys(SHAPE).filter(k => !['fx', 'wear', 'talking', 'prize'].includes(k) && typeof port?.[k] !== 'function');
 
 const copy = v => JSON.parse(JSON.stringify(v));
 // The game keeps references to the player object, so it is changed in place and put back in place.
@@ -53,6 +54,7 @@ export function fromGame({ state, saves, hud, audio, voice, i18n, bedtime, sessi
     fx: (name, wait = 0) => audio.sample?.(name, wait) === true,
     hero: (c, h, x, y, height, time) => art.drawHeroFrame(c, h, x, y, height, time),
     wear: mine => (mine ? clothes?.cleanWear(state.P().wear) : clothes?.twinWear()) || '',
+    prize: id => clothes?.prizeOf?.(state.P(), id) || '',
     heroes: () => state.G.store.players,
     write: (slot, next) => commitOn(state.G.store.players[slot], saves.save, p => { putBack(p, next); }),
     role: () => session.net.role,
