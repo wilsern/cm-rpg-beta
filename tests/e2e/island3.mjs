@@ -47,7 +47,7 @@ export async function island3Checks({ newPage, BASE, check, hook }) {
 
     // Mimi: Multi Arrow (1 power: also half to up to 2 nearby), Critical Shot (2 power: 2.5×)
     await battle({ char: 'mimi', power: 1, near: 3, w: 3 }); await pick(1); s0 = await st(); await right(); await page.waitForTimeout(300); s1 = await st();
-    const splashed = s1.others.filter((h, i) => h < s0.others[i]).length, farOk = s1.others.slice(-2).every(h => h === 20);
+    const splashed = s1.others.filter((h, i) => h < s0.others[i]).length, farOk = s1.others.slice(3, 5).length === 2 && s1.others.slice(3, 5).every(h => h === 20);   // three near ones, then the two far ones; the island may have added new monsters behind them
     await ev(() => { window.__cmrpg.G.store.players[window.__cmrpg.G.store.cur].power = 2; }); await waitQ(); await pick(2); const c0 = await st(); await right(); await page.waitForTimeout(300); const c1 = await st();
     check('Abilities: Multi Arrow also hits 2 nearby monsters for half; Critical Shot hits 2.5×', s0.foe - s1.foe === 5 && splashed === 2 && farOk && c0.foe - c1.foe === 10, JSON.stringify({ first: s0.foe - s1.foe, splashed, farOk, crit: c0.foe - c1.foe }));
 

@@ -12,3 +12,6 @@ export function stamp(c, s, id, x, y, k = 1) { const f = s.meta.frames[id]; if (
 export function pose(c, s, who, anim, i, x, y, k = 1, left = false) {
   const m = s.meta.who[who], a = m?.anims[anim]; if (!a || !s.ready) return; const n = a[0] + (((i % a[1]) + a[1]) % a[1]), z = s.meta.size, q = (m.cell / z) * k; c.save(); c.translate(x, y); if (left) c.scale(-1, 1); c.drawImage(s.img, (n % s.meta.cols) * z, Math.floor(n / s.meta.cols) * z, z, z, -m.foot[0] * k, -m.foot[1] * k, z * q, z * q); c.restore();
 }
+// A hero jumps for joy: ten pictures in a row, 160 x 184 px, the feet 16 px above the lower edge, as large as in the pictures of the game.
+const STAND = { luna: 128, mimi: 115, coco: 121 };
+export function cheerful(c, img, char, x, y, height, i) { const k = height / STAND[char], n = ((Math.floor(i) % 10) + 10) % 10; c.drawImage(img, n * 160, 0, 160, 184, x - 80 * k, y - 168 * k, 160 * k, 184 * k); }

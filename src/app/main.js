@@ -10,7 +10,7 @@ import { useRenderer } from '../render/renderer.js';
 import { wireDialogs } from '../ui/dialogs.js';
 import { wireControls } from '../ui/mobile-controls.js';
 import { hud, toast } from '../ui/hud.js';
-import { openMenu } from '../ui/hero-select.js';
+import { openMenu, showUpdate } from '../ui/hero-select.js';
 import { startLoop, slowTick } from './loop.js';
 import { resumeNet } from '../net/session.js';
 import { badge, notice } from '../systems/notices.js';
@@ -29,7 +29,7 @@ resumeNet();     // reconnects as host or guest if this tablet was in two-tablet
 slowTick();      // shows the sleep screen at once if it is bedtime
 startLoop();
 
-pwa.onChange = what => { if (what === 'update') { toast(t('update.ready')); notice('notice.update'); } };
+pwa.onChange = what => { if (what === 'update') { toast(t('update.ready')); notice('notice.update'); showUpdate(); } };
 registerSW();
 persist();
 

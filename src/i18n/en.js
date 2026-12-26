@@ -90,7 +90,8 @@ export default {
   'wm.desert': '{c} chapters finished · {r} of {t} chapters open', 'wm.loading': 'Opening…', 'wm.failed': 'It could not be opened. Please try again.',
   'wm.open': 'World Map', 'wm.title': 'Twin Adventures World Map', 'wm.back': 'Back', 'wm.prev': 'Previous world', 'wm.next': 'Next world', 'wm.zoomIn': 'Zoom in', 'wm.zoomOut': 'Zoom out', 'wm.world': 'World {n}', 'wm.enter': 'Enter', 'wm.ready': 'Open', 'wm.done': 'Finished!', 'wm.locked': 'Locked', 'wm.here': 'You are here', 'wm.soon': 'Coming Soon', 'wm.soonLead': 'This world is still being built. Come back later!', 'wm.more': 'More Worlds Ahead', 'wm.moreLead': 'New islands are waiting beyond the golden clouds. More adventures will come!', 'wm.island': 'Paradise Island', 'wm.islandLocked': 'Beat the first boss to sail to Paradise Island.', 'wm.forestLocked': 'Finish the Paradise Island mission first. Then this world opens.', 'wm.kingdom': 'Stage {s} of {m}', 'wm.forest': 'Forest mission {m} of {n} · Guardian Saga {c} of {t}',
   'menu.world2Beta': 'Enter World 2 (Beta)',
-  'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',
+  'up.button': 'Update', 'up.found': 'New version! Tap here to update', 'up.version': 'Version {v}', 'up.checking': 'Checking…', 'up.loading': 'Loading the new version, please wait…', 'up.ready': 'Ready! The game opens again', 'up.latest': 'This is the newest version', 'up.offline': 'No internet. Connect to Wi-Fi and try again', 'up.failed': 'The update did not work. Please try again',
+  'menu.learn': 'Learning Academy', 'menu.lang': 'Choose the language', 'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',
   'menu.defaultName': 'Hero {n}', 'menu.preview': 'Hero picture',
 
   'pp.title': 'Parent Panel', 'pp.note': 'These settings are kept on this tablet; set each tablet separately.',

@@ -1,10 +1,11 @@
 // Hero select: two hero slots per tablet. Each slot picks Luna (fighter), Mimi (archer) or Coco (magician)
 // and a name. (The 3D hero select with 360° rotation replaces this in M3.)
 import { musicButton } from './music-button.js';
+import { pwa, updateNow } from '../systems/pwa.js';
 import { BUILD } from '../app/build.js';
 import { G, P } from '../app/game-state.js';
 import { esc, ri } from '../app/util.js';
-import { t } from '../i18n/index.js';
+import { t, setLang, getLang } from '../i18n/index.js';
 import { TOWN } from '../world/map.js';
 import { setArea, boatOpen, arrival } from '../world/areas.js';
 import { CHARACTERS, CHAR_IDS } from '../characters/character-data.js';
@@ -15,26 +16,52 @@ import { drawHero } from '../render-2d/canvas-renderer.js';
 import { spritesReady } from '../render-2d/sprites.js';
 import { openModal, closeModal } from './dialogs.js';
 import { onAct } from './actions.js';
-import { questHud } from './hud.js';
+import { hud, questHud } from './hud.js';
 import { net, startNet, familyCode, statusText, failedDialog } from '../net/session.js';
 import { isSleeping } from '../systems/bedtime.js';
 import { rendererKind, active } from '../render/renderer.js';
 import { viewForYaw } from '../render-3d/quality.js';
+import { WORLDS, canEnter } from '../world/world-registry.js';
+import { enterWorld3 } from '../world3-door.js';
+import { LANG_NAMES } from '../i18n/index.js';
 import './world-map.js';   // registers the World Map button
+
+// Update button: always here with the number of the version. When a new version is already loaded it becomes a large sign at the top.
+let upStep = null, upTimer = 0;
+const upText = () => (upStep ? t('up.' + upStep) : pwa.waiting ? t('up.found') : t('up.button'));
+const updateButton = () => `<button type="button" class="btn2 small upd" data-act="updateNow" ${['checking', 'loading', 'ready'].includes(upStep) ? 'aria-busy="true"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 9A8 8 0 0 0 5.3 7.200M4.5 15a8 8 0 0 0 14.2 1.800M5 3v4.500h4.500M19 21v-4.500h-4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span role="status">${esc(upText())}</span><small>${esc(t('up.version', { v: BUILD.version.split('-')[0] }))}</small></button>`;
+const updateSign = () => (pwa.waiting || upStep === 'loading' || upStep === 'ready' ? `<button type="button" class="go upsign" data-act="updateNow" ${upStep ? 'aria-busy="true"' : ''}>${esc(upText())}</button>` : '');
+export function showUpdate() {
+  const old = document.querySelector('.start .upd'); if (!old) return; old.outerHTML = updateButton(); document.querySelector('.upsign')?.remove(); document.querySelector('.start .stbar')?.insertAdjacentHTML('afterend', updateSign());
+}
 
 // Two-tablet choice: play alone, host (tablet A) or join (tablet B). Needs the family code from the Parent Panel.
 function netRow() {
   const code = familyCode(), role = net.role;
   const b = (r, key) => `<button type="button" class="${role === r ? 'on' : ''}" data-act="net" data-arg="${r}" aria-pressed="${role === r}" ${r !== 'solo' && !code ? 'disabled' : ''}>${esc(t(key))}</button>`;
-  return `<div class="netrow"><b>${esc(t('net.title'))}</b><div class="seg" role="group" aria-label="${esc(t('net.title'))}">${b('solo', 'net.solo')}${b('host', 'net.host')}${b('guest', 'net.join')}</div><div class="netst" id="netSt">${esc(statusText())}</div><p class="tip">${esc(t(code ? 'net.tip' : 'net.needCode'))}</p></div>`;
+  return `<div class="netrow"><div class="nethead"><b>${esc(t('net.title'))}</b><div class="tools">${updateButton()}${musicButton()}</div></div><div class="seg" role="group" aria-label="${esc(t('net.title'))}">${b('solo', 'net.solo')}${b('host', 'net.host')}${b('guest', 'net.join')}</div><div class="netst" id="netSt">${esc(statusText())}</div><p class="tip">${esc(t(code ? 'net.tip' : 'net.needCode'))}</p></div>`;
 }
+
+// The buttons of the start screen: big, one colour and one picture each, so a child who cannot read yet still finds the way.
+const ICON = {
+  start: '<path d="M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9z" fill="#fff"/><path d="M4.5 12.6l6.9 6.9M7.4 16.6l-3.6 3.6" fill="none" stroke="#ffe08a" stroke-width="2.6" stroke-linecap="round"/>',
+  map: '<path d="M3 6.2l6-2.4 6 2.4 6-2.4v14l-6 2.4-6-2.4-6 2.4z" fill="#fff"/><path d="M9 3.8v14M15 6.2v14" stroke="#8fdcbb" stroke-width="1.6"/><path d="M12 5.6a3.4 3.4 0 0 1 3.4 3.4c0 2.5-3.4 5.6-3.4 5.6S8.6 11.5 8.6 9A3.4 3.4 0 0 1 12 5.600z" fill="#ff6b4a"/><circle cx="12" cy="8.9" r="1.2" fill="#fff"/>',
+  learn: '<path d="M12 7.200C9.8 5.4 6.6 4.9 3 5.200v12.600c3.6-.3 6.8.2 9 2 2.2-1.8 5.4-2.3 9-2V5.200c-3.6-.3-6.8.2-9 2z" fill="#fff"/><path d="M12 7.200v12.6" stroke="#aebcff" stroke-width="1.6"/><path d="M17 1.500l.8 1.8 2 .2-1.5 1.3.5 1.9-1.8-1-1.8 1 .5-1.9-1.5-1.3 2-.2z" fill="#ffd34d"/>',
+  world: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 2.6 4 5.6 4 9s-1 6.4-4 9c-3-2.6-4-5.6-4-9s1-6.4 4-9z" fill="none" stroke="currentColor" stroke-width="2"/>',
+};
+const pic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const big = (act, i, kind, text, cls = '') => `<button type="button" class="go ${kind}${cls}" data-act="${act}" data-arg="${i}">${pic(kind)}<span>${esc(text)}</span></button>`;
+// 华文, Bahasa Melayu, English: always written in their own language, one tap, no parent PIN.
+const langRow = () => `<div class="langs" role="group" aria-label="${esc(t('menu.lang'))}">${pic('world')}${Object.entries({ ...LANG_NAMES, zh: '华文' }).map(([k, n]) => `<button type="button" lang="${k}" class="${getLang() === k ? 'on' : ''}" data-act="lang" data-arg="${k}" aria-pressed="${getLang() === k}">${esc(n)}</button>`).join('')}</div>`;
+const DESERT = WORLDS.find(w => w.id === 'desert') ?? WORLDS.find(w => w.places?.some(a => a.area === 'desert'));
 
 const charLabel = id => `${t('char.' + id)} · ${t('cls.' + CHARACTERS[id].cls)}`;
 
 export function openMenu() {
   G.playing = false; questHud();
-  const cards = G.store.players.map((p, i) => `<div class="pc"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><div class="row tight"><button type="button" class="btn" data-act="play" data-arg="${i}">${esc(t('menu.start'))}</button><button type="button" class="btn wm-open" data-act="worldMap" data-arg="${i}">${esc(t('wm.open'))}</button></div>${BUILD.betaDirectWorld2 === true ? `<button type="button" class="btn2 small" data-act="play-world2" data-arg="${i}">${esc(t('menu.world2Beta'))}</button>` : ''}</div>`).join('');
-  openModal(`<h2 class="big">${esc(t('app.title'))}</h2><p class="lead">${esc(t('menu.lead'))}</p><div class="pick">${cards}</div><div class="row tight">${musicButton()}</div>${netRow()}<p class="tip">${esc(t('menu.tip'))}</p>`);
+  const cards = G.store.players.map((p, i) => `<div class="pc ${p.char}"><canvas class="pv" data-pv="${i}" width="200" height="200" aria-label="${esc(charLabel(p.char))}"></canvas><div class="chname">${esc(charLabel(p.char))}</div><div class="chars" role="group" aria-label="${esc(t('menu.pickHero'))}">${CHAR_IDS.map(id => `<button type="button" class="ch${p.char === id ? ' on' : ''}" data-act="char" data-arg="${i},${id}" aria-pressed="${p.char === id}"><img src="assets/characters/2d/${id}-front.webp" alt=""><span>${esc(t('char.' + id))}</span></button>`).join('')}</div><input id="pn${i}" data-input="name" data-arg="${i}" value="${esc(p.name)}" maxlength="10" aria-label="${esc(t('menu.name'))}"><div class="sm">${esc(t('menu.stats', { lvl: p.lvl, gold: p.gold }))}</div><div class="goes">${big('play', i, 'start', t('menu.start'))}${big('worldMap', i, 'map', t('wm.open'), ' wm-open')}${canEnter(DESERT, p, 'desert') ? big('academy', i, 'learn', t('menu.learn')) : ''}</div>${BUILD.betaDirectWorld2 === true ? `<button type="button" class="btn2 small" data-act="play-world2" data-arg="${i}">${esc(t('menu.world2Beta'))}</button>` : ''}</div>`).join('');
+  openModal(`<div class="stbar"><h2 class="big">${esc(t('app.title'))}</h2>${langRow()}</div>${updateSign()}<p class="lead">${esc(t('menu.lead'))}</p><div class="pick">${cards}</div>${netRow()}<p class="tip">${esc(t('menu.tip'))}</p>`);
+  document.getElementById('modal').classList.add('start');
   drawPreviews(); wireTurning();
 }
 
@@ -43,7 +70,7 @@ export function openMenu() {
 const yaw = [0, 0];
 function drawPreview(cn) {
   const i = +cn.dataset.pv, c = cn.getContext('2d'), p = G.store.players[i], g = c.createRadialGradient(100, 110, 10, 100, 100, 140);
-  c.setTransform(1, 0, 0, 1, 0, 0); g.addColorStop(0, '#5a4a6a'); g.addColorStop(1, '#0c0907'); c.fillStyle = g; c.fillRect(0, 0, 200, 200);
+  c.setTransform(1, 0, 0, 1, 0, 0); g.addColorStop(0, '#e9f7ff'); g.addColorStop(1, '#5fb0e6'); c.fillStyle = g; c.fillRect(0, 0, 200, 200);
   if (rendererKind() === 'three' && active().renderPreview) {
     const temp = active().renderPreview(c, p.char, yaw[i]), loading = temp && active().status?.()[p.char] === 'loading';
     if (temp && !loading) { c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ffb0a0'; c.fillText(t('r3.temp'), 100, 194); }
@@ -86,6 +113,9 @@ export function play(i, targetArea = null) {
 }
 
 onAct('play', i => play(+i));
+onAct('updateNow', () => { if (['checking', 'loading', 'ready'].includes(upStep)) return; clearTimeout(upTimer); save(); updateNow(step => { upStep = step; showUpdate(); if (['latest', 'offline', 'failed'].includes(step)) upTimer = setTimeout(() => { upStep = null; showUpdate(); }, 5000); }); });
+onAct('academy', i => { if (canEnter(DESERT, G.store.players[+i], 'desert')) enterWorld3(+i, openMenu); });
+onAct('lang', l => { if (!LANG_NAMES[l]) return; G.store.settings.lang = l; save(); setLang(l); hud(); openMenu(); });
 onAct('play-world2', i => { if (BUILD.betaDirectWorld2 === true) play(+i, 'world2'); });
 onAct('net', role => { startNet(role); openMenu(); });
 onAct('char', arg => {

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.32.0-world3-ch10-beta.1 (2026-12-26)
+- New start screen: the painted World Map behind it, a switch for 华文, Bahasa Melayu and English (one tap, no PIN), and large
+  buttons for Start, World Map and Learning Academy for each child. The Academy opens at once, without the way over the map.
+- New: an update button with the number of the version. One tap looks for a new version, loads it and starts it. When a new version
+  has already arrived, a large sign shows it. A broken download changes nothing; saves are never touched.
+- World 3, Chapter 7: real ringgit instead of play money. RM1, RM5, RM10 and 5, 10, 20 and 50 sen in the lessons (the first two
+  pages also show the backs), on the stalls, on the square, in the basket and on the lanterns; also in the number hall of
+  Chapter 10. In front of a stall its money is shown large. Words, questions and answers are the same as before.
+- World 3: the six approved desert pieces. A scene of 15 seconds, "Good morning, desert", opens the story of Chapter 1 (it can be
+  skipped); Luna, Mimi and Coco jump for joy when a mission is done and after a right answer; Gungun the tumbleweed hops through
+  Chapters 1 and 2; a windmill turns in Chapter 2; the desert wind is heard in Chapters 1, 2, 5 and 9 and follows the music button.
+- Real sounds for a swing, a hit and a block, also in the battles of World 1, instead of beeps.
+- The pictures of the money are for the beta only, until the owner has sent his own photographs.
+- Unchanged: all saves, all questions, Worlds 1 and 2, the Guardian Saga, two-tablet play. A save opens in 2.31.0 and comes back.
+
 ## 2.31.0-world3-ch10-beta.1 (2026-12-25)
 - New: World 3, Chapter 9 Sunspire Pyramid, for testing. Four lessons with Luna: duty and self-discipline, care and working
   together, safety and warming up and, as an extra, a revision of the three languages. The three sigils open the pyramid. Its three

@@ -14,7 +14,7 @@ import { abilitiesOf, usable, abilityDamage, splashDamage, SPLASH_R, companionHe
 import { clsOf, specialOf, answerDamage, addPower, powerFull, POWER_MAX } from '../characters/classes.js';
 import { DEMON_CRITS } from '../world/stages.js';
 import { save } from '../systems/save-manager.js';
-import { beep, fanfare } from '../systems/audio.js';
+import { beep, sample, fanfare } from '../systems/audio.js';
 import { drawPortrait, battleHeroReady } from '../render/renderer.js';
 import { startAct, clearAct } from '../combat/battle-act.js';
 import { openModal, closeModal } from './dialogs.js';
@@ -69,10 +69,10 @@ const act = clip => battleHeroReady() ? startAct(P().char, clip) : 0;
 // Monster hits back (or the shield blocks). Returns true when the hero is knocked out.
 export function hurt(q, pre) {
   const p = P(), ub = !!G.foe?.ub;   // Rock Guardians and the Crystal Guardian can't be blocked
-  if (!q.crit && !ub && bs.shield && G.foe) { bs.shield = false; setMsg(t('battle.shieldBlock', { pre, ans: q.ans }), 'bad'); playFx('shield'); }
-  else if (!q.crit && !ub && Math.random() < block(p)) setMsg(t('battle.blocked', { pre, ans: q.ans }), 'bad');
+  if (!q.crit && !ub && bs.shield && G.foe) { bs.shield = false; setMsg(t('battle.shieldBlock', { pre, ans: q.ans }), 'bad'); playFx('shield'); sample('block', .05); }
+  else if (!q.crit && !ub && Math.random() < block(p)) { setMsg(t('battle.blocked', { pre, ans: q.ans }), 'bad'); sample('block', .05); }
   else {
-    p.hp = Math.max(0, p.hp - 1); act(p.hp <= 0 ? 'defeat' : 'hit'); setMsg(t('battle.hurt', { pre, ans: q.ans }), 'bad'); beep(140, .25, .05, 'sawtooth');
+    p.hp = Math.max(0, p.hp - 1); act(p.hp <= 0 ? 'defeat' : 'hit'); setMsg(t('battle.hurt', { pre, ans: q.ans }), 'bad'); if (!sample('hit', .05)) beep(140, .25, .05, 'sawtooth');
     document.querySelector('.card')?.classList.add('shake'); setTimeout(() => document.querySelector('.card')?.classList.remove('shake'), 400);
   }
   bhud(); hud();
@@ -112,7 +112,7 @@ function battleAns(ok, info = {}) {
     // companions join in
     let help = null;
     if (compOn()) { bs.rights++; help = companionHelp(p, bs.rights); d += help.plus; if (help.heal && p.hp < maxHp(p)) p.hp++; else if (help.heal) help.heal = 0; }
-    m.flash = .35; burst(m.rx, m.ry - (m.boss ? 60 : 22), 16, '#ffd27a', 150, .5, 3); beep(880, .1, .08);
+    m.flash = .35; burst(m.rx, m.ry - (m.boss ? 60 : 22), 16, '#ffd27a', 150, .5, 3); sample('swing'); if (!sample('hit', .16)) beep(880, .1, .08);
     const comboBefore = G.comboAt || 0, lands = act(armed ? 'special' : 'attack');
     strike(m, d);
     if (a && a.splash) {   // Multi Arrow and Crystal Explosion also hit monsters nearby

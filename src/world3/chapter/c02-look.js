@@ -1,6 +1,6 @@
 // How Chapter 2 looks: late afternoon in the dunes. Only for the eye; what blocks a hero is in c02.js.
 export const LOOK = Object.freeze({
-  horizon: 566, ground: 'w3-c02-ground', atlas: ['w3-c02-places', 'w3-c02-scenery'], people: 'w3-c01-people', guardian: 'w3-c02-batu', pet: 'w3-pet-desert-fox', tiny: 'w3-c01-small', more: ['w3-words'], theme: 'dusk', tall: /^(shelter|palm|arch|ruin|cave|rock3|pillar|torch|dune|column1)/,
+  horizon: 566, ground: 'w3-c02-ground', atlas: ['w3-c02-places', 'w3-c02-scenery'], people: 'w3-c01-people', guardian: 'w3-c02-batu', pet: 'w3-pet-desert-fox', tiny: 'w3-c01-small', more: ['w3-words', 'w3-windmill', 'w3-sails', 'w3-gungun'], mills: [[690, 1290, .62]], gunguns: [[700, 1785, 420], [1540, 1790, 300], [840, 900, 420]], theme: 'dusk', tall: /^(shelter|palm|arch|ruin|cave|rock3|pillar|torch|dune|column1)/,
   view: { x: 1010, bottom: 1290, w: 1390, hero: [1500, 930] },                                     // the picture in the Academy
   paths: [
     { w: 128, bury: .34, at: [[337, 1960], [337, 1760], [380, 1620], [520, 1520], [690, 1500], [900, 1490], [1110, 1470], [1240, 1380], [1270, 1230]] },
@@ -17,5 +17,5 @@ export const LOOK = Object.freeze({
     ['palm1', 118, 1426], ['palm3', 2300, 1486], ['cactus', 1395, 1016], ['cactus', 1880, 1766, .9], ['cactus', 230, 966, .86],
     ['rock3', 20, 700], ['rock3', 2420, 1080], ['rock3', 1500, 640, .8], ['duneB', 560, 706, .9], ['duneA', 1180, 690, .9], ['duneC', 260, 1170], ['duneB', 830, 1880, 1.1], ['duneA', 1700, 1880], ['rock2', 2370, 1870], ['drybush', 730, 1220], ['drybush', 1190, 900, .9], ['drybush', 440, 860], ['drybush', 1490, 1590, .9], ['drybush', 2050, 1560], ['drybush', 960, 1690], ['drybush', 130, 1130, .9], ['drybush', 1430, 1840], ['drybush', 2350, 1200, .9], ['aloe', 1000, 1290], ['aloe', 720, 1050], ['aloe', 2280, 1690], ['aloe', 60, 1640], ['aloe', 2010, 1330, .9], ['bush1', 180, 1440], ['bush1', 1420, 846, .8]
   ],
-  small: [['gecko', 'run', 760, 1300, 170], ['gecko', 'run', 1990, 1620, 120], ['lark', 'rest', 420, 1560, 0], ['lark', 'fly', 1040, 960, 260]]
+  small: [['gecko', 'run', 860, 1300, 110], ['gecko', 'run', 1990, 1620, 120], ['lark', 'rest', 420, 1560, 0], ['lark', 'fly', 1040, 960, 260]]
 });

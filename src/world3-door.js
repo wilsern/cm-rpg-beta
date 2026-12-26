@@ -23,6 +23,10 @@ const TUNES = { 'w03.c01': 'kingdom', 'w03.c02': 'dunes', 'w03.c03': 'oasis', 'w
 const home = s => s?.film != null || (s?.s?.id === 'w03.c10' && s.s.stage === 'clear');
 export const world3Music = () => (!inWorld3() ? null : world?.root.querySelector('.sheet') ? 'think' : world?.root.querySelector('.play') ? (home(world.screen?.state) ? 'theme' : TUNES[world.screen?.state?.s?.id] ?? 'kingdom') : 'theme');
 
+// The chapters under the open sky of the desert, where the wind is heard.
+const WINDY = ['w03.c01', 'w03.c02', 'w03.c05', 'w03.c09'];
+export const world3Wind = () => inWorld3() && !!world?.root.querySelector('.play') && WINDY.includes(world.screen?.state?.s?.id);
+
 export async function enterWorld3(i, leave) {
   if (bedtime.isSleeping() || inWorld3()) return false;
   opening = true; G.store.cur = i === 1 ? 1 : 0; G.playing = false; saves.save();

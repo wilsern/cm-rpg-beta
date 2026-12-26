@@ -1,0 +1,2 @@
+swing.opus, block.opus, hit.opus, desert-wind.opus: made for this game with Earshot 1.0.0 (free sound tool), no licence fee. Approved by the owner on 26 December 2026.
+(assets/sounds belongs to World 3 and is written by its copy tool; do not put files of the game there.)

@@ -1,7 +1,7 @@
 // How Chapter 7 looks: a night market under a big moon, a canal and a garden of lanterns. Only for the eye; what blocks a hero is in
 // c07.js. Whatever can shine (stalls, houses, garlands, lanterns) is drawn by c07-scene.js, because it changes.
 export const LOOK = Object.freeze({
-  horizon: 566, ground: 'w3-c07-ground', atlas: ['w3-c07-places', 'w3-c07-scenery'], people: 'w3-c07-people', guardian: 'w3-c07-dengdeng', pet: 'w3-pet-golden-scarab', tiny: 'w3-c01-small', more: ['w3-words'], theme: 'bazaar', warn: ['#ffd23e', '#a8620c'], tall: /^(palm|rack|stall|house|garland)/,
+  horizon: 566, ground: 'w3-c07-ground', atlas: ['w3-c07-places', 'w3-c07-scenery'], people: 'w3-c07-people', guardian: 'w3-c07-dengdeng', pet: 'w3-pet-golden-scarab', tiny: 'w3-c01-small', more: ['w3-words', 'w3-money'], theme: 'bazaar', warn: ['#ffd23e', '#a8620c'], tall: /^(palm|rack|stall|house|garland)/,
   view: { x: 480, bottom: 1590, w: 1440, hero: [1160, 1330] },                                      // the picture in the Academy
   paths: [
     { w: 132, at: [[-60, 1440], [120, 1430], [330, 1400], [560, 1420], [760, 1490]] }, { w: 150, at: [[100, 1000], [500, 990], [1000, 992], [1560, 996]] }, { w: 112, at: [[640, 1430], [650, 1250], [690, 1100], [690, 1000]] }, { w: 128, at: [[980, 1500], [980, 1380], [980, 1250]] },

@@ -23,10 +23,25 @@ export async function install() {
   try { const r = await e.userChoice; return r.outcome === 'accepted'; } catch (err) { return false; }
 }
 
+let applying = false;
 export function applyUpdate() {
-  if (!pwa.waiting) return;
+  if (!pwa.waiting || applying) return false; applying = true;
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-  pwa.waiting.postMessage('SKIP_WAITING');
+  pwa.waiting.postMessage('SKIP_WAITING'); return true;
+}
+
+// The update button of the start screen: one tap looks for a new version, loads it completely and starts it. Saves are not touched.
+// say(step): 'checking', 'loading', 'ready' (the game starts again now), 'latest', 'offline' or 'failed'. Never throws.
+export async function updateNow(say = () => {}) {
+  if (applying) return 'ready';
+  const done = step => { say(step); return step; }, start = () => { done('ready'); setTimeout(applyUpdate, 350); return 'ready'; };
+  if (pwa.waiting) return start();
+  const reg = pwa.reg; if (navigator.onLine === false) return done('offline'); if (!reg) return done('failed');
+  say('checking'); try { await reg.update(); } catch (e) { return done('offline'); }
+  const w = reg.installing; if (!w && !reg.waiting) return done('latest');
+  if (w) { say('loading'); const end = await new Promise(ok => { const look = () => { if (['installed', 'activating', 'activated', 'redundant'].includes(w.state)) ok(w.state); }; w.addEventListener('statechange', look); look(); }); if (end === 'redundant') return done('failed'); }
+  if (reg.waiting && navigator.serviceWorker.controller) { pwa.waiting = reg.waiting; return start(); }
+  return done('latest');   // the very first installation: this page already is the new version
 }
 
 // True when this build's cache holds the game, so it can start without a connection.

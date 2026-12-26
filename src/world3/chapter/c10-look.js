@@ -3,7 +3,7 @@
 import { across, back } from './walls.js';
 const Y = [1880, 1440, 1040], X = [780, 1620];
 export const LOOK = Object.freeze({
-  horizon: 566, ground: 'w3-c10-ground', atlas: ['w3-c10-places', 'w3-c10-scenery'], people: 'w3-c01-people', guardian: 'w3-c10-yaoyao', pet: 'w3-pet-golden-scarab', tiny: 'w3-c01-small', more: ['w3-words', 'w3-c10-friends'], theme: 'temple', warn: ['#ffd23e', '#a8620c'], tall: /^(palm|col|gate|sun0|sun1|sign|board|frame)/,
+  horizon: 566, ground: 'w3-c10-ground', atlas: ['w3-c10-places', 'w3-c10-scenery'], people: 'w3-c01-people', guardian: 'w3-c10-yaoyao', pet: 'w3-pet-golden-scarab', tiny: 'w3-c01-small', more: ['w3-words', 'w3-money', 'w3-c10-friends'], theme: 'temple', warn: ['#ffd23e', '#a8620c'], tall: /^(palm|col|gate|sun0|sun1|sign|board|frame)/,
   view: { x: 480, bottom: 2160, w: 1440, hero: [1200, 2040] },
   floors: [[60, 1046, 440, 1050], [60, 1456, 2340, 1872], [462, 1056, 1938, 1430], [60, 610, 2340, 1030]],
   inlay: [

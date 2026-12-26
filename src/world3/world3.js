@@ -17,6 +17,6 @@ export function openWorld3({ mount, port, data, where, sounds = {}, sync = null,
   const lack = missing(port); if (lack.length) throw new Error('World 3 needs: ' + lack.join(', '));
   const chapters = data.chapters.filter(c => MAPS[c.id]).map(c => ({ ...c, ...MAPS[c.id], cards: data.order.filter(id => id.startsWith(c.id + '.')) }));
   const x = createFrame({ mount, port, data: { ...data, chapters }, art: createArt(where), sounds, sync, shield, ...(now ? { now } : {}), ...(newId ? { newId } : {}), ...(rand ? { rand } : {}), onClose });
-  { const s = where(data.drafts?.length ? 'w3-things' : 'w3-words'); if (s?.meta) supply({ things: { ...s.meta, src: s.src }, strokeData: data.strokes }); }   // the pictures of the lessons; w3-words: only those of the approved chapters
+  { const s = where(data.drafts?.length ? 'w3-things' : 'w3-words'); if (s?.meta) supply({ things: { ...s.meta, src: s.src }, strokeData: data.strokes }); const m = where('w3-money'); supply({ money: m?.meta ? { ...m.meta, src: m.src } : null }); }   // the pictures of the lessons; w3-words: only those of the approved chapters
   x.root.style.setProperty('--hall', `url("${new URL(where('w3-c01-hall').src, document.baseURI).href}")`); x.show(academy(x)); return x;
 }
