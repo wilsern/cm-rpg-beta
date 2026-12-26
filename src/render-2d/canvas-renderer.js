@@ -11,7 +11,7 @@ import { compColor } from '../combat/abilities.js';
 import { W, H, TOWN, FIRE, SHOP, LAIR, OBEL, FOR, PATHS, rnd, pk, inTown, onPath, trees, stakes, menhirs, torches } from '../world/map.js';
 import { RAR_COLORS } from '../combat/loot.js';
 import { stageNeed } from '../combat/combat-rules.js';
-import { SPRITES, spritesReady, loadSprites } from './sprites.js';
+import { SPRITES, spritesReady, loadSprites, dressed } from './sprites.js';
 import { drawWorld2 } from './world2-2d.js';
 import { drawHeroFrame } from './hero-animation.js';
 
@@ -25,7 +25,7 @@ export const HERO_H = 96;   // drawn height of a hero sprite in world units (ear
 export function drawHero(c,x,y,p,walk,face,s=1,dir='front',act=null){
   if(!spritesReady(p.char)) return drawHeroV1(c,x,y,p,walk,face,s);
   const v=dir==='side'?(face>0?'sideR':'sideL'):dir;
-  const img=SPRITES[p.char][v];
+  const img=SPRITES[dressed(p.char,p.wear)][v];
   const ph=walk*11,bob=walk?Math.abs(Math.sin(ph))*3.5:Math.sin(G.T*2.2)*.8,sq=walk?1-Math.abs(Math.cos(ph))*.035:1;
   const h=HERO_H*s,w=img.width/img.height*h;
   c.save();c.translate(x,y);
@@ -33,7 +33,7 @@ export function drawHero(c,x,y,p,walk,face,s=1,dir='front',act=null){
   const wpn=p.eq&&p.eq.weapon;
   const wl=wpn?Math.max(1,wpn.lv|0):1;   // M4: an upgraded weapon glows brighter with each level
   if(wpn&&(wpn.r>0||wl>1)){c.globalCompositeOperation='lighter';const a=Math.min(255,0x55+(wl-1)*0x22).toString(16).padStart(2,'0');ell(c,0,-1,(26+wl*2)*s,(8+wl)*s,(wl>1?'#ffb040':RAR_COLORS[wpn.r])+a);c.globalCompositeOperation='source-over'}
-  if(act&&drawHeroFrame(c,{char:p.char,dir,face,hp:1,move:!!walk,motion:act.motion||null},0,2*s,h,G.T)){c.restore();return}
+  if(act&&drawHeroFrame(c,{char:p.char,wear:p.wear,dir,face,hp:1,move:!!walk,motion:act.motion||null},0,2*s,h,G.T)){c.restore();return}
   const mirror=(dir==='front45'||dir==='back45')&&face<0;
   c.translate(0,-bob*s);c.scale(mirror?-1:1,sq);
   c.drawImage(img,-w/2,-h+2*s,w,h);
@@ -162,7 +162,7 @@ export function draw(){if(G.area==='world2')return drawWorld2(ctx,cw,ch,dpr,scal
   for(const m of G.mons)if(inV(m.rx,m.ry,200))ents.push([m.ry,()=>{if(m.boss){c.globalCompositeOperation='lighter';ell(c,m.rx,m.ry,60+Math.sin(G.T*4)*6,22,'rgba(255,60,20,.25)');c.globalCompositeOperation='source-over'}drawMon(c,m,m.rx,m.ry,m.boss?2.2:1)}]);
   if(G.playing)for(const f of followers)if(inV(f.x,f.y))ents.push([f.y,()=>drawHero(c,f.x,f.y,{char:f.c,color:compColor(f.c)},f.walk,f.face,1,f.dir)]);   // companions (step I3)
   if(G.playing)ents.push([G.hero.y,()=>{c.globalAlpha=G.hero.inv>0&&Math.floor(G.T*10)%2?.55:1;drawHero(c,G.hero.x,G.hero.y-(G.hero.jz||0),p,G.hero.walk,G.hero.face,1,G.hero.dir||'front');c.globalAlpha=1}]);
-  const pt=partnerShown();if(pt&&inV(pt.rx,pt.ry)){ents.push([pt.ry,()=>drawHero(c,pt.rx,pt.ry,{char:pt.ch,color:pt.c},pt.walk,pt.f,1,pt.d)]);if(pt.pt)ents.push([pt.ry-1,()=>drawPet(c,pt.rx-38*pt.f,pt.ry-6,G.T+1.3,1)])}
+  const pt=partnerShown();if(pt&&inV(pt.rx,pt.ry)){ents.push([pt.ry,()=>drawHero(c,pt.rx,pt.ry,{char:pt.ch,wear:pt.wr,color:pt.c},pt.walk,pt.f,1,pt.d)]);if(pt.pt)ents.push([pt.ry-1,()=>drawPet(c,pt.rx-38*pt.f,pt.ry-6,G.T+1.3,1)])}
   ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
   // lighting
   const fl=Math.sin(G.T*9)*12+Math.sin(G.T*23)*6,lights=[[FIRE.x,FIRE.y-10,330+fl],...torches.map(t=>[t.x,t.y-40,170+fl*.5])];if(G.playing)lights.push([G.hero.x,G.hero.y-30,330]);if(pt)lights.push([pt.rx,pt.ry-30,260]);

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.33.0-world3-ch10-beta.1 (2026-12-26)
+- New: the desert clothes the owner has approved. Luna can be the Solar Knight, Mimi the Desert Ranger and Coco the Sun Sorceress.
+  One tap on the round shirt beside the hero on the start screen changes them, for each child alone. The heroes wear them in
+  World 1, on the island, in World 2, in the Guardian Saga and in World 3: standing, running, fighting, using every skill, resting
+  and jumping for joy. The other tablet sees them too. In lessons the teachers keep their teacher clothes, and in 3D the heroes
+  keep their usual ones. In the beta the clothes are free for testing.
+- New: Luna, Mimi and Coco speak with their own cartoon voices, in all three languages and without internet: when a hero is chosen,
+  when a lesson begins, after a right answer, when something is explained again, at the start of an adventure and when a mission is
+  done. The voices were made from descriptions with a free program; no real person was recorded or copied.
+- New: Mimi reads the Malay lessons with her own voice. They can be heard on a tablet without a Malay voice. Lines with single
+  letters and syllables wait until the owner has heard them; until then they are read by the tablet as before.
+- The music gets softer while a hero speaks. A recording that is stopped halfway is played again next time.
+- Unchanged: all saves, questions, rewards and rules, and the live game. A save opens in 2.32.0, where the
+  heroes wear their usual clothes, and comes back with the chosen ones.
+
 ## 2.32.0-world3-ch10-beta.1 (2026-12-26)
 - New start screen: the painted World Map behind it, a switch for 华文, Bahasa Melayu and English (one tap, no PIN), and large
   buttons for Start, World Map and Learning Academy for each child. The Academy opens at once, without the way over the map.

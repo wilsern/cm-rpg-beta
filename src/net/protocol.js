@@ -4,6 +4,7 @@ import {cleanW3Message} from '../world3/net/wire.js';
 // Every message from the other tablet goes through clean() before use: unknown types and bad fields are dropped.
 import { clamp } from '../app/util.js';
 import { FW, FH } from '../world/map.js';
+import { cleanWear } from '../characters/outfits.js';
 const W = 2400, H = 1600;   // big enough for both areas (heroes); monsters use the forest size
 
 export const PROTO = 3;   // 2 = M4: demon king's critical count, pet and round in poses, combo message
@@ -43,7 +44,7 @@ export function cleanPose(h) {
   return {
     x: num(h.x, 0, h.a==='world2'?2600:W), y: num(h.y, 0, h.a==='world2'?1800:H), f: h.f < 0 ? -1 : 1, d: DIRS.includes(h.d) ? h.d : 'front', w: !!h.w,
     b: id(h.b), n: str(h.n, 12) || '?', c: /^#[0-9a-f]{6}$/i.test(h.c) ? h.c : '#888888',
-    ch: CHARS.includes(h.ch) ? h.ch : 'luna', l: int(h.l, 1, 99), s: int(h.s, 1, 99), p: !!h.p, pt: !!h.pt, r: int(h.r, 1, 99),
+    ch: CHARS.includes(h.ch) ? h.ch : 'luna', wr: cleanWear(h.wr), l: int(h.l, 1, 99), s: int(h.s, 1, 99), p: !!h.p, pt: !!h.pt, r: int(h.r, 1, 99),
     a: ['island','world2'].includes(h.a) ? h.a : 'forest', roomTrial: h.a==='world2'&&h.p===true?cleanRoomTrial(h.roomTrial):null, guardianLife: Number.isInteger(h.guardianLife)&&h.guardianLife>=1&&h.guardianLife<=5?h.guardianLife:null, guardianShield: Number.isInteger(h.guardianShield)&&h.guardianShield>=0&&h.guardianShield<=2?h.guardianShield:null, guardianId: id(h.guardianId), guardianHP: Number.isInteger(h.guardianHP)&&h.guardianHP>=0&&h.guardianHP<=100?h.guardianHP:null, guardianPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.guardianPet)?h.guardianPet:null, guardian: Number.isInteger(h.guardian)&&h.guardian>=0&&h.guardian<=5?h.guardian:null, comboPet: ['leaf','aqua','flame','frost','griffin','unicorn'].includes(h.comboPet)?h.comboPet:null, rescue: h.rescue===true, gate: h.gate===true, race: Number.isInteger(h.race)&&h.race>=0&&h.race<=5?h.race:null   // island step I1: which area the hero is in
   };
 }

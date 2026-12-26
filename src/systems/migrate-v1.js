@@ -9,6 +9,7 @@ import { validCode } from '../net/protocol.js';
 import { cleanCards, petReady, PET_ID, cleanSanctuary } from './cards.js';
 import { STAGE_COUNT } from '../world/stages.js';
 import { POWER_MAX } from '../characters/classes.js';
+import { cleanWear } from '../characters/outfits.js';
 import { WEAPON_MAX } from '../combat/weapons.js';
 
 import { cleanIsl } from '../world/mission.js';
@@ -67,6 +68,7 @@ export function fix(d) {
     n.bag = Array.isArray(n.bag) ? n.bag.map(fixItem).filter(Boolean).slice(0, 12) : [];
     if (!COLORS.includes(n.color)) n.color = COLORS[i];
     if (!hadChar) { n.char = defaultChar(i); n.color = CHARACTERS[n.char].color; }   // V1 heroes get Luna / Mimi
+    n.wear = cleanWear(n.wear);   // the clothes; older saves have none
     for (const k of ['lvl', 'stage']) n[k] = Math.max(1, n[k] | 0);
     for (const k of ['xp', 'gold', 'potions', 'kills', 'bosses', 'skills', 'streak']) n[k] = Math.max(0, n[k] | 0);
     n.hp = Math.max(0, n.hp | 0); n.seal = !!n.seal;

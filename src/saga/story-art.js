@@ -3,6 +3,7 @@
 import {backdrop,storyActors} from './art.js';
 import {drawHeroMotion} from './motion-art.js';
 import {merchants} from './economy.js';
+import {P} from '../app/game-state.js';
 import {friendSpots} from './realm-map.js';
 const W=1280,H=720,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
 // Where the camera looks and how close it is. The boss needs more room than two small friends.
@@ -36,7 +37,7 @@ export function drawStory(c,s,scene,t){
   const lit=scene.kind==='camp'?scene.camp+1:0;
   for(let j=0;j<3;j++){const q=-Math.PI/2+(j-1)*.62,px=a.x+10+Math.cos(q)*92,py=a.y-92+Math.sin(q)*50+Math.sin(t*2+j)*4;list.push({y:a.y+60+j,draw:()=>{c.save();c.globalAlpha=(j<lit?1:.34)*ease((t-.5-j*.25)/.6);if(j<lit){const g=c.createRadialGradient(px,py,2,px,py,38);g.addColorStop(0,light+'b0');g.addColorStop(1,light+'00');c.fillStyle=g;c.fillRect(px-40,py-40,80,80);}art.charm(px,py,16);c.restore();}});}
  }
- list.push({y:hero.y,draw:()=>drawHeroMotion(c,hero,t)});list.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());c.restore();
+ list.push({y:hero.y,draw:()=>drawHeroMotion(c,hero,t,P()?.wear)});list.sort((a,b)=>a.y-b.y).forEach(a=>a.draw());c.restore();
  // Light: dusk while a guardian is sad, sunrise when it is free.
  c.save();
  if(won){c.globalCompositeOperation='screen';for(let j=0;j<9;j++){const a=-1.15+j*.29+Math.sin(t*.25+j)*.03;c.globalAlpha=.1+.06*Math.sin(t*1.3+j);c.fillStyle='#ffe9a8';c.beginPath();c.moveTo(W*.56,-60);c.lineTo(W*.56+Math.sin(a-.07)*1100,Math.cos(a-.07)*1100);c.lineTo(W*.56+Math.sin(a+.07)*1100,Math.cos(a+.07)*1100);c.closePath();c.fill();}c.globalCompositeOperation='source-over';c.globalAlpha=1;}

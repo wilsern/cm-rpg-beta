@@ -374,7 +374,7 @@ export function drawIsland(c, cw, ch, dpr, scale) {
   if (G.playing && p.pet) { petFollow(G.hero.x, G.hero.y, G.hero.face); ents.push([PET.y, () => drawPet(c, PET.x, PET.y, G.T, 1)]); }
   if (G.playing) ents.push([G.hero.y, () => { drawHero(c, G.hero.x, G.hero.y - (G.hero.jz || 0), p, G.hero.walk, G.hero.face, 1, G.hero.dir || 'front'); }]);
   const pt = partnerHere();
-  if (pt && inV(pt.rx, pt.ry)) { ents.push([pt.ry, () => drawHero(c, pt.rx, pt.ry, { char: pt.ch, color: pt.c }, pt.walk, pt.f, 1, pt.d)]); if (pt.pt) ents.push([pt.ry - 1, () => drawPet(c, pt.rx - 38 * pt.f, pt.ry - 6, G.T + 1.3, 1)]); }
+  if (pt && inV(pt.rx, pt.ry)) { ents.push([pt.ry, () => drawHero(c, pt.rx, pt.ry, { char: pt.ch, wear: pt.wr, color: pt.c }, pt.walk, pt.f, 1, pt.d)]); if (pt.pt) ents.push([pt.ry - 1, () => drawPet(c, pt.rx - 38 * pt.f, pt.ry - 6, G.T + 1.3, 1)]); }
   ents.sort((a, b) => a[0] - b[0]).forEach(e => e[1]());
   // warm daylight, a little dimmer with the darker brightness settings
   const dim = { dark: .22, mid: .1, bright: 0 }[G.store.settings.bright] ?? .1;

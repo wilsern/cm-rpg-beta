@@ -23,7 +23,7 @@ const remote=()=>connected()?net.partner.roomTrial:null;
 const same=q=>remote()?.id===q.token;
 const valid=q=>run===q&&baseValid()&&P()===q.player&&net.role===q.role&&document.getElementById('roomTrialWire')?.dataset.token===q.token;
 const clearTimer=()=>{if(timer)clearInterval(timer);timer=0;};
-function peerArt(){const pt=net.partner;return pt?{char:pt.ch,color:pt.c,eq:{}}:null;}
+function peerArt(){const pt=net.partner;return pt?{char:pt.ch,wear:pt.wr,color:pt.c,eq:{}}:null;}
 function mark(q){return `<div id="roomTrialWire" hidden data-token="${esc(q.token)}" data-step="${q.step}" data-pick="${q.pending??''}" data-claimed="${q.claimed===true}"></div>`;}
 export function openTwinRoom(){
  clearTimer();run=null;

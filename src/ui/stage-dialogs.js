@@ -33,8 +33,8 @@ export function victory() {
     const s = (now - start) / 1000; const g = c.createRadialGradient(260, 170, 20, 260, 150, 300); g.addColorStop(0, '#5a4a2a'); g.addColorStop(1, '#0c0907');
     c.fillStyle = g; c.fillRect(0, 0, 520, 260);
     G.T = G.T || 0;
-    drawHero(c, 190, 240, { char: p.char, color: p.color }, 0, 1, 1.9, 'front');
-    drawHero(c, 330, 240, { char: other.char || 'mimi', color: other.color }, 0, -1, 1.9, 'front');
+    drawHero(c, 190, 240, { char: p.char, wear: p.wear, color: p.color }, 0, 1, 1.9, 'front');
+    drawHero(c, 330, 240, { char: other.char || 'mimi', wear: other.wear, color: other.color }, 0, -1, 1.9, 'front');
     for (const b of bits) { const y = (b.y + b.v * s) % 300 - 20; c.save(); c.translate(b.x + Math.sin(s * 2 + b.r) * 10, y); c.rotate(s * 3 + b.r); c.fillStyle = b.c; c.fillRect(-4, -2, 8, 4); c.restore(); }
     requestAnimationFrame(tick);
   };

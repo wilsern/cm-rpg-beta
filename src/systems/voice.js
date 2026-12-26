@@ -5,8 +5,10 @@
 const FALLBACK = { 'ms-MY': ['ms'], 'zh-CN': ['zh'], 'en-US': ['en'] };
 let voices = [], since = -1e9;
 export const speech = { changed: null };   // the music listens here and gets soft while the game reads
+// A recorded voice (hero-voice.js, World 3) says when it begins and ends: the music gets soft for it as well.
+let clip = -1e9; export function recorded(on) { clip = on ? performance.now() : -1e9; speech.changed?.(); }
 // Some tablets never report the end of a sentence, so 40 seconds is the limit.
-export const speaking = () => { try { return speechSynthesis.speaking && performance.now() - since < 40000; } catch (e) { return false; } };
+export const speaking = () => { if (performance.now() - clip < 40000) return true; try { return speechSynthesis.speaking && performance.now() - since < 40000; } catch (e) { return false; } };
 function refresh() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
 try { refresh(); speechSynthesis.addEventListener?.('voiceschanged', refresh); } catch (e) { /* no speech */ }
 

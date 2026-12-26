@@ -39,12 +39,16 @@ worlds.
 | World 3, 6 Scarab Labyrinth | ordered by the owner, 25 Dec 2026; passed with the beta | 2.29.0-world3-ch6-beta.2 | passed by the owner, 25 Dec 2026 | 2.20.0, 25 Dec 2026 |
 | World 3, 7 Moonlight Bazaar | ordered by the owner, 25 Dec 2026; passed with the beta | 2.30.0-world3-ch8-beta.3 | passed by the owner, 25 Dec 2026 | 2.21.0, 25 Dec 2026 |
 | World 3, 8 Starlight Observatory | ordered by the owner, 25 Dec 2026; passed with the beta | 2.30.0-world3-ch8-beta.3 | passed by the owner, 25 Dec 2026 | 2.21.0, 25 Dec 2026 |
-| World 3, 9 Sunspire Pyramid | approved 25 Dec 2026 | 2.32.0-world3-ch10-beta.1 | – | – |
-| World 3, 10 Temple of the Golden Sun | approved 25 Dec 2026 | 2.32.0-world3-ch10-beta.1 | – | – |
+| World 3, 9 Sunspire Pyramid | approved 25 Dec 2026 | 2.33.0-world3-ch10-beta.1 | – | – |
+| World 3, 10 Temple of the Golden Sun | approved 25 Dec 2026 | 2.33.0-world3-ch10-beta.1 | – | – |
 
 **Beside the chapters, in the beta since 2.32.0-world3-ch10-beta.1 (owner's orders of 26 December 2026), live only after his word:** the
 new start screen with three languages and large buttons, the update button, real ringgit in Chapter 7 (first his own photographs), the six
 approved desert pieces. The orchestral Main Theme is live since 2.21.1, 26 December 2026.
+
+**In the beta since 2.33.0-world3-ch10-beta.1 (owner's approval of 26 December 2026), live only after his word:** the desert clothes of
+Luna, Mimi and Coco, the heroes' own voices (Luna voice 2, Mimi voice 2, Coco voice 1) and Mimi reading the Malay lessons. How the
+children get the clothes in the live game is still his decision; in the beta they are free.
 
 **World 3 is open from the start** (owner's decision, 25 December 2026): neither World 2 nor the Guardian Saga is needed, in the live
 game (2.18.1) and in the beta. Inside World 3 the chapters follow each other, and three lessons open the story of each.

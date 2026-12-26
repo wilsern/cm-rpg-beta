@@ -117,7 +117,7 @@ export function drawWorld2(ctx,cw,ch,dpr,scale){
   labels.push(()=>label(ctx,p.name,h.x,h.y-103,'#fff0c0',16));
  }
  const pt=G.partner&&G.partner.p&&G.partner.a==='world2'&&performance.now()-G.partner.at<3000?G.partner:null;
- if(pt&&visible(pt.rx,pt.ry)){add(pt.ry,()=>drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front',{}));labels.push(()=>label(ctx,pt.n,pt.rx,pt.ry-103,'#c9e9ff',15));}
+ if(pt&&visible(pt.rx,pt.ry)){add(pt.ry,()=>drawHero(ctx,pt.rx,pt.ry,{char:pt.ch,wear:pt.wr,color:pt.c,eq:{}},pt.walk||0,pt.f||1,1,pt.d||'front',{}));labels.push(()=>label(ctx,pt.n,pt.rx,pt.ry-103,'#c9e9ff',15));}
  ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.draw();if(G.w2Strike)strike(ctx,G.w2Strike);
  for(const q of G.parts){if(!visible(q.x,q.y))continue;ctx.globalAlpha=Math.max(0,1-q.t/q.l);ctx.fillStyle=q.c;ctx.fillRect(q.x,q.y,q.s,q.s);}
  ctx.globalAlpha=1;for(const l of labels)l();

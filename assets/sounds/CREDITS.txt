@@ -1,2 +1,3 @@
 Piper (cori, British English), public domain, AI voice "cori" of Piper, trained on public-domain recordings
 Chen Wang, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn
+Voices of Luna, Mimi and Coco: made for this game with VoxCPM2 (OpenBMB, Apache-2.0) from descriptions; no real person was recorded or copied

@@ -14,4 +14,5 @@ export function pose(c, s, who, anim, i, x, y, k = 1, left = false) {
 }
 // A hero jumps for joy: ten pictures in a row, 160 x 184 px, the feet 16 px above the lower edge, as large as in the pictures of the game.
 const STAND = { luna: 128, mimi: 115, coco: 121 };
+export const cheerOf = (char, wear) => `w3-cheer-${char}${wear ? '-' + wear : ''}`;   // in the clothes the hero wears
 export function cheerful(c, img, char, x, y, height, i) { const k = height / STAND[char], n = ((Math.floor(i) % 10) + 10) % 10; c.drawImage(img, n * 160, 0, 160, 184, x - 80 * k, y - 168 * k, 160 * k, 184 * k); }

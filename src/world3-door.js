@@ -11,6 +11,7 @@ import * as i18n from './i18n/index.js';
 import * as bedtime from './systems/bedtime.js';
 import * as session from './net/session.js';
 import * as art from './render-2d/hero-animation.js';
+import * as clothes from './characters/outfits.js';
 import { openModal } from './ui/dialogs.js';
 import { w3Wire } from './world3/net/wire.js';
 import { fromGame } from './world3/port.js';
@@ -32,9 +33,9 @@ export async function enterWorld3(i, leave) {
   opening = true; G.store.cur = i === 1 ? 1 : 0; G.playing = false; saves.save();
   openModal(`<div id="world3Cover" class="sleep"><p class="lead">${i18n.t('wm.loading')}</p></div>`);
   try {
-    const [{ openWorld3 }, { default: data }, { default: sheets }, { default: sounds }] = await Promise.all([import('./world3/world3.js'), import('./world3/data.js'), import('./world3/sheets.js'), import('./world3/sounds.js'), art.loadHeroAnimations([P().char])]);
+    const [{ openWorld3 }, { default: data }, { default: sheets }, { default: sounds }] = await Promise.all([import('./world3/world3.js'), import('./world3/data.js'), import('./world3/sheets.js'), import('./world3/sounds.js'), art.loadHeroAnimations([clothes.lookOf(P().char, P().wear)])]);
     opening = false; if (bedtime.isSleeping()) return false;
-    const port = fromGame({ state, saves, hud, audio, voice, i18n, bedtime, session, art, wire: w3Wire });
+    const port = fromGame({ state, saves, hud, audio, voice, i18n, bedtime, session, art, clothes, wire: w3Wire });
     world = openWorld3({ mount: document.body, shield: true, port, data, where: n => ({ src: `assets/world3/${n}.webp`, meta: sheets[n] }), sounds: { list: sounds, base: 'assets/sounds/' }, onClose: () => { world = null; w3Wire.receive = null; if (!bedtime.isSleeping()) leave(); } });
     return true;
   } catch (e) { opening = false; world = null; hud.toast(i18n.t('wm.failed')); leave(); return false; }

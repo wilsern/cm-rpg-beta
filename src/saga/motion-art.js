@@ -2,7 +2,7 @@
 // slices, weighted torso motion and class-specific anticipation/release/recovery
 // keep character identity while using no extra large sprite downloads.
 import {drawImportedHero} from '../render-2d/hero-animation.js';
-import {SPRITES} from '../render-2d/sprites.js';
+import {SPRITES,dressed} from '../render-2d/sprites.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const tau=Math.PI*2;
 const oval=(c,x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);c.fill();};
@@ -20,12 +20,13 @@ export function motionPose(h,time){
  bob=k===3?14*Math.sin(Math.PI*p):4*Math.sin(Math.PI*p);stretch=k===3?1+.1*Math.sin(Math.PI*p):1+.06*thrust;lift=(k===2&&style!=='coco'?8:3)*Math.sin(Math.PI*p);}
  return {foot,lean,bob,stretch,dx:(dir.x||0)*thrust*20,dy:(dir.y||0)*thrust*10-lift,walk,phase,p,thrust};
 }
-export function drawHeroMotion(c,h,time){
- const pose=motionPose(h,time),a=h.motion,dir=h.dir,mirror=(dir==='front45'||dir==='back45')&&h.face<0,img=SPRITES[h.char]?.[dir==='side'?(h.face<0?'sideL':'sideR'):dir]||SPRITES[h.char]?.front;
+// wear: the clothes (characters/outfits.js); the simulation knows nothing about them.
+export function drawHeroMotion(c,h,time,wear=''){
+ const pose=motionPose(h,time),a=h.motion,dir=h.dir,mirror=(dir==='front45'||dir==='back45')&&h.face<0,img=SPRITES[dressed(h.char,wear)]?.[dir==='side'?(h.face<0?'sideL':'sideR'):dir]||SPRITES[h.char]?.front;
  oval(c,h.x,h.y+4,32-pose.bob*.25,10,'#02090d77');
  if(pose.walk){for(let i=0;i<2;i++){const phase=(pose.phase+i*Math.PI)%(tau),alpha=Math.max(0,Math.sin(phase));if(alpha>.2)oval(c,h.x+(i?13:-13)-h.aim.x*12,h.y+4-h.aim.y*12,4+alpha*4,2,'#e9e6cd'+Math.floor(alpha*95).toString(16).padStart(2,'0'));}}
  if(a&&a.kind===3){c.save();c.globalAlpha=.35+.25*Math.sin(pose.p*Math.PI);stroke(c,h.char==='coco'?'#b8c0ff':h.char==='mimi'?'#c7f3aa':'#ffe0a0',3);for(let i=0;i<2;i++){c.beginPath();c.ellipse(h.x,h.y,45+i*13,17+i*5,0,time*3+i,time*3+i+4.6);c.stroke();}c.restore();}
- const imported=drawImportedHero(c,h,time);
+ const imported=drawImportedHero(c,wear?{...h,wear}:h,time);
  if(!imported){
  c.save();c.translate(h.x+pose.dx,h.y+pose.dy-pose.bob);c.rotate(pose.lean);c.scale(mirror?-1:1,pose.stretch);
  if(h.inv>0)c.globalAlpha=.76+Math.abs(Math.sin(time*14))*.24;
