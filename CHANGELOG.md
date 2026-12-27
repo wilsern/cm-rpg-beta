@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.36.0-world3-ch10-beta.1 (2026-12-27)
+- The last 70 lines of the lessons, approved by the owner on 27 December 2026: Coco's lines with English letters, Luna's lines with
+  pinyin, and the words in three languages, where Luna reads the sentence, Mimi the Malay word and Coco the English one. Every
+  sentence of every World 3 lesson is now read by its own teacher.
+- Unchanged: all saves, questions, rewards and rules.
+
 ## 2.35.0-world3-ch10-beta.1 (2026-12-27)
 - Luna reads the lessons in 华文 with her own voice: 数学, 华文, 世界与我, 体育 and 道德教育 in Chapters 1 to 10. Together with Mimi
   and Coco all lessons of World 3 now have the voice of their teacher, without internet and without a voice on the tablet.
