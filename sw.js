@@ -7,9 +7,30 @@ importScripts('build-info.js?world3ch1.1', 'precache-list.js');
 // Keep this prefix outside the live worker’s cm-rpg-* deletion filter.
 const CACHE = 'cm-beta-rpg-' + self.CM_BUILD.version;
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(self.CM_PRECACHE.map(u => new Request(u, { cache: 'reload' })))));
-});
+// An update loads only the files that changed. Every file in precache-list.js has a checksum: a file that an older version already
+// keeps on this tablet is taken over when its checksum is still right, everything else is loaded. Nothing with a wrong checksum is
+// ever stored, so a version never gets a mixture of old and new files. If one file cannot be loaded, the old version simply goes on;
+// the next try keeps what has already arrived.
+const PREFIX = CACHE.slice(0, -self.CM_BUILD.version.length), TOGETHER = 16;
+const sumOf = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()), 0, 6)].map(x => x.toString(16).padStart(2, '0')).join('');
+const load = async (u, sum) => {
+  const right = async r => { if (!r.ok) throw new Error(u + ' ' + r.status); return (await sumOf(r)) === sum ? r : null; };
+  const r = await right(await fetch(new Request(u, { cache: 'reload' }))) ?? await right(await fetch(new Request(u + '?c=' + sum, { cache: 'reload' })));   // once more, around a copy that a server on the way still has
+  if (!r) throw new Error(u + ' is not the file of this version'); return r;
+};
+async function fill() {
+  const cache = await caches.open(CACHE), names = (await caches.keys()).filter(n => n.startsWith(PREFIX)), have = await Promise.all([CACHE, ...names.filter(n => n !== CACHE)].map(n => caches.open(n)));
+  const files = self.CM_PRECACHE.map((u, i) => [u, self.CM_SUMS.substr(i * 12, 12)]); let next = 0, stop = false;
+  const work = async () => {
+    while (!stop && next < files.length) {
+      const [u, sum] = files[next++]; let found = false;
+      for (const c of have) { const r = await c.match(u, { ignoreVary: true }); if (!r || (await sumOf(r)) !== sum) continue; if (c !== have[0]) await cache.put(u, r); found = true; break; }
+      if (!found) await cache.put(u, await load(u, sum));
+    }
+  };
+  await Promise.all(Array.from({ length: TOGETHER }, () => work().catch(e => { stop = true; throw e; })));
+}
+self.addEventListener('install', e => e.waitUntil(fill()));
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.37.0-world3-ch10-beta.1 (2026-12-27)
+- Small updates: a new version loads only the files that changed. Before, every update loaded the whole game again (about 53 MB).
+  Everything that is already on the tablet and still right is taken over; every file is checked before it is kept.
+- An update that breaks off keeps what has already arrived, and the next try goes on from there. Until everything is complete the
+  old version goes on. A file that belongs to another version is never mixed in.
+- This update itself is already small. Unchanged: all saves, questions, rewards and rules.
+
 ## 2.36.0-world3-ch10-beta.1 (2026-12-27)
 - The last 70 lines of the lessons, approved by the owner on 27 December 2026: Coco's lines with English letters, Luna's lines with
   pinyin, and the words in three languages, where Luna reads the sentence, Mimi the Malay word and Coco the English one. Every
