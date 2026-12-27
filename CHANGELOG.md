@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.38.0-world3-ch10-beta.1 (2026-12-27)
+- New in the Parent Panel: "Parent phone". A parent can connect this tablet with the Parent Panel on the phone: see what the children
+  learn, send gifts, set bedtime, pause the game, limit the playing time, change the learning settings, keep saved games and put one
+  back. It is off until a parent connects it with a code; until then the tablet contacts no service and keeps nothing about a phone.
+- Connected, the Knowledge Stars of World 3 are confirmed: the family's database checks every answer again. Stars that were earned
+  before count once. Without internet everything goes on and is confirmed later.
+- One bedtime only: a bedtime set on the phone takes the place of the one on the tablet. "Bedtime now", a pause and the end of the
+  playing time close every world, also World 3; in two-tablet play the leading tablet's bedtime holds for both, as before.
+- An older saved game chosen on the phone is put back only after a parent has confirmed it with the PIN on the tablet. Lessons, stars
+  and gifts are kept, and none of them is counted twice.
+- Disconnecting on the tablet, or removing the tablet on the phone, ends every setting of the phone; the children keep everything.
+- The Star Shop stays shut and says that the stars are kept. The three desert outfits are the reward for Chapter 1 and are not sold.
+- Unchanged: all saves, questions, rewards and rules. Before the first connection the owner runs one file in Supabase
+  (docs/parent-phone.md).
+
 ## 2.37.0-world3-ch10-beta.1 (2026-12-27)
 - Small updates: a new version loads only the files that changed. Before, every update loaded the whole game again (about 53 MB).
   Everything that is already on the tablet and still right is taken over; every file is checked before it is kept.

@@ -568,3 +568,5 @@ canvas.pv{touch-action:none;cursor:grab}
 @media(max-width:960px){.goes{grid-template-columns:repeat(2,minmax(0,1fr))}.go.start{grid-column:1/-1}}
 @media(max-width:760px){.start .card{align-content:start}.start .pick{grid-template-columns:minmax(0,1fr)}.start .lead{font-size:15px}.start .ch{width:58px}.start .chars{gap:5px}.stbar{justify-content:center}.langs button{padding:4px 12px;font-size:16px}}
 @media(max-height:680px) and (min-width:761px){.start .card>.lead{display:none}.start .card{gap:14px;padding-top:8px}.start .pc .pv{width:128px;height:128px}}
+/* Parent Panel: the parent's phone */
+.phcode{margin:6px 0 10px;font:800 clamp(24px,5vw,34px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;color:var(--gold);overflow-wrap:anywhere}.phback{margin:8px 0;padding:10px 12px;border-radius:12px;border:2px solid var(--gold)}

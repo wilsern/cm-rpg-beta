@@ -33,10 +33,10 @@ export async function enterWorld3(i, leave) {
   opening = true; G.store.cur = i === 1 ? 1 : 0; G.playing = false; saves.save();
   openModal(`<div id="world3Cover" class="sleep"><p class="lead">${i18n.t('wm.loading')}</p></div>`);
   try {
-    const [{ openWorld3 }, { default: data }, { default: sheets }, { default: sounds }] = await Promise.all([import('./world3/world3.js'), import('./world3/data.js'), import('./world3/sheets.js'), import('./world3/sounds.js'), art.loadHeroAnimations([clothes.lookOf(P().char, P().wear)])]);
+    const [{ openWorld3 }, { default: data }, { default: sheets }, { default: sounds }, { cloudLink }] = await Promise.all([import('./world3/world3.js'), import('./world3/data.js'), import('./world3/sheets.js'), import('./world3/sounds.js'), import('./parent-control/game.js'), art.loadHeroAnimations([clothes.lookOf(P().char, P().wear)])]);
     opening = false; if (bedtime.isSleeping()) return false;
     const port = fromGame({ state, saves, hud, audio, voice, i18n, bedtime, session, art, clothes, wire: w3Wire });
-    world = openWorld3({ mount: document.body, shield: true, port, data, where: n => ({ src: `assets/world3/${n}.webp`, meta: sheets[n] }), sounds: { list: sounds, base: 'assets/sounds/' }, onClose: () => { world = null; w3Wire.receive = null; if (!bedtime.isSleeping()) leave(); } });
+    world = openWorld3({ mount: document.body, shield: true, port, data, where: n => ({ src: `assets/world3/${n}.webp`, meta: sheets[n] }), sounds: { list: sounds, base: 'assets/sounds/' }, sync: cloudLink(), onClose: () => { world = null; w3Wire.receive = null; if (!bedtime.isSleeping()) leave(); } });
     return true;
   } catch (e) { opening = false; world = null; hud.toast(i18n.t('wm.failed')); leave(); return false; }
 }

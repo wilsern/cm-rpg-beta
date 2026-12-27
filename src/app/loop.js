@@ -10,13 +10,14 @@ import { netTick } from '../net/session.js';
 import { bedTick, isSleeping } from '../systems/bedtime.js';
 import { keepAwake } from '../systems/wake-lock.js';
 import { musicTick } from '../systems/music.js';
+import { tickParentControl } from '../parent-control/tablet.js';
 import { inWorld3, closeWorld3 } from '../world3-door.js';
 import { openMenu } from '../ui/hero-select.js';
 
 let last = 0, slow = 0, running = false, raf = 0;
 export function slowTick() {
   bossHud(); if (G.foe) bhud();
-  bedTick(openMenu); if (isSleeping()) closeWorld3(); musicTick();
+  tickParentControl(); bedTick(openMenu); if (isSleeping()) closeWorld3(); musicTick();
   keepAwake((G.playing || inWorld3()) && !G.menu && !isSleeping());   // the screen may sleep in menus
 }
 function frame(now) {

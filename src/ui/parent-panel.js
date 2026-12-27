@@ -22,6 +22,8 @@ import { useRenderer, rendererKind, webglOk, stats, active } from '../render/ren
 import { showPad } from './mobile-controls.js';
 import { objective, fragCount, newIsl } from '../world/mission.js';
 import { boatOpen } from '../world/areas.js';
+import { tabletConnection, pairTablet, disconnect } from '../parent-control/tablet.js';
+import { phoneState, putBack, saveChanged } from '../parent-control/game.js';
 
 // Not security: only keeps the 4 digits from being readable at a glance in storage.
 export function pinHash(pin) { let h = 0x811c9dc5; for (const ch of 'cm-rpg:' + pin) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
@@ -83,6 +85,7 @@ ${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openCh
 <label class="chk"><input type="checkbox" data-change="notify" ${chk(s.notify)}> ${esc(t('pp.notify'))}</label><p class="badmsg" id="notifyMsg"></p>
 <div class="row" style="justify-content:flex-start"><button type="button" class="btn2 small" data-act="bed-plus">${esc(t('pp.bedPlus'))}</button><button type="button" class="btn2 small" data-act="bed-skip">${esc(t('pp.bedSkip'))}</button></div>
 <p class="tip">${esc(t('pp.bedTip'))}</p>
+${tabletConnection().configured ? `<h3>${esc(t('pp.sec.phone'))}</h3><div id="ppPhone" class="phone" aria-live="polite"></div>` : ''}
 <h3>${esc(t('pp.sec.net'))}</h3><p class="tip">${esc(t('pp.familyTip'))}</p>
 <label class="f">${esc(t('pp.family'))} <input id="famIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(s.family || '')}"></label>
 <div class="row" style="justify-content:flex-start"><button type="button" class="btn2 small" data-act="fam-new">${esc(t('pp.newCode'))}</button><button type="button" class="btn small" data-act="fam-save">${esc(t('pp.saveCode'))}</button><span id="famMsg"></span></div>
@@ -103,7 +106,7 @@ ${testAllowed() ? `<label class="chk"><input type="checkbox" data-change="openCh
   fillNotices($('ppNotices')); fillMalay(); setTimeout(fillMalay, 900); fillIsland(); meter(); $('bedSum').textContent = bedSummary(); $('netSt').textContent = statusText();
   persist().then(ok => { const el = $('ppStore'); if (el) el.textContent = t(ok ? 'pp.storage.ok' : 'pp.storage.no'); });
   offlineReady().then(ok => { const el = $('ppOff'); if (el) el.textContent = t(ok ? 'pp.offline.ok' : 'pp.offline.no'); });
-  appButtons();
+  appButtons(); phoneBox();
 }
 
 function appButtons() {
@@ -128,8 +131,25 @@ onAct('import', () => {
 onAct('do-import', () => {
   const ok = importCode($('importTa').value), m = $('importMsg');
   m.className = ok ? 'okmsg' : 'badmsg'; m.textContent = t(ok ? 'pp.importOk' : 'pp.importBad');
-  if (ok) { hud(); questHud(); }
+  if (ok) { hud(); questHud(); saveChanged(); }
 });
+// The parent's phone: off, a code that waits for the phone, or connected. Drawn again while the panel is open, only when something changed.
+let phoneT = 0, phoneSeen = '', phoneCode = '', phoneNote = '', phoneSure = false, phoneBusy = false;
+function phoneBox() {
+  clearTimeout(phoneT); const box = $('ppPhone'); if (!box) { phoneSure = false; phoneNote = ''; return; }
+  const c = tabletConnection(), s = phoneState(), on = c.state === 'paired' || c.state === 'offline'; if (c.state !== 'waiting') phoneCode = '';
+  const btn = (act, key, cls = 'btn2') => `<button type="button" class="${cls} small" data-act="${act}" ${phoneBusy ? 'disabled' : ''}>${esc(t(key))}</button>`, tip = (text, cls = 'tip') => `<p class="${cls}">${esc(text)}</p>`, row = (...b) => `<div class="row" style="justify-content:flex-start">${b.join('')}</div>`;
+  const html = c.state === 'waiting' && phoneCode ? tip(t('ph.wait')) + `<p class="phcode">${esc(phoneCode.match(/.{1,4}/g).join(' '))}</p>` + row(btn('ph-off', 'ph.cancel'))
+    : on ? tip(t('ph.on', { name: c.name })) + s.children.map(h => tip(t(h.label ? 'ph.hero' : 'ph.noChild', { hero: h.name, child: h.label }))).join('') + tip(c.state === 'offline' ? t('ph.offline') : t('ph.seen', { t: c.seen ? new Date(c.seen).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—' }))
+      + (s.problem === 'content' ? tip(t('ph.content'), 'badmsg') : '') + (s.order ? `<div class="phback">${tip(t('ph.restore'), '')}${row(btn('ph-restore', 'ph.restoreGo', 'btn'))}</div>` : '') + (phoneSure ? tip(t('ph.sure'), 'badmsg') : '') + row(btn('ph-off', 'ph.disconnect'))
+    : (c.state === 'revoked' ? tip(t('ph.revoked')) : c.state === 'expired' ? tip(t('ph.expired'), 'badmsg') : '') + tip(t('ph.off')) + row(btn('ph-connect', 'ph.connect', 'btn'));
+  const all = html + (phoneNote ? tip(t(phoneNote), 'badmsg') : ''); if (all !== phoneSeen || !box.innerHTML) { phoneSeen = all; box.innerHTML = all; const sum = $('bedSum'); if (sum) sum.textContent = bedSummary(); }
+  phoneT = setTimeout(phoneBox, 1000);
+}
+const phoneDo = async f => { if (phoneBusy) return; phoneBusy = true; phoneNote = ''; phoneBox(); try { await f(); } finally { phoneBusy = false; phoneBox(); } };
+onAct('ph-connect', () => phoneDo(async () => { try { phoneCode = (await pairTablet()).code; } catch (e) { phoneNote = 'ph.failed'; } }));
+onAct('ph-off', () => { const c = tabletConnection(); if (c.state !== 'waiting' && !phoneSure) { phoneSure = true; phoneBox(); return; } phoneSure = false; phoneCode = ''; phoneNote = ''; disconnect(); phoneBox(); });
+onAct('ph-restore', () => phoneDo(async () => { if (await putBack()) location.reload(); else phoneNote = 'ph.restoreBad'; }));
 onAct('install', async () => { await install(); appButtons(); });
 // Graphics: 2D/3D switch (same save, no restart), 3D quality profile, controls, and the performance meter.
 let meterT = 0;
