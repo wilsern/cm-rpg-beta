@@ -46,8 +46,10 @@ async function visit() {
   try { problem = null; last = performance.now(); const before = JSON.stringify(G.store.players); await sync.visit(); if (JSON.stringify(G.store.players) !== before) { hud(); world3State()?.changed?.(); } if (isConnected()) await sync.backup(BUILD.version); }
   finally { busy = false; }
 }
+// The Star Shop: config.js opens it, the family's database sells. Without a connected phone nothing can be bought.
+export const shopOpen = parentConfig.shop === true;
 // World 3 asks for this when it opens. Not connected: null, and everything stays on the tablet as before.
-export const cloudLink = () => (isConnected() ? link ??= createLink({ sync, slot: () => G.store.cur, shop: false, onNews: () => world3State()?.changed?.() }) : null);   // the Star Shop opens later, after its own test
+export const cloudLink = () => (isConnected() ? link ??= createLink({ sync, slot: () => G.store.cur, shop: shopOpen, onNews: () => world3State()?.changed?.() }) : null);
 
 // For the Parent Panel: the children this tablet is linked with, a saved game that waits, and what the database does not know yet.
 export const phoneState = () => ({ children: G.store.players.map(p => { const w = cleanW3(p.w3); return { name: p.name, label: w.child ? w.label || '✓' : '' }; }), order: sync.order, problem });

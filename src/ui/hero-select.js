@@ -1,6 +1,7 @@
 // Hero select: two hero slots per tablet. Each slot picks Luna (fighter), Mimi (archer) or Coco (magician)
 // and a name. (The 3D hero select with 360° rotation replaces this in M3.)
 import { musicButton } from './music-button.js';
+import { openParent } from './parent-panel.js';
 import { pwa, updateNow } from '../systems/pwa.js';
 import { BUILD } from '../app/build.js';
 import { G, P } from '../app/game-state.js';
@@ -37,11 +38,19 @@ export function showUpdate() {
   const old = document.querySelector('.start .upd'); if (!old) return; old.outerHTML = updateButton(); document.querySelector('.upsign')?.remove(); document.querySelector('.start .stbar')?.insertAdjacentHTML('afterend', updateSign());
 }
 
+// The Parent Panel from the start screen (with the PIN, as always). When it is closed, the start screen is there again.
+const parentButton = () => `<button type="button" class="btn2 small par" data-act="startParent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="4.500" y="10.500" width="15" height="10.500" rx="3" fill="currentColor"/></svg>${esc(t('btn.parent'))}</button>`;
+onAct('startParent', () => {
+  const box = document.getElementById('modal'); openParent();
+  const back = new MutationObserver(() => { if (!box.hidden) return; back.disconnect(); if (!G.playing && !isSleeping()) openMenu(); });
+  back.observe(box, { attributes: true, attributeFilter: ['hidden'] });
+});
+
 // Two-tablet choice: play alone, host (tablet A) or join (tablet B). Needs the family code from the Parent Panel.
 function netRow() {
   const code = familyCode(), role = net.role;
   const b = (r, key) => `<button type="button" class="${role === r ? 'on' : ''}" data-act="net" data-arg="${r}" aria-pressed="${role === r}" ${r !== 'solo' && !code ? 'disabled' : ''}>${esc(t(key))}</button>`;
-  return `<div class="netrow"><div class="nethead"><b>${esc(t('net.title'))}</b><div class="tools">${updateButton()}${musicButton()}</div></div><div class="seg" role="group" aria-label="${esc(t('net.title'))}">${b('solo', 'net.solo')}${b('host', 'net.host')}${b('guest', 'net.join')}</div><div class="netst" id="netSt">${esc(statusText())}</div><p class="tip">${esc(t(code ? 'net.tip' : 'net.needCode'))}</p></div>`;
+  return `<div class="netrow"><div class="nethead"><b>${esc(t('net.title'))}</b><div class="tools">${updateButton()}${musicButton()}${parentButton()}</div></div><div class="seg" role="group" aria-label="${esc(t('net.title'))}">${b('solo', 'net.solo')}${b('host', 'net.host')}${b('guest', 'net.join')}</div><div class="netst" id="netSt">${esc(statusText())}</div><p class="tip">${esc(t(code ? 'net.tip' : 'net.needCode'))}</p></div>`;
 }
 
 // The buttons of the start screen: big, one colour and one picture each, so a child who cannot read yet still finds the way.

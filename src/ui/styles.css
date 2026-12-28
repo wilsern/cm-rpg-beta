@@ -557,6 +557,7 @@ canvas.pv{touch-action:none;cursor:grab}
 .nethead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px}
 .nethead b{color:var(--gold);font-size:18px}.start .nethead b{color:#24407c}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
+.start .par{display:flex;align-items:center;gap:6px;border-radius:22px;border-color:#cdb887;background:#fff;color:#24407c}.par svg{width:20px;height:20px;flex:none}
 .start .upd{display:flex;align-items:center;gap:8px;border-radius:22px;border-color:#cdb887;background:#fff;color:#24407c}.upd svg{width:22px;height:22px;flex:none}.upd small{font-weight:700;font-size:14px;color:#5a4b70}.upd[aria-busy] svg{animation:upTurn 1.1s linear infinite}@keyframes upTurn{to{transform:rotate(360deg)}}
 .start .card>.upsign{width:auto;min-width:min(420px,100%);padding:8px 28px 10px;font-size:clamp(18px,2.2vw,24px);animation:upCall 1.6s ease-in-out infinite}.upsign[aria-busy]{animation:none}@keyframes upCall{50%{filter:brightness(1.14)}}
 .start .mus{border-radius:22px;border-color:#cdb887;background:#fff;color:#33264a}

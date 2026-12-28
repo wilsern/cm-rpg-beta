@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.39.0-world3-ch10-beta.1 (2026-12-28)
+- The Star Shop is open in the beta, for tablets that are connected with the parent's phone. The family's database decides the price
+  and the purse: an article is paid once, also with two quick taps, without internet or when an answer gets lost. Too few stars buy
+  nothing. A turquoise collar and a sun collar cost 60 stars each, the explorer backpack 120. The moon collar is not sold, because
+  every child gets it for Chapter 7.
+- New: "My pet". One of the six World 3 pets keeps the child company in the Learning Academy and wears what the child owns. The child
+  chooses the pet and what it wears in the Hall of Knowledge. Only for the eye: it gives no strength and no reward.
+- New: a button for the Parent Panel on the start screen (with the PIN, as always). Closing the panel leads back to the start screen.
+- Not connected: the shop sells nothing and says that a parent has to connect the tablet first.
+- Unchanged: all saves, questions, rewards and rules. No new file for Supabase.
+
 ## 2.38.0-world3-ch10-beta.1 (2026-12-27)
 - New in the Parent Panel: "Parent phone". A parent can connect this tablet with the Parent Panel on the phone: see what the children
   learn, send gifts, set bedtime, pause the game, limit the playing time, change the learning settings, keep saved games and put one

@@ -1,7 +1,7 @@
-# The parent's phone (beta 2.38.0)
+# The parent's phone (beta 2.39.0)
 
 Ordered by the owner on 27 December 2026 ("Build now"). Step 2 of the gate for the Parent Panel and the Knowledge Stars: in the beta,
-off until a parent connects a tablet. The live game has none of it. The Star Shop stays shut until its own test.
+off until a parent connects a tablet. The live game has none of it. The Star Shop is open here for its own test (step 3 of the gate); in the live game it stays shut (`shop` in `config.js`).
 
 ## Switching it on
 1. Once, before the first tablet: review and run `3-new-questions.sql` in the Supabase SQL Editor.
