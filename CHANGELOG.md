@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.40.0-world3-ch10-beta.1 (2026-12-28)
+- New: reading help in the lessons of Chapters 1, 2 and 6 (Reading Academy, release R2). The word that Luna, Mimi or Coco is reading
+  lights up. A child can tap any word: the card shows the pinyin, the syllables or the sounds, a short meaning, the word in the other two
+  languages and, where there is one, a picture, and the word is read in the teacher's own voice.
+- "Slowly" reads the same recording at 72 per cent. A button switches pinyin, syllables or sounds on and off, kept for each child;
+  pinyin is on at first, syllables and sounds are off.
+- The help never shows the right answer. If the tapped word stands in the right answer, or its explanation does, only the sound is given.
+- 338 new recordings of single words (about 1 MB). They are in the beta for the owner's test and stay out of the live game until he has
+  heard them.
+- The reading help is a module of its own (src/reading), for all worlds. The other seven chapters follow; until then they are read as before.
+- Unchanged: all saves, questions, answers, rewards and rules. No new file for Supabase.
+
 ## 2.39.0-world3-ch10-beta.1 (2026-12-28)
 - The Star Shop is open in the beta, for tablets that are connected with the parent's phone. The family's database decides the price
   and the purse: an article is paid once, also with two quick taps, without internet or when an answer gets lost. Too few stars buy
