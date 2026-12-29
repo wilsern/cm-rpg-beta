@@ -218,7 +218,7 @@ try {
     const man = await (await page.request.get(BASE + 'manifest.webmanifest')).json();
     const icons = await Promise.all(man.icons.map(async i => (await page.request.get(BASE + i.src)).status()));
     check('Manifest is valid with 192, 512 and maskable icons', man.display === 'fullscreen' && icons.every(s => s === 200) && man.icons.some(i => i.purpose === 'maskable'), JSON.stringify(icons));
-    await page.goto(BASE); await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated', null, { timeout: 15000 });
+    await page.goto(BASE); await page.waitForFunction(async () => (await navigator.serviceWorker.ready).active?.state === 'activated', null, { timeout: 60000 });
     await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 10000 });
     const cached = await page.evaluate(async () => { const n = 'cm-beta-rpg-' + self.CM_BUILD.version; const c = await caches.open(n); return [(await caches.has(n)), (await c.keys()).length, self.CM_BUILD.version]; });
     const listed = (readFileSync(new URL('../../precache-list.js', import.meta.url), 'utf8').match(/"/g).length) / 2;

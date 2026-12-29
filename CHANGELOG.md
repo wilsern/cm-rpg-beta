@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.41.0-world3-ch10-beta.1 (2026-12-29)
+- The reading help is now in all ten chapters of World 3 (Reading Academy, release R2 complete).
+- New in Mathematics, 世界与我 and 道德教育: "听答案" reads the answers of a question aloud, one after the other, with a mark. It is there in
+  161 questions whose answers are words or sentences. It is never there in the language lessons, nor where the ear would find what the eye
+  has to find ("18 用汉字怎么写？").
+- New: the Reading Academy (阅读学院), a button on the start screen for every child, whatever she has reached. Its first part is the character
+  garden (汉字花园, first part of release R3) with 120 of the 480 kindergarten characters and the 40 question words. Every day: water what is
+  due, look for 12 characters, plant 8 that are not known yet (the tablet moves between 5 and 15). A character comes back after 1, 3, 7, 14
+  and 30 days. A card shows pinyin, meaning, the strokes one by one, two words and a sentence; the child can write it with a finger.
+- No clock, no score, no lost points. After ten minutes nothing new is begun. The record of a child lies in her own save (`w3.read`);
+  nothing is paid for it yet, and nothing goes to Supabase yet.
+- About 1,390 new recordings of single characters, words, answers and guide lines in Luna's voice; 45 single characters sound clearer than
+  before. Together with the 100 Chinese words of 2.40.0 they lie in 28 files (5.5 MB), so a tablet now keeps fewer files than before. They
+  are in the beta for the owner's test and stay out of the live game until he has heard them.
+- When a child is moved to another tablet by the parent's phone, her garden stays on the old tablet and is there again when she comes back
+  (it travels from release R6 on).
+- Unchanged: all saves, questions, answers, rewards and rules. No new file for Supabase.
+
 ## 2.40.0-world3-ch10-beta.1 (2026-12-28)
 - New: reading help in the lessons of Chapters 1, 2 and 6 (Reading Academy, release R2). The word that Luna, Mimi or Coco is reading
   lights up. A child can tap any word: the card shows the pinyin, the syllables or the sounds, a short meaning, the word in the other two

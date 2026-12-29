@@ -25,6 +25,10 @@ export function createReader({ root, help = null, voice, esc, t, lang, picture, 
     line(id, text, l, q = null, say = text) { const line = help && lineOf(help, id, text); if (!line) { live.delete(id); return esc(text); } const o = { line, q, text, lang: l, say }; live.set(id, o); return `<span class="rl ${l}${shown(line, q) ? ' marks' : ''}" data-line="${esc(id)}">${inside(id, o)}</span>`; },
     has: id => live.has(id), forget() { live.clear(); now = null; },
     tools(id) { const o = live.get(id); if (!o) return ''; return `<button class="quiet rt" data-do="read-slow" data-arg="${esc(id)}">${speaker()}${esc(t('slow'))}</button>${marksOf(o.line, o.q) ? `<button class="quiet rt" data-do="read-marks" data-arg="${esc(id)}" aria-pressed="${on(o.lang)}">${esc(t('marks')[o.lang])}</button>` : ''}`; },
+    // the answers one after the other, in the order on the screen; the one that is heard has a mark
+    answers: () => `<button class="quiet rt" data-do="read-answers">${speaker()}${esc(t('answers'))}</button>`,
+    hearAnswers(q, l) { api.closeCard(); now = null; clear(); const all = [...root.querySelectorAll('.answers .a')], mark = i => all.forEach((b, k) => b.classList.toggle('heard', k === i)); return voice.row(all.map(b => q.choices[+b.dataset.arg]), l, mark); },
+    quiet() { voice.endRow?.(); },
     read(id, text, l, slow = false) { api.closeCard(); now = null; clear(); const o = live.get(id), ok = voice.say(text, l, slow ? SLOW : 1); if (ok && o && o.line.t.some(timeOf)) { now = { id, i: -1, at: performance.now(), seen: false }; frame(follow); } return ok; },
     // the text is being read already (a question begins to speak before it is drawn)
     watch(id) { const o = live.get(id); if (o && o.line.t.some(timeOf)) { now = { id, i: -1, at: performance.now(), seen: false }; frame(follow); } },
@@ -55,6 +59,7 @@ ${r} .desk{position:relative}${r} .wcard{position:absolute;z-index:3;top:0;botto
 ${r} .wcard.right{right:0;width:41.5%}${r} .wcard.left{left:0;width:55%}${r} .wcard .pic svg{width:min(150px,24vh);height:min(130px,20vh)}
 ${r} .wcard .wt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 14px}${r} .wcard b{font-size:clamp(32px,4.6vw,48px);line-height:1.15;color:#1c2654}${r} .wcard b.long{font-size:clamp(24px,3vw,32px)}${r} .wcard .py{font-size:clamp(21px,2.7vw,28px);font-weight:700;color:#0c6560}${r} .wcard .py u{text-decoration:none;color:#b98f45;padding:0 5px;font-weight:500}
 ${r} .wcard p{font-size:clamp(17px,2vw,21px);line-height:1.35}${r} .wcard .tr{color:#454d74;display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}${r} .wcard .wb{display:flex;gap:14px;align-items:center}
+${r} .answers .a.heard{border-color:#c78a13;background:#fff3c4;box-shadow:0 4px 0 #c78a13}
 @media(max-aspect-ratio:1/1){${r} .wcard.right,${r} .wcard.left{position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:12px;margin:0;max-height:64vh}}
 @media(prefers-reduced-motion:reduce){${r} .rw{transition:none}}
 `;

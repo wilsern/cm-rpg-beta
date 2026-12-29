@@ -4,9 +4,11 @@
 //   say(text, lang)     a word or a sentence; the recording is used when exactly this text was recorded
 //   hero(who, key, lang, then)   what Luna, Mimi or Coco say in their own voice ("well done"); then() follows when they have finished,
 //                       at once if there is no recording. With `whole` whatever is read next waits until they have finished
+// An entry with `at: [from, to]` lies together with others in one file (seconds); it is cut out while playing, with `load`.
 //   word(card, time, text, lang)  one word: its own recording, or the piece of the recording of `text` in which it is said, or the tablet
 //                       (for a piece the game hands over `load`, which gives a file as a blob)
 //   time()              how far the recording that is heard now has come, in seconds; null if none is heard
+//   row(texts, lang, each)  several texts one after the other, for the answers of a question
 //   letter(id, text)    a letter sound by its number, with the word that is read instead as long as it has no recording
 // Which recording belongs to a card with one letter: the six Chinese finals with their tones (a card without a mark is read in the
 // first tone), the initials, and the English letters. `word` is read by the tablet if the recording cannot be played.
@@ -17,13 +19,20 @@ export function letterOf(text, lang) {
   if (Object.hasOwn(INITIALS, s)) return { id: 'zh-i-' + s, word: INITIALS[s] }; for (const [k, [marks, words]] of Object.entries(FINALS)) { const n = s === (k === 'v' ? 'ü' : k) ? 0 : marks.indexOf(s); if (s && n >= 0) return { id: `zh-${k}${n + 1}`, word: words[n] }; } return null;
 }
 export function createVoice({ list = {}, base = '', speak, hush = () => {}, talking = () => {}, open = src => new Audio(src), load = null }) {
-  const key = (lang, text) => lang + ':' + String(text).trim().toLowerCase().replace(/[.!?。！？]+$/, ''), words = new Map(Object.entries(list).filter(([, s]) => s.text && !s.sound && !s.hero).map(([id, s]) => [key(s.lang, s.text), id])), broken = new Set(); let now = null, next = null, ticket = 0;
-  const stop = () => { next = null; ticket++; if (now) { const a = now; now = null; talking(false); try { a.pause(); a.src = ''; } catch { /* it has already ended */ } } };
+  const key = (lang, text) => lang + ':' + String(text).trim().toLowerCase().replace(/[.!?。！？]+$/, ''), words = new Map(Object.entries(list).filter(([, s]) => s.text && !s.sound && !s.hero).map(([id, s]) => [key(s.lang, s.text), id])), broken = new Set(); let now = null, next = null, ticket = 0, row = null; const packs = new Map(), log = [];
+  const stop = keep => { next = null; ticket++; if (row && keep !== row) { const r = row; row = null; clearTimeout(r.timer); r.each(-1); } if (now) { const a = now; now = null; talking(false); try { a.pause(); a.src = ''; } catch { /* it has already ended */ } } };
   // true: something is heard. If a recording cannot be played, the tablet reads the text, so that a child is never left without a sound.
   // One that was only stopped halfway is not broken.
-  function play(id, text, lang, then = null, rate = 1) {
-    const s = list[id]; if (!s || broken.has(id)) return false; stop(); hush(); let a; const over = () => { const f = next; now = next = null; talking(false); f?.(); }, fail = () => { if (now !== a) return; broken.add(id); const f = next; next = null; over(); if (text) speak(text, lang); then?.(); f?.(); };
+  function play(id, text, lang, then = null, rate = 1, keep = null) {
+    const s = list[id]; if (!s || broken.has(id) || (s.at && !load)) return false; stop(keep); hush(); log.push(id); if (log.length > 40) log.shift(); if (s.at) return clip(id, s, text, lang, then, rate); let a; const over = () => { const f = next; now = next = null; talking(false); f?.(); }, fail = () => { if (now !== a) return; broken.add(id); const f = next; next = null; over(); if (text) speak(text, lang); then?.(); f?.(); };
     try { a = now = open(base + s.file); if (rate !== 1) { a.preservesPitch = true; a.defaultPlaybackRate = a.playbackRate = rate; } a.onerror = fail; a.onended = () => { if (now === a) { over(); then?.(); } }; talking(true); const p = a.play(); p?.catch?.(fail); return true; } catch { broken.add(id); over(); return false; }
+  }
+  // One word out of a file that holds many. The last four files stay in memory, so the next word comes at once.
+  const fetched = file => { if (!packs.has(file)) { packs.set(file, load(base + file).then(b => URL.createObjectURL(b))); packs.get(file).catch(() => packs.delete(file)); while (packs.size > 4) { const [k, old] = packs.entries().next().value; packs.delete(k); old.then(u => URL.revokeObjectURL(u)).catch(() => {}); } } const p = packs.get(file); packs.delete(file); packs.set(file, p); return p; };
+  function clip(id, { file, at: [from, to] }, text, lang, then, rate) {
+    const me = { pause() { me.off = true; clearTimeout(me.timer); try { me.a?.pause(); } catch { /* ended */ } }, get currentTime() { return Math.max(0, (me.a?.currentTime ?? from) - from); } }; now = me; talking(true);
+    const over = () => { if (now !== me) return; const f = next; now = next = null; me.pause(); talking(false); then?.(); f?.(); }, fail = () => { if (now !== me) return; broken.add(id); const f = next; now = next = null; me.pause(); talking(false); if (text) speak(text, lang); then?.(); f?.(); };
+    fetched(file).then(url => { if (now !== me) return; const a = me.a = open(url); if (rate !== 1) { a.preservesPitch = true; a.defaultPlaybackRate = a.playbackRate = rate; } a.onerror = fail; a.onended = over; a.onloadedmetadata = () => { a.currentTime = from; }; a.onplaying = () => { if (me.off || me.timer) return; me.timer = setTimeout(over, Math.max(80, (to - Math.max(from, a.currentTime) + .06) * 1000 / rate)); }; a.play()?.catch?.(e => { if (e?.name !== 'AbortError' || now === me) fail(); }); }).catch(fail); return true;
   }
   // A piece of a recording. The file is taken into memory first: from the store of the game a sound cannot be started in the middle.
   function piece(id, [from, to], text, lang) {
@@ -33,11 +42,16 @@ export function createVoice({ list = {}, base = '', speak, hush = () => {}, talk
   const api = {
     say(text, lang, rate = 1) { if (now?.whole) { next = () => api.say(text, lang, rate); return true; } const id = words.get(key(lang, text)); if (id && play(id, text, lang, null, rate)) return true; stop(); return speak(text, lang) !== false; },
     word(card, time, text, lang) { if (card.letter && api.letter(`${lang}-${card.word.toLowerCase()}`, card.word, lang)) return true; const own = words.get(key(lang, card.word)), whole = words.get(key(lang, text)); if (own && !card.piece && play(own, card.word, lang)) return true; if (load && time && whole && !broken.has(whole)) return piece(whole, time, card.word, lang); stop(); return speak(card.word, lang) !== false; },
+    // several texts one after the other; each(i) says which one is heard now, each(-1) that it is over or that something else is read
+    row(texts, lang, each) {
+      stop(); const r = row = { each, timer: 0 }, go = i => { if (row !== r) return; if (i >= texts.length) { row = null; each(-1); return; } each(i); const on = () => { if (row === r) r.timer = setTimeout(() => go(i + 1), 380); }, id = words.get(key(lang, texts[i])); if (!id || !play(id, null, lang, on, 1, r)) { speak(texts[i], lang); r.timer = setTimeout(on, 700 + String(texts[i]).length * 260); } }; go(0); return true;
+    },
+    endRow() { if (row) stop(); },
     time: () => (now && Number.isFinite(now.currentTime) ? now.currentTime : null),
     hero(who, key, lang, then, whole = false) { const id = `${who}-${lang}-${key}`; if (list[id]?.hero && play(id, null, lang, then)) { if (now) now.whole = whole; return true; } then?.(); return false; },
     letter(id, text, lang) { if (play(id, text, lang)) return true; stop(); return !!text && speak(text, lang) !== false; },
     knows: id => !!list[id]?.sound && !broken.has(id),
-    has: (text, lang) => { const id = words.get(key(lang, text)); return !!id && !broken.has(id); }, stop, get count() { return Object.keys(list).length; }
+    has: (text, lang) => { const id = words.get(key(lang, text)); return !!id && !broken.has(id); }, stop: () => stop(), get log() { return log; }, get count() { return Object.keys(list).length; }
   };
   return api;
 }

@@ -92,7 +92,7 @@ export default {
   'menu.world2Beta': '直达世界二（测试版）',
   'up.button': '检查更新', 'up.found': '有新版本！点这里更新', 'up.version': '版本 {v}', 'up.checking': '正在检查……', 'up.loading': '正在下载新版本，请等一等……', 'up.ready': '好了，游戏马上重新打开', 'up.latest': '已经是最新版本', 'up.offline': '没有网络。请连上 Wi-Fi 再试', 'up.failed': '更新没有成功，请再试一次',
   'wear.change': '换衣服', 'wear.luna-desert': '太阳骑士装', 'wear.mimi-desert': '沙漠游侠装', 'wear.coco-desert': '太阳法师装', 'wear.locked': '完成世界三的第 1 章，就能得到沙漠新衣服！',
-  'menu.learn': '学习学院', 'menu.lang': '选择语言', 'menu.stats': '等级 {lvl} · {gold} 金币', 'menu.start': '开始冒险', 'menu.name': '勇士名字', 'menu.color': '换颜色',
+  'menu.learn': '学习学院', 'menu.read': '阅读学院', 'menu.lang': '选择语言', 'menu.stats': '等级 {lvl} · {gold} 金币', 'menu.start': '开始冒险', 'menu.name': '勇士名字', 'menu.color': '换颜色',
   'menu.defaultName': '小勇士 {n}', 'menu.preview': '勇士样子',
 
   'pp.title': '家长面板', 'pp.note': '这些设置存在这台平板上，两台平板要各自设置。',

@@ -52,3 +52,14 @@ export function cardOf(help, line, i, q = null) {
   if (reveals([w, e.meaning, e.zh, e.ms, e.en], q)) { card.only = true; return card; }
   for (const k of ['meaning', 'zh', 'ms', 'en']) if (e[k]) card[k] = e[k]; if (e.pic && !picks(e.pic, q)) card.pic = e.pic; return card;
 }
+
+// ---- the answers read aloud
+// A child who knows that a cat lives and a chair does not should not fail because she cannot read "生物" yet. So where the question is
+// not about reading, the answers can be heard, one after the other, in the order in which they stand there. Never in a language
+// lesson, and never where the ear would find what the eye has to find ("18 用汉字怎么写？").
+const LANGUAGES = new Set(['chinese', 'malay', 'english']), WRITING = /汉字|怎[么样]写|怎[么样]读|拼音/, COUNTED = /^(?:\d+\s*(?:个十|个一|[个颗只条枚组盒盏本张朵步分排根棵杯箱仙时]|令吉)?\s*[和、，]?\s*)+$/, bare = s => String(s).replace(/[\s。，！？、：“”]/g, '');
+export function speaksAnswers(q, subject) {
+  if (!q || LANGUAGES.has(subject) || q.type !== 'choice' || q.listen || q.faces) return false; const all = q.choices.map(String), ask = q.prompt + ' ' + (q.say ?? '');
+  if (WRITING.test(ask) || !all.some(c => [...c].some(isHan)) || all.every(c => COUNTED.test(c.trim()))) return false;
+  const right = /[A-Z]\s*组/.test(all[q.answer]) ? '' : han(all[q.answer]); return !(right && han(q.say ?? q.prompt).includes(right) && !bare(ask).includes(bare(all[q.answer])));
+}

@@ -7,7 +7,7 @@ const key = (lang, text) => lang + ':' + String(text ?? '').trim().toLowerCase()
 let list = null, words = new Map(), now = null;
 export async function loadVoices() {
   if (list) return list; const l = (await import('../world3/sounds.js')).default;
-  words = new Map(Object.values(l).filter(s => s.lang === 'ms' && s.text && !s.sound && !s.hero).map(s => [key('ms', s.text), s.file])); return (list = l);
+  words = new Map(Object.values(l).filter(s => s.lang === 'ms' && s.text && !s.sound && !s.hero && !s.at).map(s => [key('ms', s.text), s.file])); return (list = l);
 }
 export function quiet() { const a = now; now = null; if (!a) return; recorded(false); try { a.pause(); } catch (e) { /* it has ended */ } }
 function play(file, failed = () => {}) {

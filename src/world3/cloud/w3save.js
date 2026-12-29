@@ -83,6 +83,8 @@ const halfRunsAgain = learn => Object.fromEntries(Object.entries(learn).map(([l,
 // cloud has not read yet stays in the old part; half-finished runs start again (one right answer at most).
 export function startNewLog(player, newId) { return edit(player, (p, w3) => { w3.log = { id: newId(), n: 0, items: [], old: unsent(w3) }; w3.learn = halfRunsAgain(w3.learn); }); }
 
+// The reading record (`read`) does not travel yet (release R6). When a child moves to another tablet it is put on a shelf here, under her number,
+// and is there again when she comes back.
 // ---- one visit to the cloud
 export function visitHero(player, slot) {
   const w3 = cleanW3(player.w3), part = unsent(w3).find(o => o.child);
@@ -101,10 +103,10 @@ export function applyVisit(player, ans, newId) {
     if (ans.problem === 'log') { if (w3.log.id === ans.log) renumber(w3, w3.log.items, newId); else w3.log = { ...w3.log, old: w3.log.old.map(o => (o.id === ans.log ? { ...o, id: newId(), n: o.items.length, items: o.items.map((i, k) => ({ ...i, n: k + 1 })) } : o)) }; more = true; }
     else if (ans.problem === 'foreign') w3.log = { ...w3.log, old: w3.log.old.filter(o => o.id !== ans.log) };   // a child of another family account
     else if (ans.problem) tell.push(ans.problem); else if (unsent(w3).some(o => o.child)) more = true;
-    if (ans.state === 'link' && !w3.child) { w3.child = ans.child; w3.log = { ...w3.log, old: w3.log.old.map(o => (o.child ? o : { ...o, child: ans.child })) }; w3.full = true; more = true; }   // what was learned before the link counts too
+    if (ans.state === 'link' && !w3.child) { w3.child = ans.child; if (!w3.read && obj(w3.shelf)[ans.child]) { w3.read = w3.shelf[ans.child]; w3.shelf = Object.fromEntries(Object.entries(w3.shelf).filter(([c]) => c !== ans.child)); } w3.log = { ...w3.log, old: w3.log.old.map(o => (o.child ? o : { ...o, child: ans.child })) }; w3.full = true; more = true; }   // what was learned before the link counts too
     if (ans.state === 'release' && w3.child) {                                            // this child plays on another tablet now, and World 3 goes with it
       for (const g of arr(ans.release).map(cleanGift).filter(Boolean)) if (has(w3.got, g.no)) { if (g.kind === 'gold') p.gold = Math.max(0, count(p.gold) - g.qty); if (g.kind === 'potion') p.potions = Math.max(0, count(p.potions) - g.qty); }
-      const old = unsent(w3), empty = cleanW3(null); p.w3 = { ...empty, log: { ...empty.log, old } }; more = true; tell.push('released'); return;
+      const old = unsent(w3), empty = cleanW3(null); const shelf = w3.read ? { ...obj(w3.shelf), [w3.child]: w3.read } : w3.shelf; p.w3 = { ...empty, log: { ...empty.log, old }, ...(shelf ? { shelf } : {}) }; more = true; tell.push('released'); return;
     }
     if (ans.state !== 'linked' || ans.child !== w3.child) return;
     for (const g of arr(ans.again).map(cleanGift).filter(Boolean)) if (put(p, w3, g)) tell.push('again');

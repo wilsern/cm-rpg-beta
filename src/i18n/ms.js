@@ -92,7 +92,7 @@ export default {
   'menu.world2Beta': 'Masuk Dunia 2 (Beta)',
   'up.button': 'Kemas kini', 'up.found': 'Ada versi baharu! Ketik di sini', 'up.version': 'Versi {v}', 'up.checking': 'Sedang menyemak…', 'up.loading': 'Memuat turun versi baharu, tunggu sebentar…', 'up.ready': 'Siap! Permainan dibuka semula', 'up.latest': 'Ini versi terkini', 'up.offline': 'Tiada Internet. Sambungkan Wi-Fi dan cuba lagi', 'up.failed': 'Kemas kini tidak berjaya. Cuba lagi',
   'wear.change': 'Tukar baju', 'wear.luna-desert': 'Baju Kesatria Suria', 'wear.mimi-desert': 'Baju Renjer Gurun', 'wear.coco-desert': 'Baju Ahli Sihir Suria', 'wear.locked': 'Selesaikan Bab 1 Dunia 3 untuk mendapat baju gurun baharu!',
-  'menu.learn': 'Akademi Belajar', 'menu.lang': 'Pilih bahasa', 'menu.stats': 'Tahap {lvl} · {gold} emas', 'menu.start': 'Mula', 'menu.name': 'Nama wira', 'menu.color': 'Tukar warna',
+  'menu.learn': 'Akademi Belajar', 'menu.read': 'Akademi Membaca', 'menu.lang': 'Pilih bahasa', 'menu.stats': 'Tahap {lvl} · {gold} emas', 'menu.start': 'Mula', 'menu.name': 'Nama wira', 'menu.color': 'Tukar warna',
   'menu.defaultName': 'Wira {n}', 'menu.preview': 'Gambar wira',
 
   'pp.title': 'Panel Ibu Bapa', 'pp.note': 'Tetapan ini disimpan dalam tablet ini; tetapkan setiap tablet secara berasingan.',

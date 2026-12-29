@@ -92,7 +92,7 @@ export default {
   'menu.world2Beta': 'Enter World 2 (Beta)',
   'up.button': 'Update', 'up.found': 'New version! Tap here to update', 'up.version': 'Version {v}', 'up.checking': 'Checking…', 'up.loading': 'Loading the new version, please wait…', 'up.ready': 'Ready! The game opens again', 'up.latest': 'This is the newest version', 'up.offline': 'No internet. Connect to Wi-Fi and try again', 'up.failed': 'The update did not work. Please try again',
   'wear.change': 'Change clothes', 'wear.luna-desert': 'Solar Knight outfit', 'wear.mimi-desert': 'Desert Ranger outfit', 'wear.coco-desert': 'Sun Sorceress outfit', 'wear.locked': 'Finish Chapter 1 of World 3 to get the new desert outfit!',
-  'menu.learn': 'Learning Academy', 'menu.lang': 'Choose the language', 'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',
+  'menu.learn': 'Learning Academy', 'menu.read': 'Reading Academy', 'menu.lang': 'Choose the language', 'menu.stats': 'Level {lvl} · {gold} gold', 'menu.start': 'Start', 'menu.name': 'Hero name', 'menu.color': 'Change colour',
   'menu.defaultName': 'Hero {n}', 'menu.preview': 'Hero picture',
 
   'pp.title': 'Parent Panel', 'pp.note': 'These settings are kept on this tablet; set each tablet separately.',
