@@ -1,3 +1,5 @@
 Piper (cori, British English), public domain, AI voice "cori" of Piper, trained on public-domain recordings
 Chen Wang, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn
 Voices of Luna, Mimi and Coco: made for this game with VoxCPM2 (OpenBMB, Apache-2.0) from descriptions; no real person was recorded or copied
+Single Chinese characters: Chen Wang; Chinese words: Yue Tan. Audio-CMN by Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, 2015, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn. Changed: cut, levelled, put together in the files pack-zh-syl-* and pack-zh-hsk-*, which are under the same licence
+Other Chinese words and the sentences of the character garden: Kokoro-82M-v1.1-zh, voice zf_005 (hexgrad, Apache-2.0), files pack-zh-kok-*

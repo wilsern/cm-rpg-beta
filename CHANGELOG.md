@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.41.1-world3-ch10-beta.1 (2026-12-30)
+- The owner heard that the pronunciation in the character garden was not standard. The single characters and words no longer use Luna's cartoon
+  voice. Single characters are now read by a person (Chen Wang, the voice of the pinyin sounds the owner approved on 24 December), and so
+  are 366 words (Yue Tan; Audio-CMN, CC BY-SA 4.0). Words without such a recording and all 160 example sentences use a standard Mandarin voice
+  (Kokoro, Apache 2.0); its tones were compared with the dictionary one by one. The tablet's own voice is no longer needed in the garden.
+- The same recordings are heard when a child taps a Chinese word in a lesson, and for the short answers of "听答案". Luna still speaks the
+  lessons, the longer answers and the guide lines.
+- Corrected: 曲边 is qū biān, not qǔ biān.
+- The garden names the speakers and the licences.
+- Unchanged: all saves, questions, rewards and rules. No new file for Supabase.
+
 ## 2.41.0-world3-ch10-beta.1 (2026-12-29)
 - The reading help is now in all ten chapters of World 3 (Reading Academy, release R2 complete).
 - New in Mathematics, 世界与我 and 道德教育: "听答案" reads the answers of a question aloud, one after the other, with a mark. It is there in
