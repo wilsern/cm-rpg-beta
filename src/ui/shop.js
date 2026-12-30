@@ -8,7 +8,7 @@ import { save } from '../systems/save-manager.js';
 import { beep } from '../systems/audio.js';
 import { openModal } from './dialogs.js';
 import { onAct } from './actions.js';
-import { showQ, setMsg, later } from './quiz.js';
+import { showQ, setMsg, later, currentQ } from './quiz.js';
 import { hud } from './hud.js';
 
 export const GOODS = [{ k: 'potion', price: 7 }, { k: 'box', price: 15 }];
@@ -27,8 +27,10 @@ export function openShop() {
 function shopQ(q, done) {
   const go = () => {
     showQ({ ...q, choices: shuffle(q.choices.slice()) }, ok => {
-      if (ok) { done(); save(); hud(); setMsg(t('shop.deal'), 'good'); beep(1046, .15, .1, 'triangle'); later(openShop, 1200); }
-      else { setMsg(t('shop.retry', { ans: q.ans }), 'bad'); later(go, 2000); }
+      // a child who already tapped the next button has a new question on the screen: it stays, and the shop is drawn anew after that one
+      const mine = currentQ(), still = f => () => { if (currentQ() === mine) f(); };
+      if (ok) { done(); save(); hud(); setMsg(t('shop.deal'), 'good'); beep(1046, .15, .1, 'triangle'); later(still(openShop), 1200); }
+      else { setMsg(t('shop.retry', { ans: q.ans }), 'bad'); later(still(go), 2000); }
     });
     $('qbox')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };

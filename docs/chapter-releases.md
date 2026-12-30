@@ -57,3 +57,11 @@ children get the clothes in the live game is still his decision; in the beta the
 
 **World 3 is open from the start** (owner's decision, 25 December 2026): neither World 2 nor the Guardian Saga is needed, in the live
 game (2.18.1) and in the beta. Inside World 3 the chapters follow each other, and three lessons open the story of each.
+
+**Live 2.26.0 (30 December 2026, 19:13):** the owner ordered "build this partially go live first". The character garden, the reading help and the
+standard voices are live as he tested them in 2.42.1; unit 1, the Star Shop, My pet and the parents button stay in the beta.
+
+**Beta 2.44.0 (30 December 2026), Reading Academy R4**, on the owner's order "Please further proceed": all 480 characters, four levels, the
+Vocabulary Book, the plan of the week and the words before a lesson (`src/reading/levels.js`, `book.js`, `book-ui.js`; made in cm-rpg-world3).
+A child's records lie in her own save: `w3.read.words` and `w3.read.lv`. The version before ignores them and keeps them. The way back is
+`backup/beta-2.43.0-beta.1`. New recordings have the status "beta": they go live only after the owner has heard them. Next: R5, Read & Earn.

@@ -12,11 +12,10 @@ export function wordAt(line, sec) { let hit = -1; for (let i = 0; i < line.t.len
 
 // ---- the list entry of a word
 const NOTES = { zh: ['meaning', 'ms', 'en', 'pic'], ms: ['parts', 'zh', 'en', 'pic'], en: ['parts', 'zh', 'ms', 'pic'] };
-export function entry(help, lang, item) {
-  const w = word(item), list = help.words[lang] ?? {}, low = lang === 'zh' ? w : w.replace(/’/g, "'").toLowerCase(), reading = typeof item === 'string' ? '' : item[1];
-  if (reading === '#') return { letter: true }; const two = typeof reading === 'string' && Object.hasOwn(list, `${w}/${reading}`), e = (two && list[`${w}/${reading}`]) || (Object.hasOwn(list, low) && list[low]); if (!e) return null;
-  const out = two ? { piece: true } : {}; NOTES[lang].forEach((k, i) => { if (e[i]) out[k] = e[i]; }); if (out.parts === '*') { delete out.parts; out.sight = true; } return out;
-}
+// under which name a word of a text stands in the list; null for a letter, a number and whatever is not in the list
+export function keyOf(help, lang, item) { const w = word(item), list = help.words[lang] ?? {}, low = lang === 'zh' ? w : w.replace(/’/g, "'").toLowerCase(), reading = typeof item === 'string' ? '' : item[1]; if (reading === '#') return null; if (typeof reading === 'string' && Object.hasOwn(list, `${w}/${reading}`)) return `${w}/${reading}`; return Object.hasOwn(list, low) ? low : null; }
+export function noteOf(help, lang, key) { const e = Object.hasOwn(help.words[lang] ?? {}, key) ? help.words[lang][key] : null; if (!e) return null; const out = {}; NOTES[lang].forEach((k, i) => { if (e[i]) out[k] = e[i]; }); if (out.parts === '*') { delete out.parts; out.sight = true; } return out; }
+export function entry(help, lang, item) { if (typeof item !== 'string' && item[1] === '#') return { letter: true }; const key = keyOf(help, lang, item); return key == null ? null : { ...(key.includes('/') ? { piece: true } : {}), ...noteOf(help, lang, key) }; }
 
 // ---- nothing that is shown may point to the right answer
 const HAN = '零一二三四五六七八九', hanNumber = n => (n < 10 ? HAN[n] : n < 20 ? '十' + (n % 10 ? HAN[n % 10] : '') : n < 100 ? HAN[Math.floor(n / 10)] + '十' + (n % 10 ? HAN[n % 10] : '') : n === 100 ? '一百' : String(n));

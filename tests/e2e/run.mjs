@@ -120,7 +120,8 @@ try {
     await page.click('[data-act="sell"]'); await waitQ(page); await answerRight(page); await page.waitForTimeout(400);
     let s = await page.evaluate(() => ({ gold: window.__cmrpg.G.store.players[0].gold, bag: window.__cmrpg.G.store.players[0].bag.length }));
     check('Selling asks the money sum, then pays the price', s.gold === 30 + price && s.bag === 0, JSON.stringify(s));
-    await page.waitForSelector('[data-act="buy"][data-arg="potion"]'); await page.click('[data-act="buy"][data-arg="potion"]'); await waitQ(page); await answerRight(page); await page.waitForTimeout(400);
+    // the shop is drawn anew 1.2 s after a sale: a question opened before that must stay
+    await page.click('[data-act="buy"][data-arg="potion"]'); await waitQ(page); await page.waitForTimeout(1500); await waitQ(page); await answerRight(page); await page.waitForTimeout(400);
     s = await page.evaluate(() => ({ gold: window.__cmrpg.G.store.players[0].gold, pot: window.__cmrpg.G.store.players[0].potions }));
     check('Buying a potion asks the change, then charges 7 gold', s.gold === 30 + price - 7 && s.pot === 2, JSON.stringify(s));
     await ctx.close();

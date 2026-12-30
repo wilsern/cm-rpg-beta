@@ -4,9 +4,10 @@
 //   tools(id)                    the buttons "slowly" and "pinyin / syllables / sounds" for this line, or nothing
 //   read(id, text, lang, slow)   reads aloud and lights up the words
 //   tap(button) · slow(id) · marks(id) · hush() · closeCard()
-import { lineOf, cardOf, marksOf, wordAt, timeOf, word, letters, entry } from './engine.js';
+// book (may be missing): { able(lang, key), has(lang, key), keep(lang, key, id), asked(lang, key, id) } of the Vocabulary Book
+import { lineOf, cardOf, marksOf, wordAt, timeOf, word, letters, entry, keyOf } from './engine.js';
 export const SLOW = .72;
-export function createReader({ root, help = null, voice, esc, t, lang, picture, speaker, state, frame = f => requestAnimationFrame(f) }) {
+export function createReader({ root, help = null, voice, esc, t, lang, picture, speaker, state, book = null, frame = f => requestAnimationFrame(f) }) {
   const live = new Map(); let now = null;   // live: the lines on the screen, by number: { line, q, text, lang, say }
   const on = l => state.get()[l] ?? (l === 'zh'), shown = (line, q) => on(line.l) && marksOf(line, q);
   function piece(line, item, i, marks) {
@@ -20,6 +21,7 @@ export function createReader({ root, help = null, voice, esc, t, lang, picture, 
   const box = id => root.querySelector(`.rl[data-line="${CSS.escape(id)}"]`);
   const clear = () => { root.querySelectorAll('.rw.now').forEach(e => e.classList.remove('now')); };
   function follow() { if (!now) return; const me = now, sec = voice.time(); if (sec == null) { if (now.seen || performance.now() - now.at > 6000) { now = null; clear(); return; } } else { now.seen = true; const o = live.get(now.id), i = o ? wordAt(o.line, sec) : -1; if (i !== now.i) { now.i = i; clear(); if (i >= 0) box(now.id)?.querySelector(`.rw[data-arg="${i}"]`)?.classList.add('now'); } } frame(() => { if (now === me) follow(); }); }
+  const keepButton = (l, key) => (book.has(l, key) ? `<p class="keep in">✓ ${esc(book.words.kept())}</p>` : `<button class="keep" data-do="read-keep">${esc(book.words.keep())}</button>`);
   const api = {
     get on() { return !!help; },
     line(id, text, l, q = null, say = text) { const line = help && lineOf(help, id, text); if (!line) { live.delete(id); return esc(text); } const o = { line, q, text, lang: l, say }; live.set(id, o); return `<span class="rl ${l}${shown(line, q) ? ' marks' : ''}" data-line="${esc(id)}">${inside(id, o)}</span>`; },
@@ -37,11 +39,13 @@ export function createReader({ root, help = null, voice, esc, t, lang, picture, 
     tap(b) {
       const id = b.closest('.rl')?.dataset.line, o = live.get(id); if (!o) return false; const i = +b.dataset.arg, c = cardOf(help, o.line, i, o.q); now = null; clear(); api.closeCard(); b.classList.add('tap');
       const hear = () => voice.word(c, timeOf(o.line.t[i]), o.say, o.lang); hear();
+      const key = book && !c.letter ? keyOf(help, o.line.l, o.line.t[i]) : null, mine = key != null && book.able(o.line.l, key); if (mine) book.asked(o.line.l, key, id);
       const l = o.lang, other = [['zh', c.zh], ['ms', c.ms], ['en', c.en]].filter(([k, v]) => v && k !== l), d = document.createElement('div'), desk = b.closest('.desk') ?? root; d.className = `wcard ${b.closest('.pal') ? 'left' : 'right'}`; d.setAttribute('role', 'status');
-      d.innerHTML = `${c.pic ? `<div class="pic">${picture({ kind: 'thing', id: c.pic })}</div>` : ''}<div class="wt"><b class="${[...c.word].length > 9 ? 'long' : ''}">${esc(c.word)}</b>${c.reading ? `<span class="py">${esc(c.reading)}</span>` : ''}${c.parts?.length > 1 ? `<span class="py">${c.parts.map((s, k) => `<i class="s${k % 2}">${esc(s)}</i>`).join(l === 'ms' ? '<u>+</u>' : '<u>·</u>')}</span>` : ''}</div>${c.meaning ? `<p>${esc(c.meaning)}</p>` : ''}${other.length ? `<p class="tr">${other.map(([k, v]) => `<span lang="${k}">${esc(v)}</span>`).join('')}</p>` : ''}<div class="wb"><button class="say" data-do="read-again" aria-label="${esc(t('listen'))}">${speaker()}</button><button class="quiet" data-do="read-close">${esc(t('ok'))}</button></div>`;
+      d.innerHTML = `${c.pic ? `<div class="pic">${picture({ kind: 'thing', id: c.pic })}</div>` : ''}<div class="wt"><b class="${[...c.word].length > 9 ? 'long' : ''}">${esc(c.word)}</b>${c.reading ? `<span class="py">${esc(c.reading)}</span>` : ''}${c.parts?.length > 1 ? `<span class="py">${c.parts.map((s, k) => `<i class="s${k % 2}">${esc(s)}</i>`).join(l === 'ms' ? '<u>+</u>' : '<u>·</u>')}</span>` : ''}</div>${c.meaning ? `<p>${esc(c.meaning)}</p>` : ''}${other.length ? `<p class="tr">${other.map(([k, v]) => `<span lang="${k}">${esc(v)}</span>`).join('')}</p>` : ''}<div class="wb"><button class="say" data-do="read-again" aria-label="${esc(t('listen'))}">${speaker()}</button><button class="quiet" data-do="read-close">${esc(t('ok'))}</button></div>${mine ? keepButton(o.line.l, key) : ''}`;
+      api.put = () => { book.keep(o.line.l, key, id); const k = d.querySelector('.keep'); if (k) k.outerHTML = keepButton(o.line.l, key); };
       desk.append(d); api.again = hear; return true;
     },
-    again: () => {}, closeCard() { root.querySelectorAll('.wcard').forEach(e => e.remove()); root.querySelectorAll('.rw.tap').forEach(e => e.classList.remove('tap')); }, get card() { return !!root.querySelector('.wcard'); },
+    again: () => {}, put: () => {}, closeCard() { root.querySelectorAll('.wcard').forEach(e => e.remove()); root.querySelectorAll('.rw.tap').forEach(e => e.classList.remove('tap')); }, get card() { return !!root.querySelector('.wcard'); },
     get reading() { return now ? { id: now.id, i: now.i } : null; }
   };
   return api;
@@ -59,6 +63,7 @@ ${r} .desk{position:relative}${r} .wcard{position:absolute;z-index:3;top:0;botto
 ${r} .wcard.right{right:0;width:41.5%}${r} .wcard.left{left:0;width:55%}${r} .wcard .pic svg{width:min(150px,24vh);height:min(130px,20vh)}
 ${r} .wcard .wt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 14px}${r} .wcard b{font-size:clamp(32px,4.6vw,48px);line-height:1.15;color:#1c2654}${r} .wcard b.long{font-size:clamp(24px,3vw,32px)}${r} .wcard .py{font-size:clamp(21px,2.7vw,28px);font-weight:700;color:#0c6560}${r} .wcard .py u{text-decoration:none;color:#b98f45;padding:0 5px;font-weight:500}
 ${r} .wcard p{font-size:clamp(17px,2vw,21px);line-height:1.35}${r} .wcard .tr{color:#454d74;display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}${r} .wcard .wb{display:flex;gap:14px;align-items:center}
+${r} .wcard .keep{font-size:18px;font-weight:700;border-radius:14px;padding:6px 16px;min-height:44px;background:#ffe9a3;color:#1c2654;border:2px solid #e0a32e;margin:0}${r} .wcard .keep.in{background:none;border:0;color:#0b5f42;display:grid;align-items:center}
 ${r} .answers .a.heard{border-color:#c78a13;background:#fff3c4;box-shadow:0 4px 0 #c78a13}
 @media(max-aspect-ratio:1/1){${r} .wcard.right,${r} .wcard.left{position:fixed;left:12px;right:12px;width:auto;top:auto;bottom:12px;margin:0;max-height:64vh}}
 @media(prefers-reduced-motion:reduce){${r} .rw{transition:none}}

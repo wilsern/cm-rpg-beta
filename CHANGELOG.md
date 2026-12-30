@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.44.0-world3-ch10-beta.1 (2026-12-30)
+- Reading Academy, release R4 of the approved plan: all 480 kindergarten characters, four levels, the Vocabulary Book, the plan of what comes back,
+  and the words before a lesson.
+- Character garden: all 480 characters and the 40 question words. The first 160 keep their places, so nothing a child has grown is lost. At most
+  30 plants a day are watered, and while more than 15 would be left for another day nothing new is begun; so the pile stays small and all
+  characters are met after about twelve to fourteen weeks.
+- Four levels, for each child and each language on its own: listen, read together, try to read, read alone. They decide how a question of a World 3
+  lesson begins. Everybody starts with listening, as before; after a while every third question is tried one level higher. The level goes up after
+  eight good ones of ten on several days, and quietly down when a child needs help often. It is never announced and closes nothing.
+- A question she read by herself and did not get right is read to her, and she chooses again; only the second answer counts for the lesson.
+- Before a new lesson the teacher shows at most five words: heard, with picture, meaning and a sentence of the lesson, found once. She may skip them.
+- My Vocabulary Book (我的生词本), one part for each language: a button on every word card puts a word in; words a child asked for three times or
+  missed twice are offered after the lesson. The words come back after 1, 3, 7, 14 and 30 days, at most eight a day for each language, first
+  by ear and then read silently. The page of a word she has kept stays in the book.
+- Camp shop: a question opened within a second of a sale no longer disappears.
+- From the card of a character, a letter or a word a child comes back to the place she came from, not to the top of the page.
+- New: recordings of 308 characters, 591 words and 359 sentences in standard Mandarin, and eleven lines of Mimi and Coco.
+  The update loads about 16 MB.
+- Unchanged: all saves, questions, answers, stars, gold and rules. No stars for reading yet (release R5). No new file for Supabase.
+
 ## 2.43.0-world3-ch10-beta.1 (2026-12-30)
 - Reading Academy, release R3 complete: unit 1 in all three languages, beside the character garden.
   拼音 with Luna: ten stations with the six finals, the four tones and all 23 initials, in the order of the 华文 book.
