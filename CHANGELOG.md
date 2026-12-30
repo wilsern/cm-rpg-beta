@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.42.1-world3-ch10-beta.1 (2026-12-30)
+- The owner heard broken words on his iPhone, while the PC was fine. The words lie many together in one file, and the game jumped to the word.
+  Safari jumps to the wrong place in this kind of file (Ogg Opus; WebKit bug 293310, still open). Now nothing jumps any more: a word is cut out of
+  the file before it is played and is a small sound of its own, from its beginning to its end. This also holds for a word tapped in a sentence.
+- All 706 voice recordings are now MP3, which every phone, tablet and PC can play. They are the same recordings. The first update loads about 55 MB.
+- On an iPhone one player, woken by the first tap, says everything. Otherwise Safari refuses a sound that starts by itself, such as the second
+  word of a row. Tablets and PC keep a player for each sound, as before.
+- Unchanged: all saves, questions, answers, rewards and rules. No new file for Supabase.
+
 ## 2.42.0-world3-ch10-beta.1 (2026-12-30)
 - The owner heard that some of Luna's words in the character garden and some sentences she reads in the lessons were not complete, and that the new
   pronunciation is accurate. Everything in Mandarin that teaches now uses the standard voice (Kokoro, zf_005): 966 sentences of the lessons,
