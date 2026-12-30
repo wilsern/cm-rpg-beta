@@ -1,5 +1,5 @@
 // 汉字花园: the rules of the character garden. They belong to no world and know no screen, no storage and no clock: the day is handed in.
-// Every child has her own record (`w3.read.zh`). Nothing here compares children, counts seconds or takes anything away.
+// Every child has her own record (`w3.read.zh`); the letters and words of a unit grow by the same rules (units.js). Nothing here compares children, counts seconds or takes anything away.
 //
 //   a plant   0 not met yet · 1 seed (waits for water) · 2 sprout (once right) · 3 flower (right on two days, in two ways) · 4 tree (still known after a month)
 //   record    { chars: { k002: [plant, step, day it comes back, times missed in a row] }, today: {…}, pace }
@@ -13,7 +13,7 @@ const fresh = day => ({ day, checked: 0, learned: 0, watered: 0, right: 0, misse
 
 // Any save in, a complete record out. Characters of a later pack stay as they are, so going back a version loses nothing.
 export function clean(raw) {
-  const r = obj(raw), chars = {}; for (const [id, v] of Object.entries(obj(r.chars))) { if (!/^k\d{3}$/.test(id) || !Array.isArray(v)) continue; const plant = int(v[0], 1, 4); if (plant) chars[id] = [plant, int(v[1], 0, 6) ?? 0, int(v[2], 0, 99999) ?? 0, int(v[3], 0, 99) ?? 0]; }
+  const r = obj(raw), chars = {}; for (const [id, v] of Object.entries(obj(r.chars))) { if (!/^[a-z][a-z0-9]{0,11}$/.test(id) || !Array.isArray(v)) continue; const plant = int(v[0], 1, 4); if (plant) chars[id] = [plant, int(v[1], 0, 6) ?? 0, int(v[2], 0, 99999) ?? 0, int(v[3], 0, 99) ?? 0]; }
   const t = obj(r.today), today = int(t.day, 0, 99999) ? { ...fresh(t.day), ...Object.fromEntries(['checked', 'learned', 'watered', 'right', 'missed', 'secs'].map(k => [k, int(t[k], 0, 99999) ?? 0])) } : null;
   const days = (Array.isArray(r.days) ? r.days : []).filter(d => Array.isArray(d) && d.length === 6 && d.every(n => int(n, 0, 99999) != null)).slice(-60);
   return { ...r, chars, today, days, pace: int(r.pace, PACE.min, PACE.max) ?? PACE.start };

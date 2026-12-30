@@ -1,5 +1,6 @@
 Piper (cori, British English), public domain, AI voice "cori" of Piper, trained on public-domain recordings
 Chen Wang, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn
 Voices of Luna, Mimi and Coco: made for this game with VoxCPM2 (OpenBMB, Apache-2.0) from descriptions; no real person was recorded or copied
-Single Chinese characters: Chen Wang; Chinese words: Yue Tan. Audio-CMN by Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, 2015, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn. Changed: cut, levelled, put together in the files pack-zh-syl-* and pack-zh-hsk-*, which are under the same licence
-Other Chinese words, the sentences of the character garden and of the 华文 lessons, and what Luna says in Mandarin: Kokoro-82M-v1.1-zh, voice zf_005 (hexgrad, Apache-2.0), files pack-zh-kok-*, lesson-zh-*, luna-zh-*. The Malay and English words in lesson-zh-c09l04: Mimi and Coco
+Single Chinese characters: Chen Wang; Chinese words: Yue Tan. Audio-CMN by Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, 2015, CC BY-SA 4.0, https://github.com/hugolpz/audio-cmn. Changed: cut, levelled, put together in the files pack-zh-syl-*, pack-zh-hsk-* and pack-zh-pin-*, which are under the same licence
+Other Chinese words, the sentences of the character garden and of the 华文 lessons, and what Luna says in Mandarin: Kokoro-82M-v1.1-zh, voice zf_005 (hexgrad, Apache-2.0), files pack-zh-kok-*, pack-zh-unit-*, lesson-zh-*, luna-zh-*. The Malay and English words in lesson-zh-c09l04: Mimi and Coco
+The English sound c (en-c): Piper, voice cori, trained on public-domain recordings, like the other English letter sounds

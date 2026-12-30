@@ -9,7 +9,7 @@
 //                       (for a piece the game hands over `load`, which gives a file as a blob)
 //   whenSaid(f, least)   f() follows when everything has been said to its end, but not before `least` ms; the answer calls it off
 //   time()              how far the recording that is heard now has come, in seconds; null if none is heard
-//   row(texts, lang, each)  several texts one after the other, for the answers of a question
+//   row(texts, lang, each)  several texts one after the other, for the answers of a question; '@zh-a1' is a single sound by its number
 //   letter(id, text)    a letter sound by its number, with the word that is read instead as long as it has no recording
 // Which recording belongs to a card with one letter: the six Chinese finals with their tones (a card without a mark is read in the
 // first tone), the initials, and the English letters. `word` is read by the tablet if the recording cannot be played.
@@ -58,11 +58,11 @@ export function createVoice({ list = {}, base = '', speak, hush = () => {}, talk
   // a word out of the middle of a sentence
   function piece(id, [from, to], text, lang) { stop(); hush(); const { file, at } = list[id], o = at?.[0] ?? 0; return cut(file, o + from - .03, o + to + .1, o, 1, () => {}, () => read(text, lang)); }
   const api = {
-    say(text, lang, rate = 1) { if (now?.whole) { next = () => api.say(text, lang, rate); return true; } const id = words.get(key(lang, text)); if (id && play(id, text, lang, null, rate)) return true; stop(); return read(text, lang) !== false; },
+    say(text, lang, rate = 1) { if (now?.whole) { next = () => api.say(text, lang, rate); return true; } const one = String(text)[0] === '@', id = one ? text.slice(1) : words.get(key(lang, text)); if (id && play(id, one ? null : text, lang, null, rate)) return true; stop(); return !one && read(text, lang) !== false; },
     word(card, time, text, lang) { if (card.letter && api.letter(`${lang}-${card.word.toLowerCase()}`, card.word, lang)) return true; const own = words.get(key(lang, card.word)), whole = words.get(key(lang, text)); if (own && !card.piece && play(own, card.word, lang)) return true; if (load && time && whole && !broken.has(whole)) return piece(whole, time, card.word, lang); stop(); return read(card.word, lang) !== false; },
     // several texts one after the other; each(i) says which one is heard now, each(-1) that it is over or that something else is read
     row(texts, lang, each) {
-      stop(); const r = row = { each, timer: 0 }, go = i => { if (row !== r) return; if (i >= texts.length) { row = null; each(-1); return; } each(i); const on = () => { if (row === r) r.timer = setTimeout(() => go(i + 1), 380); }, id = words.get(key(lang, texts[i])); if (!id || !play(id, null, lang, on, 1, r)) { read(texts[i], lang); r.timer = setTimeout(on, 700 + String(texts[i]).length * 260); } }; go(0); return true;
+      stop(); const r = row = { each, timer: 0 }, go = i => { if (row !== r) return; if (i >= texts.length) { row = null; each(-1); return; } each(i); const on = () => { if (row === r) r.timer = setTimeout(() => go(i + 1), 380); }, id = texts[i][0] === '@' ? texts[i].slice(1) : words.get(key(lang, texts[i])); if (!id || !play(id, null, lang, on, 1, r)) { if (texts[i][0] === '@') { on(); return; } read(texts[i], lang); r.timer = setTimeout(on, 700 + String(texts[i]).length * 260); } }; go(0); return true;
     },
     endRow() { if (row) stop(); },
     // one step after the other, and none before the last word is out: twelve seconds at the most. It counts its own steps and does not

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.43.0-world3-ch10-beta.1 (2026-12-30)
+- Reading Academy, release R3 complete: unit 1 in all three languages, beside the character garden.
+  拼音 with Luna: ten stations with the six finals, the four tones and all 23 initials, in the order of the 华文 book.
+  Huruf dan bunyi with Cikgu Mimi: eight stations with 24 letters, among them the two sounds of e. q and x are left out: Year 1 hardly uses them.
+  Letters and sounds with Teacher Coco: seven stations with s a t p i n m d, then c, and eleven words that are put together from their sounds.
+- A station has two to four letters: meet each one, find it, and find it once more in another way. One new station a day. What was learned comes back
+  after 1, 3, 7, 14 and 30 days, like the characters in the garden. A missed letter shows its card again and simply comes back sooner.
+- Eleven kinds of exercises. In three of them the letter or the word stands there silently, so the child reads by herself.
+- The teachers speak the language they teach; the same stands below in the language of the game.
+- The first screen of the Reading Academy shows the four parts of the day. The yellow button always begins with the next one. 拼音 and the garden share
+  ten minutes a day, Malay and English have five each; after that nothing new is begun.
+- New: 189 recordings and eleven painted pictures. The update loads about 5 MB.
+- Unchanged: all saves, questions, answers, rewards and rules. No stars yet for reading (release R5). No new file for Supabase.
+
 ## 2.42.1-world3-ch10-beta.1 (2026-12-30)
 - The owner heard broken words on his iPhone, while the PC was fine. The words lie many together in one file, and the game jumped to the word.
   Safari jumps to the wrong place in this kind of file (Ogg Opus; WebKit bug 293310, still open). Now nothing jumps any more: a word is cut out of
