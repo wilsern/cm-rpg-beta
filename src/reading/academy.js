@@ -6,7 +6,7 @@ import { plantArt, meadow, strokeArt } from './plants.js'; import { say, SPOKEN 
 const ENOUGH = 600;   // ten minutes of 华文 a day (owner, 28 December 2026): after that no new characters are begun
 export function readingHome(x, { pack, strokes = {}, close }) {
   const { esc } = x, t = (k, v) => say(x.lang(), k, v), zh = k => say('zh', k), today = () => dayNo(x.now()), rec = () => clean(x.record.get('zh')), keep = r => x.record.set('zh', r), C = id => pack.chars[id];
-  // Luna says it in her own voice in the Chinese game; in the other languages the tablet reads the text
+  // recorded in the Chinese game (standard voice); in the other languages the tablet reads the text
   const speak = k => x.read(x.lang() === 'zh' && SPOKEN.includes(k) ? zh(k) : t(k), x.lang());
   const bar = (title, more = '') => `<header class="bar"><button class="tool" data-do="leave" aria-label="${esc(t('back'))}">${x.icon.back()}</button><h1>${esc(title)}</h1>${more}</header>`;
   const pal = (words, more = '', who = 'teach-luna', anim = 'talk') => `<div class="pal">${x.figure(who, anim)}<div><p class="bubble" id="w3bubble">${esc(words)}</p>${more ? `<p class="more">${more}</p>` : ''}</div></div>`;
@@ -36,11 +36,12 @@ export function readingHome(x, { pack, strokes = {}, close }) {
 
   // ---- today's reading: water what is due, look for characters, plant the ones that wait. One thing after the other, no clock, no score.
   function session() {
-    let step = null, left = [], q = null, locked = false, timer = 0, row = 0, since = x.now(), html = '', tries = new Map(), batch = [], again = [], helped = false, total = 0, gone = 0, on = {};
+    let step = null, left = [], q = null, locked = false, off = () => {}, row = 0, since = x.now(), html = '', tries = new Map(), batch = [], again = [], helped = false, total = 0, gone = 0, on = {};
     const lap = () => { const s = (x.now() - since) / 1000; since = x.now(); return s; }, write = r => keep(spent(r, lap(), today())), ORDER = ['water', 'check', 'plant'];
     const head = () => bar(t('garden'), `<div class="ra-steps">${ORDER.map(k => `<span class="${k === step ? 'on' : ORDER.indexOf(k) < ORDER.indexOf(step) ? 'done' : ''}">${plantArt({ water: 3, check: 2, plant: 1 }[k], 5, k === 'water')}<small>${esc(t('tasks')[k])}</small></span>`).join('')}</div>`);
     const track = () => `<div class="ra-track" aria-hidden="true"><i style="width:${total ? Math.round(100 * gone / total) : 0}%"></i></div>`, frame = (desk, cls = '') => { html = `${head()}<div class="main room"><div class="desk ${cls}" aria-live="polite">${desk}</div></div>`; x.draw(); };
-    const after = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (x.screen === self) f(); }, ms); };
+    // the next step waits until the voice has said everything
+    const after = (f, ms) => { off(); off = x.whenSaid(() => { if (x.screen === self) f(); }, ms); };
     function begins() { const p = plan(rec(), pack, today()); if (p.water.length) { step = 'water'; left = p.water; total = left.length; gone = 0; return water(); } if (p.check) { step = 'check'; total = p.check; gone = 0; row = 0; return look(); } if (p.plant.length && p.rec.today.secs < ENOUGH) { step = 'plant'; left = p.plant; total = left.length; gone = 0; return plants(); } return finish(p.plant.length ? 'enough' : 'done'); }
     // an exercise: something is heard (or stands there silently), four answers
     function ask(id, kind, then, extra = '') {
@@ -64,7 +65,7 @@ export function readingHome(x, { pack, strokes = {}, close }) {
     function look() {
       const id = nextCheck(rec(), pack, row), p = plan(rec(), pack, today()); if (!id || !p.check) return begins();
       ask(id, 'hear', i => { const { ok, b, f } = shown(i); row = ok ? 0 : row + 1; gone++; write(checked(rec(), id, ok, today()));
-        if (ok) { praise(b, f, t('good')[Math.floor(x.rand() * 3)]); grown(0, 2, id); x.says('hero', 'good' + (1 + Math.floor(x.rand() * 3))); after(look, 1300); } else { b.textContent = t('seed'); grown(0, 1, id); speak('seed'); after(look, 2300); } }, `<button class="quiet ra-dont" data-do="dont">${esc(t('dont'))}</button>`);
+        if (ok) { praise(b, f, t('good')[Math.floor(x.rand() * 3)]); grown(0, 2, id); x.says('hero', 'good' + (1 + Math.floor(x.rand() * 3))); after(look, 1300); } else { b.textContent = t('seed'); grown(0, 1, id); speak('seed'); after(look, 1300); } }, `<button class="quiet ra-dont" data-do="dont">${esc(t('dont'))}</button>`);
     }
     // four seeds at a time: see each card and find the character, then find all four in words
     function plants() {
@@ -77,7 +78,7 @@ export function readingHome(x, { pack, strokes = {}, close }) {
     }
     function card(id, then) { const e = C(id); me.char = e.c; on.next = then; frame(cardHtml(id, `<div class="ra-cgo"><button class="go" data-do="next">${esc(t('next'))}</button></div>`), 'ra-cardroom'); x.row([e.c, ...e.w.map(w => w[0])], 'zh'); }
     function finish(why) { step = 'end'; const c = count(rec(), pack.order); write(rec()); html = `${bar(t('garden'))}<div class="main room"><div class="desk"><div class="party"><div class="duo">${x.figure('hero', 'cheer')}${x.figure('teach-luna', 'cheer')}</div><h2>${esc(t(why))}</h2><div class="ra-grown">${[1, 2, 3, 4].map(k => `<i>${plantArt(k, 5)}<b>${c[k]}</b></i>`).join('')}</div><div class="prize"><button class="go" data-do="garden">${esc(t('more'))}</button></div></div></div></div>`; x.draw(); x.port.cheer(); speak(why); }
-    const self = { html: () => html, open: begins, close() { clearTimeout(timer); x.hush(); }, get state() { return { step, q, left: left.length, batch: [...batch], again: again.length }; },
+    const self = { html: () => html, open: begins, close() { off(); x.hush(); }, get state() { return { step, q, left: left.length, batch: [...batch], again: again.length }; },
       on: { leave: () => { if (step !== 'end') write(rec()); home(); }, garden: () => x.show(garden()), hear: () => { if (!locked) heard(); }, peek: () => { if (locked) return; helped = true; x.read(q.show, 'zh'); }, pick: i => { if (locked) return; locked = true; x.hush(); on.then(+i); }, dont: () => { if (locked) return; locked = true; x.hush(); on.then(null); }, next: () => { const f = on.next; on.next = null; f?.(); }, ...cardOn() } };
     return self;
   }

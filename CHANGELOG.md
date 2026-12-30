@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.42.0-world3-ch10-beta.1 (2026-12-30)
+- The owner heard that some of Luna's words in the character garden and some sentences she reads in the lessons were not complete, and that the new
+  pronunciation is accurate. Everything in Mandarin that teaches now uses the standard voice (Kokoro, zf_005): 966 sentences of the lessons,
+  239 longer answers and guide lines, and the 11 things Luna says herself in the Chinese game ("答对了！"). Mimi and Coco keep their cartoon voices, and
+  so does Luna in Malay and English.
+- Why something was missing: Luna's cheers were very short and fast, and the next question came after a fixed time, so a slow start of the tablet's
+  loudspeaker cut off the end. Now a voice is always heard to its end: the garden and the lessons wait for it before the next step, a word ends by its
+  place in the sound and not by the clock, and it starts a little early so that its beginning is not lost.
+- Every one of the 13,227 characters was compared with two dictionaries. Corrected, in the pinyin that is shown and in the voice: 找得到 zhǎo de dào,
+  夹到 jiā dào, 一笔一笔地 / 小心地 / 自由地 de, 长不好 and 长高 zhǎng, 倒过来 and 倒一杯 dào, 数目 shù mù, 只看 and 只叫 zhǐ, 切成 qiē, 尤为 yóu wéi, 种下来 zhòng.
+- Six examples whose text has letters or money signs were still read by the tablet's own voice; they now use their recording as well.
+- The sentences of a lesson lie together in one file (31 files instead of 966), so a tablet keeps half as many files as before.
+- Unchanged: all saves, questions, answers, rewards and rules. No new file for Supabase.
+
 ## 2.41.1-world3-ch10-beta.1 (2026-12-30)
 - The owner heard that the pronunciation in the character garden was not standard. The single characters and words no longer use Luna's cartoon
   voice. Single characters are now read by a person (Chen Wang, the voice of the pinyin sounds the owner approved on 24 December), and so

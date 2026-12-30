@@ -16,6 +16,8 @@ export function createFrame({ mount, port, data, art, sounds = {}, sync = null, 
     save(change, quiet = false) { let refused = false; const ok = port.commit(p => { const r = change(p); refused = r === false; return r; }); if (!ok && !refused && !quiet) x.toast(x.t('nosave')); return ok; },
     // the heroes speak with their own voices in the language of the game; then() follows when they have finished
     says(who, key, then, whole) { return voice.hero(who === 'hero' ? port.player().char : who, key, port.lang(), then, whole); },
+    // f() follows when everything has been said to its end, after at least `least` ms; the answer calls it off
+    whenSaid: (f, least) => voice.whenSaid(f, least),
     read(text, lang = port.lang()) { return voice.say(text, VOICE[lang] ?? lang); }, hush() { reader.closeCard(); voice.stop(); port.hush(); }, letter(id, text, lang) { return voice.letter(id, text, lang); }, letterOn(text, lang) { const l = letterOf(text, lang); return l && voice.knows(l.id) ? { ...l, lang } : null; },
     // the reading help (reading/, shared by all worlds): line() writes a text in words that light up and can be tapped; without a list for the text it is just the text
     readLine: (id, text, lang) => reader.read(id, text, VOICE[lang] ?? lang), line: (...a) => reader.line(...a), helpTools: id => reader.tools(id), get reader() { return reader; }, voiceTime: () => voice.time(), get heard() { return voice.log; },
