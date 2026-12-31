@@ -876,7 +876,14 @@ zh:{
 "心跳":["心一下一下地跳","degupan jantung","heartbeat",0],
 "变快":["","menjadi laju","become fast",0],
 "华文":["我们说和写的中文","bahasa Cina","Chinese language",0],
-"英文":["","bahasa Inggeris","English language",0]
+"英文":["","bahasa Inggeris","English language",0],
+"纸鹤":["用纸折成的鸟","burung kertas","paper crane",0],
+"下雨":["雨从天上落下来","hujan turun","it is raining",0],
+"怕":["心里很害怕","takut","afraid",0],
+"红":["","merah","red",0],
+"伞":["下雨时打开的东西","payung","umbrella","umbrella"],
+"下面":["","bawah","below",0],
+"雨":["从云里落下来的水","hujan","rain","umbrella"]
 },
 ms:{
 "setiap":["se-ti-ap","每一个","every",0],
@@ -1015,7 +1022,24 @@ ms:{
 "memberi":["mem-be-ri","给","give",0],
 "lengkapkan":["leng-kap-kan","填完整","complete",0],
 "menaiki":["me-na-i-ki","乘坐","ride in",0],
-"topi":["to-pi","帽子","hat","hat"]
+"topi":["to-pi","帽子","hat","hat"],
+"kancil":["kan-cil","鼠鹿","mouse-deer",0],
+"baharu":["ba-ha-ru","新的","new",0],
+"dia":["di-a","他；她；它","he; she; it",0],
+"bawah":["ba-wah","下面","below",0],
+"pokok":["po-kok","树","tree","tree"],
+"itik":["i-tik","鸭子","duck","duck"],
+"datang":["da-tang","来","come",0],
+"mahu":["ma-hu","想要","want",0],
+"juga":["ju-ga","也","also",0],
+"pun":["pun","也","too",0],
+"mendengar":["men-de-ngar","听","to listen",0],
+"cerita":["ce-ri-ta","故事","story",0],
+"kuat":["ku-at","大声","loud",0],
+"semua":["se-mu-a","大家；全部","everyone; all",0],
+"suka":["su-ka","喜欢","like",0],
+"esok":["e-sok","明天","tomorrow",0],
+"lagi":["la-gi","再；又","again",0]
 },
 en:{
 "every":["*","每一个","setiap",0],
@@ -1156,6 +1180,16 @@ en:{
 "thank":["th-a-n-k","谢谢","terima kasih",0],
 "bin":["b-i-n","垃圾桶","tong sampah","bin"],
 "case":["c-a-se","盒子","bekas","pencilcase"],
-"whiteboard":["wh-i-te-b-oar-d","白板","papan putih","whiteboard"]
+"whiteboard":["wh-i-te-b-oar-d","白板","papan putih","whiteboard"],
+"sat":["s-a-t","坐了","duduk",0],
+"mat":["m-a-t","垫子","tikar","mat"],
+"tap":["t-a-p","轻轻敲；水龙头","ketuk; paip",0],
+"tin":["t-i-n","铁罐","tin","tincan"],
+"dad":["d-a-d","爸爸","ayah","father"],
+"pin":["p-i-n","钉上去；大头针","sematkan; pin","pin"],
+"sit":["s-i-t","坐","duduk",0],
+"nap":["n-a-p","小睡","tidur sekejap",0],
+"where":["*","哪里","di mana",0],
+"they":["*","他们；它们","mereka",0]
 }
 };

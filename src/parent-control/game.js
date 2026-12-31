@@ -37,6 +37,7 @@ function tell(slot, what) {
   if (what === 'gift') { if (slot === G.store.cur && !world3State()) toast(t('ph.gift'), 7000); }
   else if (what === 'restore') { if (told !== sync.order?.order) { told = sync.order?.order; notice('notice.restore'); } }
   else if (what === 'content') problem = 'content';
+  else if (what === 'reading') problem ??= 'reading';   // the database has not been given 4-reading-stars.sql yet; the stars wait on the tablet
 }
 const sync = createSync({ game, call: createCall({ request, secret: tabletSecret }), storage, newId, sha256, tell });
 

@@ -146,7 +146,7 @@ export default {
   'pp.bedOff': '睡觉时间：关闭', 'pp.bedActive': '现在是睡觉时间，到 {t}', 'pp.bedNext': '下一次睡觉时间：{t}',
   'pp.bedPhone': '由手机设定。', 'pp.sec.phone': '家长的手机', 'ph.off': '连接以后，可以在手机上看学习进度、送礼物、设定睡觉时间和保存进度。没有连接时，平板不会联系任何服务。', 'ph.connect': '连接手机', 'ph.wait': '在手机的家长面板按 “Add tablet”，输入这个代码。代码只能用一次，五分钟内有效。', 'ph.cancel': '取消', 'ph.expired': '代码已经过期。请再按一次“连接手机”。', 'ph.failed': '现在连不上。请检查 Wi-Fi，再试一次。',
   'ph.on': '已连接，名字是“{name}”。', 'ph.seen': '上次联系：{t}', 'ph.offline': '现在联系不上，游戏照常进行。有网络时会自动补上。', 'ph.hero': '{hero}：手机上是 {child}', 'ph.noChild': '{hero}：还没有在手机上选好孩子', 'ph.disconnect': '断开连接', 'ph.sure': '真的断开？手机的设定会取消，孩子的进度会保留。', 'ph.revoked': '这台平板已经在手机上移除。孩子的进度都还在。',
-  'ph.restore': '手机上选了一份较早的存档。要放回这台平板吗？金币、背包和故事会回到那时候；学会的课、星星和礼物会保留。', 'ph.restoreGo': '放回存档', 'ph.restoreBad': '没有成功，什么都没有改变。请再试一次。', 'ph.content': '数据库还不认识新的题目。请在 Supabase 运行文件 3-new-questions.sql。', 'ph.gift': '家长送来了礼物！去学习学院的荣誉堂打开吧。', 'ph.playWarn': '今天的游戏时间剩下不到五分钟。',
+  'ph.restore': '手机上选了一份较早的存档。要放回这台平板吗？金币、背包和故事会回到那时候；学会的课、星星和礼物会保留。', 'ph.restoreGo': '放回存档', 'ph.restoreBad': '没有成功，什么都没有改变。请再试一次。', 'ph.content': '数据库还不认识新的题目。请在 Supabase 运行文件 3-new-questions.sql。', 'ph.reading': '数据库还不认识阅读的星星。请在 Supabase 运行文件 4-reading-stars.sql。在这之前，星星会在这台平板上等着，不会不见。', 'ph.gift': '家长送来了礼物！去学习学院的荣誉堂打开吧。', 'ph.playWarn': '今天的游戏时间剩下不到五分钟。',
   'notice.restore': '手机上选了一份较早的存档。请在家长面板里确认。',
   'pp.sec.net': '两台平板', 'pp.familyTip': '两台平板要用同一个家庭代码。在一台点“新代码”并保存，再把同样的代码填到另一台。',
   'pp.family': '家庭代码', 'pp.newCode': '新代码', 'pp.saveCode': '保存代码', 'pp.codeBad': '代码要 8 个英文字母或数字', 'pp.codeOk': '保存好了',

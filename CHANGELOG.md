@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.45.0-world3-ch10-beta.1 (2026-12-31)
+- Reading Academy, release R5 of the approved plan: Read & Earn (阅读赚金币), the first mini-games, badges and three storybooks.
+- Stars and gold for reading, once and never twice. The reading of a day in one language: 5 and 5; all three languages on one day: 5 and 5 more, so
+  20 stars a day at most. Once in a lifetime: a unit known 25, forty more kindergarten characters kept 20 (twelve steps), a storybook read alone 10.
+  A child earns for finishing, not for speed and not for the number of right answers. A mistake costs nothing. A single word never pays.
+- The first screen shows three stars and a chest for today. On a day when nothing waits in a language, one game of Picture Pairs is the reading.
+- Play room (阅读乐园): Picture Pairs in three languages, Kedai Suku Kata (25 Malay words from their syllables, on three shelves), Coco's Sound
+  Potion (eleven English words from their sounds) and the storybooks. The fifth game is the character garden. Characters and words that are due
+  today come first in Picture Pairs and grow as they do in the garden. No countdown, no lost life.
+- Three storybooks with six painted pages and two questions: 小纸鹤, Kancil dan Buku, The Cat and the Map. Read aloud by the teacher, with the
+  words lighting up, or by the child alone; every word can be tapped.
+- Reading badges: one for each language from Bronze to Diamond, and trophies for 120, 240, 360 and 480 characters kept.
+- For a connected family: the database takes each reward once. One new file for Supabase, `4-reading-stars.sql`, to be reviewed and run once. Until
+  then the stars wait on the tablet, nothing is lost, and the Parent Panel on the tablet names the file.
+- New: 85 recordings (standard Mandarin, Mimi, Coco), among them 35 single Malay syllables, and 18 pictures. The update loads about 3 MB.
+- Unchanged: all saves, questions, answers and rules of the three worlds.
+
 ## 2.44.0-world3-ch10-beta.1 (2026-12-30)
 - Reading Academy, release R4 of the approved plan: all 480 kindergarten characters, four levels, the Vocabulary Book, the plan of what comes back,
   and the words before a lesson.

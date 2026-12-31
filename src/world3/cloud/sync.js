@@ -5,11 +5,11 @@
 //             all(): the whole save · writeAll(store): replaces the whole save in one commit
 //   call      (operation, payload) => the answer of public.rpg_tablet_family, or an error
 //   storage   get(key) / set(key, value) outside the save, to notice when an older save has been put back
-import { visitHero, applyVisit, cleanW3, startNewLog, restore, backupBody } from './w3save.js';
+import { visitHero, applyVisit, cleanW3, startNewLog, restore, backupBody } from './w3save.js'; import { isReading } from '../../reading/earn.js';
 
-const BACKUP_EVERY = 10 * 60e3, MARK = 'cm-w3-log-';
+const BACKUP_EVERY = 10 * 60e3, ASK_AGAIN = 10 * 60e3, MARK = 'cm-w3-log-';
 export function createSync({ game, call, storage, newId, sha256, now = () => Date.now(), tell = () => {} }) {
-  let busy = false, state = 'idle', order = null, lastBackup = 0, lastSum = null;
+  let busy = false, state = 'idle', order = null, lastBackup = 0, lastSum = null, deaf = 0, lacks = false;
   const mark = slot => { const { log } = cleanW3(game.heroes()[slot]?.w3); if (log.id) storage.set(MARK + slot, JSON.stringify([log.id, log.n])); };
   // Called when the game starts and after a save code was put in. A save may go on in its log only if it is the save this
   // tablet wrote last. An older one, or one copied from another tablet, continues in a new log, so no number is used twice.
@@ -18,9 +18,18 @@ export function createSync({ game, call, storage, newId, sha256, now = () => Dat
   }
   const restored = () => game.heroes().map(p => p?.w3?.restored).find(Boolean) ?? null;
 
+  // The stars of the Reading Academy: the tablet sends only the names of what a child has finished (reading/earn.js); the database knows the
+  // amounts and takes each name once. A project without cloud/setup/4-reading-stars.sql refuses: the names stay in the save and are sent
+  // again later (tell: 'reading', the Parent Panel names the file), and nothing is lost. They go up before the visit, because a visit can hand
+  // the child over to another tablet.
+  async function readings() {
+    for (const p of game.heroes()) { const { child, wait } = cleanW3(p?.w3), names = wait.map(e => e[0]).filter(isReading).slice(0, 100); if (!child || !names.length) continue; if (now() < deaf) { if (lacks) tell(null, 'reading'); return; }
+      const ans = await call('reading', { child, names }); lacks = !!ans?.error; if (lacks || ans?.state !== 'paired') { deaf = now() + (lacks ? ASK_AGAIN : 60e3); if (lacks) tell(null, 'reading'); return; } }
+  }
   async function visit() {
     if (busy) return state; busy = true;
     try {
+      await readings();
       for (let round = 0; round < 40; round++) {
         const heroes = game.heroes().map((p, slot) => visitHero(p, slot)), done = restored(), ans = await call('visit', { heroes, ...(done ? { restored: done } : {}) });
         if (ans?.state !== 'paired') { state = ans?.state ?? 'offline'; return state; }

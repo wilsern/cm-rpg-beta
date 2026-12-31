@@ -24,6 +24,8 @@ export function revise(player, lesson, questionId, given, now, newId) {
   let p = note({ ...player, w3: { ...w3, today: step.today, learn: { ...w3.learn, [lesson.id]: r.record } } }, answerItem(q, editionOf(lesson, q.concept), given, now, r.right, true), newId); const x = payAll(p, step.pay.map(s => [s, STARS.revise, GOLD.revise]));
   return { ...r, player: x.player, reward: { gold: x.gold, stars: x.stars }, left: step.left, inRound: step.today.right.length % 5 };
 }
+// Rewards with a name of their own, from the Reading Academy (reading/earn.js): [[name, stars, gold]]. Each one is paid once for ever; `names` says which were new.
+export function reward(player, reasons) { const w3 = cleanW3(player.w3), fresh = reasons.filter(([s], i) => !paid(w3, s) && reasons.findIndex(r => r[0] === s) === i), x = payAll(player, fresh); return { player: x.player, stars: x.stars, gold: x.gold, names: fresh.map(r => r[0]) }; }
 // Missions and chapters. The gate is checked here again, not only on the map: nothing can be finished in a closed chapter.
 export function finish(player, ref, world, now, newId) {
   const w3 = cleanW3(player.w3), done = new Set(w3.story.done), ch = world.chapters.findIndex(c => ref.startsWith(c.id)), c = world.chapters[ch]; if (!c) return { player, error: 'unknown' };

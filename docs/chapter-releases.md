@@ -65,3 +65,13 @@ standard voices are live as he tested them in 2.42.1; unit 1, the Star Shop, My 
 Vocabulary Book, the plan of the week and the words before a lesson (`src/reading/levels.js`, `book.js`, `book-ui.js`; made in cm-rpg-world3).
 A child's records lie in her own save: `w3.read.words` and `w3.read.lv`. The version before ignores them and keeps them. The way back is
 `backup/beta-2.43.0-beta.1`. New recordings have the status "beta": they go live only after the owner has heard them. Next: R5, Read & Earn.
+
+**Live 2.27.0 (31 December 2026):** the owner ordered "All good can go live and further proceed" (04:04) and "Star shop too" (04:05). Unit 1, R4, the
+Star Shop, My pet and the parents button are live. The way back is `backup/live-2.26.0`.
+
+**Beta 2.45.0 (31 December 2026), Reading Academy R5, Read & Earn:** stars and gold for reading (`src/reading/earn.js`), the play room with Picture
+Pairs, Kedai Suku Kata and Coco's Sound Potion (`play.js`, `play-ui.js`), three storybooks (`story-ui.js`, `data/stories.js`), badges and trophies
+(`earn-ui.js`, `medals.js`). Every reward has a name and is paid once for ever; the tablet sends only the names, the database knows the amounts
+(`cloud/setup/4-reading-stars.sql` in cm-rpg-world3, one new function, nothing replaced). A child's record of the games is `w3.read.play`. The version
+before keeps the names in the save and pays nothing twice. The way back is `backup/beta-2.44.0-beta.1`. Texts and pictures of the storybooks, the
+badges and all new recordings have to be reviewed by the owner before they go live. Next: R6, the Reading page in the Parent Panel.
